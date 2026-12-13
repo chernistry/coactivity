@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title description">
+  <title id="title">coactivity</title>
+  <desc id="description">Two schematic synthetic activity traces on the left and a five-node undirected graph on the right.</desc>
+  <style>
+    :root { --surface:#F5F7F9; --ink:#1F242B; --muted:#5E646B; --rule:#D5D8DB; --edge:#82878C; --accent:#676D74 }
+    .rule { stroke:var(--rule); fill:none }
+    .trace { stroke:var(--ink); stroke-width:4; fill:none; stroke-linejoin:round }
+    .edge { stroke:var(--edge); stroke-width:2 }
+    .node { stroke:var(--ink); stroke-width:3; fill:var(--surface) }
+  </style>
+  <rect width="1200" height="390" rx="22" fill="var(--surface)"/>
+  <path d="M22 0h5v390h-5z" fill="var(--accent)"/>
+  <text x="68" y="104" font-family="Georgia, serif" font-size="76" fill="var(--ink)">coactivity</text>
+  <text x="72" y="151" font-family="system-ui, sans-serif" font-size="24" fill="var(--muted)">Pairwise statistics for activity time series</text>
+  <path class="rule" d="M72 178H1128M744 204V334M72 216H687M72 257H687M72 278H687M72 319H687"/>
+  <path class="trace" d="M72 250h77v-27h45v27h91v-27h41v27h92v-27h83v27h61v-27h68v27h57"/>
+  <path class="trace" d="M72 312h94v-27h45v27h87v-27h40v27h93v-27h82v27h61v-27h71v27h42"/>
+  <path class="edge" d="M930 211 1024 242 990 313 875 306 845 239ZM930 211 990 313 845 239 1024 242 875 306 930 211"/>
+  <g class="node">
+    <circle cx="930" cy="211" r="10"/><circle cx="1024" cy="242" r="10"/>
+    <circle cx="990" cy="313" r="10"/><circle cx="875" cy="306" r="10"/><circle cx="845" cy="239" r="10"/>
+  </g>
+</svg>

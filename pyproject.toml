@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "coactivity"
+version = "0.1.0"
+description = "Pairwise co-activity statistics for activity time series, with permutation tests and FDR control"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Alex Chernysh (chernistry)" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "networkx",
+]
+
+[project.optional-dependencies]
+community = ["python-louvain>=0.16"]
+test = ["pytest", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/chernistry/coactivity"
+Issues = "https://github.com/chernistry/coactivity/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["coactivity"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
