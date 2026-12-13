@@ -1,0 +1,146 @@
+name: Publish Coactivity 0.1.0 to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Request approval to upload the verified distributions to production PyPI"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: coactivity-pypi-0.1.0
+  cancel-in-progress: false
+
+env:
+  REPOSITORY_API: https://api.github.com/repos/chernistry/coactivity
+  RELEASE_ASSETS: https://github.com/chernistry/coactivity/releases/download/v0.1.0
+  RELEASE_SHA: 53b8579ec2c745bbbd88b16517251250daa6c26b
+  WHEEL: coactivity-0.1.0-py3-none-any.whl
+  WHEEL_SHA256: 8ce457c8bcc326638754df48ec6fc24807822c3c7a736354d6013833390ca2f9
+  SDIST: coactivity-0.1.0.tar.gz
+  SDIST_SHA256: 17d07e732cf1337c786fd32f521d5feb286ae8207e03f2e58d20d31f425e8267
+
+jobs:
+  prepare:
+    name: Verify Coactivity 0.1.0 distributions
+    if: >-
+      github.repository == 'chernistry/coactivity' &&
+      github.repository_id == '1495185620' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'chernistry' &&
+      github.triggering_actor == 'chernistry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the protected environment and first-release status
+        if: inputs.publish
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --proto '=https' --max-time 30 \
+            "$REPOSITORY_API/environments/pypi" |
+            jq -e '
+              .name == "pypi" and
+              .deployment_branch_policy.custom_branch_policies == true and
+              ([.protection_rules[] | select(.type == "required_reviewers")] |
+               length == 1 and .[0].prevent_self_review == false and
+               (.[0].reviewers | length == 1 and
+                .[0].type == "User" and .[0].reviewer.login == "chernistry"))
+            ' > /dev/null
+          curl --fail --silent --show-error --proto '=https' --max-time 30 \
+            "$REPOSITORY_API/environments/pypi/deployment-branch-policies" |
+            jq -e '
+              .total_count == 1 and .branch_policies[0].name == "main" and
+              (.branch_policies[0].type // "branch") == "branch"
+            ' > /dev/null
+          project_status="$(curl --silent --show-error --proto '=https' --max-time 30 \
+            --output /dev/null --write-out '%{http_code}' https://pypi.org/pypi/coactivity/json)"
+          if [[ "$project_status" != 404 ]]; then
+            echo "::error::Expected the first production release with PyPI project status 404; got $project_status."
+            exit 1
+          fi
+
+      - name: Download and verify the two published distributions
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --proto '=https' --max-time 30 \
+            "$REPOSITORY_API/git/ref/tags/v0.1.0" |
+            jq -e --arg sha "$RELEASE_SHA" '
+              .ref == "refs/tags/v0.1.0" and .object.type == "commit" and .object.sha == $sha
+            ' > /dev/null
+          curl --fail --silent --show-error --proto '=https' --max-time 30 \
+            "$REPOSITORY_API/releases/tags/v0.1.0" |
+            jq -e --arg sha "$RELEASE_SHA" --arg base "$RELEASE_ASSETS" \
+              --arg wheel "$WHEEL" --arg wheel_sha "sha256:$WHEEL_SHA256" \
+              --arg sdist "$SDIST" --arg sdist_sha "sha256:$SDIST_SHA256" '
+              .id == 480547703 and .tag_name == "v0.1.0" and .target_commitish == $sha and
+              .draft == false and .prerelease == false and
+              any(.assets[]; .name == $wheel and .digest == $wheel_sha and
+                .browser_download_url == ($base + "/" + $wheel)) and
+              any(.assets[]; .name == $sdist and .digest == $sdist_sha and
+                .browser_download_url == ($base + "/" + $sdist))
+            ' > /dev/null
+
+          mkdir -- dist
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 60 --output "dist/$WHEEL" "$RELEASE_ASSETS/$WHEEL"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 60 --output "dist/$SDIST" "$RELEASE_ASSETS/$SDIST"
+          printf '%s  %s\n' "$WHEEL_SHA256" "dist/$WHEEL" "$SDIST_SHA256" "dist/$SDIST" |
+            sha256sum --check --strict
+          printf 'Verified release commit: %s\n\n- %s: %s\n- %s: %s\n' \
+            "$RELEASE_SHA" "$WHEEL" "$WHEEL_SHA256" "$SDIST" "$SDIST_SHA256" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check distribution metadata
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/coactivity-twine"
+          "$RUNNER_TEMP/coactivity-twine/bin/python" -m pip --isolated install \
+            --disable-pip-version-check --index-url https://pypi.org/simple twine==7.0.0
+          "$RUNNER_TEMP/coactivity-twine/bin/python" -m twine check --strict "dist/$WHEEL" "dist/$SDIST"
+
+      - name: Retain the two verified distributions for this run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coactivity-0.1.0-distributions
+          path: |
+            dist/${{ env.WHEEL }}
+            dist/${{ env.SDIST }}
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    name: Publish verified distributions to PyPI
+    if: inputs.publish
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/coactivity/0.1.0/
+    permissions:
+      id-token: write # PyPI Trusted Publishing uses this job's OIDC identity.
+    steps:
+      - name: Retrieve the verified distributions from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: coactivity-0.1.0-distributions
+          path: dist
+
+      - name: Confirm the complete upload payload
+        shell: bash
+        run: |
+          shopt -s dotglob nullglob
+          files=(dist/*)
+          [[ "${#files[@]}" == 2 && -f "dist/$WHEEL" && -f "dist/$SDIST" &&
+             ! -L "dist/$WHEEL" && ! -L "dist/$SDIST" ]]
+          printf '%s  %s\n' "$WHEEL_SHA256" "dist/$WHEEL" "$SDIST_SHA256" "dist/$SDIST" |
+            sha256sum --check --strict
+
+      - name: Upload Coactivity 0.1.0 to production PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          skip-existing: false
