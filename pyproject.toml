@@ -25,7 +25,11 @@ dependencies = [
 
 [project.optional-dependencies]
 community = ["python-louvain>=0.16"]
-test = ["pytest", "ruff"]
+test = [
+    "pytest>=8.4.2; python_version < '3.10'",
+    "pytest>=9.0.3; python_version >= '3.10'",
+    "ruff",
+]
 
 [project.urls]
 Repository = "https://github.com/chernistry/coactivity"

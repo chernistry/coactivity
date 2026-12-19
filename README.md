@@ -57,6 +57,12 @@ for the observed statistic and every circular shift.
 
     python3 -m pytest -q
 
+On Python 3.10 and newer, install the test extra for pytest 9.0.3 or
+newer. Python 3.9 still needs pytest 8. This suite puts its temporary files
+inside a private directory on older pytest versions to mitigate
+[CVE-2025-71176](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
+If you pass your own `--basetemp`, choose a private, disposable directory.
+
 The community-detection tests are skipped when python-louvain is not installed.
 
 ## What it does not do
