@@ -69,7 +69,9 @@ multiple methods requires its own error analysis.
 - `mcc_matrix`, `kappa_matrix`, `ochiai_matrix` and `overlap_matrix` compute
   descriptive binary overlap on jointly usable bins.
 - `event_sync_index` measures matched activity onsets within an elapsed-time
-  tolerance. `event_sync_index_perm_pvals` tests alignment of those onsets.
+  tolerance. `event_sync_index_perm_pvals` returns an exploratory shift reference for
+  extracted onsets; its p/q values do not have the finite-circle guarantee
+  documented for Jaccard and lag inference.
 - `modularity_significance` tests weighted Louvain modularity under a graph null
   conditioned on labeled degrees and the weight multiset.
 

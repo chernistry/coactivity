@@ -41,7 +41,7 @@ scores undefined. Imputed bins count as usable under the selected policy.
 | Pearson or Spearman at lag zero | Correlation with a two-sided t approximation using lag-1 effective sample size. |
 | Lagged cross-correlation | Maximum absolute correlation over the lag window. Use a full lag scan per circular draw, or the separate t/Bonferroni approximation. |
 | Jaccard overlap | Joint active bins divided by bins active in either series. The test uses circular rotations. Complete idle–idle pairs are untested, and complete idle–active pairs with a positive union have p = 1. |
-| Event synchronisation | Greedily match onsets within the tolerance, with at most one match per onset. Divide the match count by the geometric mean of the two onset counts. The test rotates the later account's extracted onsets. |
+| Event synchronisation | Greedily match onsets within the tolerance, with at most one match per onset. Divide the match count by the geometric mean of the two onset counts. The exploratory reference rotates the later account's extracted onsets. |
 | Stationary bootstrap helpers | Resample consecutive blocks of geometrically distributed length with wraparound. |
 
 Lag and event-sync limits are floored to whole elapsed bins. On a 75-second
@@ -70,6 +70,16 @@ overlap on exact ties, and Bonferroni counts the scanned offsets. Both t-based
 methods rely on approximations that can be poor for sparse or dependent series.
 
 ## Circular shifts and multiple testing
+
+The finite-circle inference contract in this section applies to Jaccard and
+lagged correlation. The legacy `event_sync_index_perm_pvals` reference shifts
+onsets extracted after first-bin censoring. This transformation need not
+commute with rotating raw activity, so raw circular invariance does not justify
+its p-values or adjusted q-values. Treat this onset reference as exploratory;
+it has no general FDR guarantee. For example, on a 30-bin circle with one
+fixed event and an independent uniformly rotated pair of events 15 bins apart,
+first-bin censoring can produce an exact reference p-value of 1/30 in two of
+the 30 phases. This exceeds a .05 rejection rate under that raw-rotation null.
 
 For `T` bins, the test draws uniformly with replacement from the `T` circular
 offsets. Rotation keeps values and cyclic ordering and places the endpoints

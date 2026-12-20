@@ -157,14 +157,18 @@ class PairwiseResult:
         self._metadata = _freeze_metadata(metadata)
 
     def _frame(self, values: np.ndarray) -> pd.DataFrame:
+        # Build an object array before Index inference: a mixed integer/float
+        # tuple can otherwise round large integer account IDs through float64.
+        labels = np.empty(len(self._labels), dtype=object)
+        labels[:] = self._labels
         return pd.DataFrame(
             values.copy(),
             index=pd.Index(
-                self._labels, dtype=self._axis_dtype, name=self._row_name,
+                labels.copy(), dtype=self._axis_dtype, name=self._row_name,
                 tupleize_cols=False,
             ),
             columns=pd.Index(
-                self._labels, dtype=self._axis_dtype, name=self._column_name,
+                labels.copy(), dtype=self._axis_dtype, name=self._column_name,
                 tupleize_cols=False,
             ),
         )

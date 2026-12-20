@@ -144,6 +144,17 @@ def test_matrix_axes_and_values_are_owned(inputs):
     assert list(result.to_graph().edges) == [(LABELS[0], LABELS[1])]
 
 
+def test_object_labels_preserve_large_integer_identity():
+    labels = pd.Index([2**53 + 1, 0.5], dtype=object)
+    values = pd.DataFrame([[np.nan, 0.01], [0.01, np.nan]], index=labels, columns=labels)
+    result = PairwiseResult(
+        statistic=values, pvalues=values, qvalues=values, support=values, metadata={}
+    )
+    assert list(result.qvalues.columns) == [2**53 + 1, 0.5]
+    assert list(result.qvalues.index) == list(result.to_graph())
+    assert result.qvalues.at[2**53 + 1, 0.5] == 0.01
+
+
 def test_provenance_freezes_nested_input_and_graph_owns_its_copy(inputs):
     inputs["metadata"]["design"] = ("circular", {"sides": {"column"}})
     result = PairwiseResult(**inputs)

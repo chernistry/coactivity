@@ -1129,9 +1129,13 @@ class TemporalAnalyzer:
         random_state: Optional[int] = None,
         fdr_method: str = "by",
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Permutation p/q-values for ESI via circular shift of one series.
+        """Exploratory ESI reference scores from shifting extracted onsets.
 
-        Returns (pvals, qvals). Diagonals are NaN.
+        Returns legacy (pvals, qvals), with NaN diagonals. Onsets are extracted
+        after first-bin censoring, which need not commute with raw activity
+        rotation. Raw circular invariance therefore does not establish valid
+        p-values or FDR control for this reference. Use the Jaccard or lag
+        result methods for the documented finite-circle inference contract.
         """
         perms = validate_integer(perms, "perms")
         fdr_method = validate_fdr_method(fdr_method)

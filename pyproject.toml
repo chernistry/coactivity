@@ -39,7 +39,7 @@ Issues = "https://github.com/chernistry/coactivity/issues"
 packages = ["coactivity"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml", "benchmarks", "scripts"]
+only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml", "benchmarks", "scripts", "CHANGELOG.md"]
 
 [tool.ruff]
 target-version = "py39"

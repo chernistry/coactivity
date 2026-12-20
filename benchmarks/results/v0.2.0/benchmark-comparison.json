@@ -1,0 +1,533 @@
+{
+  "protocol": "three alternating baseline/candidate runs, same pinned interpreter, single BLAS thread",
+  "harness_sha256": "d59eafafc9e195eca848fafb4c889a9db4f34612f940d30460c21e1fb746d3ad",
+  "records": [
+    {
+      "variant": "before",
+      "repeat": 1,
+      "source_sha": "61fee23f2e90bf130bd1a34131493cf2bcc2e423",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.03557083599980615
+            ],
+            "kernel_median_seconds": 0.03557083599980615,
+            "end_to_end_seconds": [
+              0.0395622099999855
+            ],
+            "end_to_end_median_seconds": 0.0395622099999855,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              2.532106317999933
+            ],
+            "kernel_median_seconds": 2.532106317999933,
+            "end_to_end_seconds": [
+              2.5534110339999643
+            ],
+            "end_to_end_median_seconds": 2.5534110339999643,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              20.32341487099984
+            ],
+            "kernel_median_seconds": 20.32341487099984,
+            "end_to_end_seconds": [
+              20.342374631999974
+            ],
+            "end_to_end_median_seconds": 20.342374631999974,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "source_sha": "d934f1568007601b1edf4009c11318f8e8411edf",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.009393715999976848
+            ],
+            "kernel_median_seconds": 0.009393715999976848,
+            "end_to_end_seconds": [
+              0.016733526000280108
+            ],
+            "end_to_end_median_seconds": 0.016733526000280108,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.2813580830002138
+            ],
+            "kernel_median_seconds": 0.2813580830002138,
+            "end_to_end_seconds": [
+              0.30335313199975644
+            ],
+            "end_to_end_median_seconds": 0.30335313199975644,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.8467326859999957
+            ],
+            "kernel_median_seconds": 0.8467326859999957,
+            "end_to_end_seconds": [
+              0.8580135649999647
+            ],
+            "end_to_end_median_seconds": 0.8580135649999647,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "source_sha": "61fee23f2e90bf130bd1a34131493cf2bcc2e423",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.03744731500000853
+            ],
+            "kernel_median_seconds": 0.03744731500000853,
+            "end_to_end_seconds": [
+              0.04186114300000554
+            ],
+            "end_to_end_median_seconds": 0.04186114300000554,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              2.599713993000023
+            ],
+            "kernel_median_seconds": 2.599713993000023,
+            "end_to_end_seconds": [
+              2.6200244950000524
+            ],
+            "end_to_end_median_seconds": 2.6200244950000524,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              20.98212413600004
+            ],
+            "kernel_median_seconds": 20.98212413600004,
+            "end_to_end_seconds": [
+              21.000792788000126
+            ],
+            "end_to_end_median_seconds": 21.000792788000126,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "source_sha": "d934f1568007601b1edf4009c11318f8e8411edf",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.009509388999958901
+            ],
+            "kernel_median_seconds": 0.009509388999958901,
+            "end_to_end_seconds": [
+              0.016395871999975498
+            ],
+            "end_to_end_median_seconds": 0.016395871999975498,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.2664761229998476
+            ],
+            "kernel_median_seconds": 0.2664761229998476,
+            "end_to_end_seconds": [
+              0.2777944510003181
+            ],
+            "end_to_end_median_seconds": 0.2777944510003181,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.9536179960000482
+            ],
+            "kernel_median_seconds": 0.9536179960000482,
+            "end_to_end_seconds": [
+              0.9692463570004293
+            ],
+            "end_to_end_median_seconds": 0.9692463570004293,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    },
+    {
+      "variant": "before",
+      "repeat": 3,
+      "source_sha": "61fee23f2e90bf130bd1a34131493cf2bcc2e423",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.036217292999936035
+            ],
+            "kernel_median_seconds": 0.036217292999936035,
+            "end_to_end_seconds": [
+              0.04062855700021828
+            ],
+            "end_to_end_median_seconds": 0.04062855700021828,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              2.3919367369999236
+            ],
+            "kernel_median_seconds": 2.3919367369999236,
+            "end_to_end_seconds": [
+              2.4073435099999188
+            ],
+            "end_to_end_median_seconds": 2.4073435099999188,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              20.069954946000053
+            ],
+            "kernel_median_seconds": 20.069954946000053,
+            "end_to_end_seconds": [
+              20.086953226000333
+            ],
+            "end_to_end_median_seconds": 20.086953226000333,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    },
+    {
+      "variant": "after",
+      "repeat": 3,
+      "source_sha": "d934f1568007601b1edf4009c11318f8e8411edf",
+      "results": {
+        "python": "3.12.16",
+        "platform": "Linux",
+        "machine": "x86_64",
+        "numpy": "2.5.5",
+        "pandas": "2.2.3",
+        "scipy": "1.17.0",
+        "blas_threads": {
+          "OPENBLAS_NUM_THREADS": "1",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1"
+        },
+        "cases": [
+          {
+            "case": "small",
+            "steps": 1440,
+            "accounts": 12,
+            "permutations": 200,
+            "seed": 19,
+            "kernel_seconds": [
+              0.0074166539998259395
+            ],
+            "kernel_median_seconds": 0.0074166539998259395,
+            "end_to_end_seconds": [
+              0.012407141000039701
+            ],
+            "end_to_end_median_seconds": 0.012407141000039701,
+            "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+            "tested_pairs": 65
+          },
+          {
+            "case": "long",
+            "steps": 5760,
+            "accounts": 24,
+            "permutations": 1000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.24600738899971475
+            ],
+            "kernel_median_seconds": 0.24600738899971475,
+            "end_to_end_seconds": [
+              0.25908527899991896
+            ],
+            "end_to_end_median_seconds": 0.25908527899991896,
+            "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+            "tested_pairs": 275
+          },
+          {
+            "case": "primary",
+            "steps": 2880,
+            "accounts": 48,
+            "permutations": 4000,
+            "seed": 19,
+            "kernel_seconds": [
+              0.9755074110003079
+            ],
+            "kernel_median_seconds": 0.9755074110003079,
+            "end_to_end_seconds": [
+              0.9898586219997014
+            ],
+            "end_to_end_median_seconds": 0.9898586219997014,
+            "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+            "tested_pairs": 1127
+          }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "case": "small",
+      "measurements": {
+        "before": {
+          "kernel_seconds": [
+            0.03557083599980615,
+            0.03744731500000853,
+            0.036217292999936035
+          ],
+          "end_to_end_seconds": [
+            0.0395622099999855,
+            0.04186114300000554,
+            0.04062855700021828
+          ]
+        },
+        "after": {
+          "kernel_seconds": [
+            0.009393715999976848,
+            0.009509388999958901,
+            0.0074166539998259395
+          ],
+          "end_to_end_seconds": [
+            0.016733526000280108,
+            0.016395871999975498,
+            0.012407141000039701
+          ]
+        }
+      },
+      "before_median_seconds": 0.04062855700021828,
+      "after_median_seconds": 0.016395871999975498,
+      "end_to_end_speedup": 2.4779747609812395,
+      "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664"
+    },
+    {
+      "case": "long",
+      "measurements": {
+        "before": {
+          "kernel_seconds": [
+            2.532106317999933,
+            2.599713993000023,
+            2.3919367369999236
+          ],
+          "end_to_end_seconds": [
+            2.5534110339999643,
+            2.6200244950000524,
+            2.4073435099999188
+          ]
+        },
+        "after": {
+          "kernel_seconds": [
+            0.2813580830002138,
+            0.2664761229998476,
+            0.24600738899971475
+          ],
+          "end_to_end_seconds": [
+            0.30335313199975644,
+            0.2777944510003181,
+            0.25908527899991896
+          ]
+        }
+      },
+      "before_median_seconds": 2.5534110339999643,
+      "after_median_seconds": 0.2777944510003181,
+      "end_to_end_speedup": 9.191728001784458,
+      "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77"
+    },
+    {
+      "case": "primary",
+      "measurements": {
+        "before": {
+          "kernel_seconds": [
+            20.32341487099984,
+            20.98212413600004,
+            20.069954946000053
+          ],
+          "end_to_end_seconds": [
+            20.342374631999974,
+            21.000792788000126,
+            20.086953226000333
+          ]
+        },
+        "after": {
+          "kernel_seconds": [
+            0.8467326859999957,
+            0.9536179960000482,
+            0.9755074110003079
+          ],
+          "end_to_end_seconds": [
+            0.8580135649999647,
+            0.9692463570004293,
+            0.9898586219997014
+          ]
+        }
+      },
+      "before_median_seconds": 20.342374631999974,
+      "after_median_seconds": 0.9692463570004293,
+      "end_to_end_speedup": 20.987826763625343,
+      "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a"
+    }
+  ]
+}
