@@ -156,7 +156,9 @@ guarded by `if __name__ == "__main__"`, or use `n_jobs=1` to run serially.
 
 `modularity_significance` requires the `community` extra and a simple,
 undirected, loop-free graph. Edge weights must be finite and nonnegative with
-a positive finite total. Unweighted edges count as one. The null conditions
+a positive finite total. Unweighted edges count as one. Extreme total scales use one common power-of-two
+normalization for observed and surrogate scoring. A dynamic range that would
+erase a positive weight through underflow is rejected. The null conditions
 on the labeled degrees and observed weight multiset. Each compatible simple
 topology is equally likely, with an independently uniform placement of those
 weights across its edges.

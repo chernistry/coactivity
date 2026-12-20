@@ -530,3 +530,20 @@ def test_modularity_rejects_nonfinite_quality_score(builder, monkeypatch):
     monkeypatch.setattr(nx.algorithms.community.quality, "modularity", lambda *a, **kw: np.nan)
     with pytest.raises(ValueError, match="nonfinite score"):
         builder.modularity_significance(nx.cycle_graph(5), B=3, random_state=7)
+
+
+@requires_louvain
+@pytest.mark.parametrize("weight", [5e-324, 1e-200, 1e200, 1e308])
+def test_modularity_normalizes_extreme_finite_scales(builder, weight):
+    graph = nx.Graph()
+    graph.add_edge("a", "b", weight=weight)
+    assert builder.modularity_significance(graph, B=2, random_state=2) == (0.0, 1.0)
+    assert graph["a"]["b"]["weight"] == weight
+
+
+@requires_louvain
+def test_modularity_rejects_unrepresentable_scaled_weight_range(builder):
+    graph = nx.Graph()
+    graph.add_weighted_edges_from([("a", "b", 1e308), ("b", "c", 5e-324)])
+    with pytest.raises(ValueError, match="underflow"):
+        builder.modularity_significance(graph, B=2, random_state=2)

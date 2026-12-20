@@ -132,7 +132,7 @@ def mock_registry(monkeypatch, release, *responses):
         assert url == release.registry_url
         response = next(responses)
         if isinstance(response, int):
-            raise HTTPError(url, response, "", {}, None)
+            raise HTTPError(url, response, "", {}, io.BytesIO())
         content = (
             response if isinstance(response, bytes) else json.dumps(response).encode()
         )

@@ -26,6 +26,8 @@
   through a shared hub while preserving labeled degrees and the weight multiset.
 - Clarified that the legacy censored-onset ESI shift reference is exploratory;
   its finite-circle validity is not implied by invariance of raw activity.
+- Normalized extreme finite modularity weight scales to avoid scorer overflow,
+  underflow and nontermination; unrepresentable dynamic ranges are rejected.
 - Preserved mixed object account labels without rounding large integer IDs.
 - Generalized release validation for versioned build artifacts and added
   Python 3.10 to the CI test matrix.

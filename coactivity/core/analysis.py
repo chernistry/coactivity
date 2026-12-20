@@ -283,7 +283,7 @@ class TemporalAnalyzer:
                    max(len(self.df_resampled) - 3, 0))
 
     def _frame(self, values: np.ndarray) -> pd.DataFrame:
-        labels = pd.Index(self.account_list, tupleize_cols=False)
+        labels = self.df_resampled.columns
         return pd.DataFrame(values, index=labels.copy(), columns=labels.copy(), dtype=float)
 
     def _lag_array(self, method: str) -> np.ndarray:
@@ -642,8 +642,8 @@ class TemporalAnalyzer:
         np.fill_diagonal(qvals, np.nan)
         out = (
             mat,
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
+            self._frame(pvals),
+            self._frame(qvals),
         )
         return out
 
@@ -1120,7 +1120,7 @@ class TemporalAnalyzer:
                         bi += 1
                 val = matches / float(np.sqrt(max(len(A), 1) * max(len(B), 1)))
                 out[i, j] = out[j, i] = float(val)
-        return pd.DataFrame(out, index=accounts, columns=accounts, dtype=float)
+        return self._frame(out)
 
     def event_sync_index_perm_pvals(
         self,
@@ -1212,8 +1212,8 @@ class TemporalAnalyzer:
         Q[iu[1], iu[0]] = qvec
         np.fill_diagonal(P, np.nan)
         np.fill_diagonal(Q, np.nan)
-        outp = pd.DataFrame(P, index=accounts, columns=accounts, dtype=float)
-        outq = pd.DataFrame(Q, index=accounts, columns=accounts, dtype=float)
+        outp = self._frame(P)
+        outq = self._frame(Q)
         return (outp, outq)
 
     def get_jaccard_matrix(self) -> pd.DataFrame:

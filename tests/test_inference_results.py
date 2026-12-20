@@ -209,3 +209,21 @@ def test_result_with_no_testable_pairs_keeps_available_labels(method, case):
     assert result.pvalues.isna().all().all()
     assert result.metadata["tested_pairs"] == 0
     assert set(result.to_graph().nodes) == set(data.columns)
+
+
+@pytest.mark.parametrize("method", ["jaccard_perm_result", "crosscorr_perm_result"])
+def test_public_results_preserve_mixed_large_integer_account_ids(method):
+    labels = pd.Index([2**53 + 1, 0.5], dtype=object)
+    data = pd.DataFrame(
+        [[1, 1], [0, 0], [1, 0], [0, 1]],
+        index=pd.date_range("2026-01-01", periods=4, freq="1min"), columns=labels,
+    )
+    analyzer = TemporalAnalyzer(data, max_lag_minutes=0)
+    result = getattr(analyzer, method)(perms=19, random_state=1)
+    assert list(result.qvalues.columns) == [2**53 + 1, 0.5]
+    assert list(result.qvalues.index) == list(result.to_graph())
+    assert list(analyzer.get_observation_counts().columns) == list(labels)
+    for matrix in (*analyzer.compute_correlation_pq(), analyzer.event_sync_index()):
+        assert list(matrix.columns) == list(labels)
+    for matrix in analyzer.event_sync_index_perm_pvals(perms=19, random_state=1):
+        assert list(matrix.columns) == list(labels)

@@ -320,6 +320,8 @@ class GraphBuilder:
 
         G must be simple, undirected and loop-free with finite nonnegative edge
         weights and positive finite total weight. Unweighted edges count as one.
+        Extreme scales are normalized by a common power of two; a weight range
+        that would erase a positive edge through underflow is rejected.
         B gives the number of surrogate endpoints.
         """
         if isinstance(B, (bool, np.bool_)) or not isinstance(B, Integral) or B < 1:
@@ -347,8 +349,17 @@ class GraphBuilder:
         )
         edges = [edge for edge, _ in weighted_edges]
         weights = [weight for _, weight in weighted_edges]
-        if not 0 < sum(float(weight) for weight in weights) < math.inf:
+        total_weight = sum(float(weight) for weight in weights)
+        if not 0 < total_weight < math.inf:
             raise ValueError("modularity requires positive finite total edge weight")
+        # A common positive scale preserves modularity while avoiding overflow
+        # or underflow inside the scorer's products and squared totals.
+        if not 2.0**-128 <= total_weight <= 2.0**128:
+            exponent = math.frexp(float(max(weights)))[1]
+            scaled = [math.ldexp(float(weight), -exponent) for weight in weights]
+            if any(weight > 0 and value == 0 for weight, value in zip(weights, scaled)):
+                raise ValueError("edge weight range is too wide to normalize without underflow")
+            weights = scaled
         if community_louvain is None:
             raise ImportError(
                 "Modularity significance needs the optional package "
