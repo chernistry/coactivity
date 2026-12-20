@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "coactivity"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pairwise co-activity statistics for activity time series, with permutation tests and FDR control"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -39,7 +39,7 @@ Issues = "https://github.com/chernistry/coactivity/issues"
 packages = ["coactivity"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml"]
+only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml", "benchmarks", "scripts"]
 
 [tool.ruff]
 target-version = "py39"
