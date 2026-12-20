@@ -44,6 +44,11 @@ Run with a fixed environment and single BLAS thread:
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmark_jaccard.py --output timing.json --repeats 3
 ```
 
+The post-review code was rechecked with three further repeats of every
+workload. All p/q digests still matched. Its primary end-to-end median was
+0.903760 seconds (22.51× against the earlier alternating
+baseline median). [Final confirmation](../benchmarks/results/v0.2.0/benchmark-final.json).
+
 ## Monte Carlo calibration
 
 Six laws each use **500 independently seeded panels**, three accounts and
