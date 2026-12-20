@@ -2,82 +2,100 @@
 
 ![Two synthetic activity traces and a five-node co-activity graph](docs/coactivity.svg)
 
-A small Python library that measures how closely accounts' activity over time moves together. Given one activity time series per account, it computes pairwise statistics, tests them against permutation baselines with false-discovery control, and builds a graph of the pairs that pass. It is meant for analysing data you are entitled to analyse, for example platform-side detection of coordinated accounts.
-
-The results are statistical signals. A flagged pair means the activity patterns are unlikely under the chosen baseline, not that the accounts are operated together. Every result needs review by a person who knows the context.
+Coactivity measures temporal alignment between accounts in an activity dataset.
+It computes pairwise statistics, runs circular-shift tests, adjusts for multiple
+testing and builds NetworkX graphs from the results. A flagged pair shows unusual
+alignment under the chosen reference model. Shared schedules and common events
+can produce that signal even when accounts act independently given their context.
 
 ## Install
 
-Requires Python 3.9 or newer. Download a wheel from the
-[GitHub release](https://github.com/chernistry/coactivity/releases) and verify it
-against the release's `SHA256SUMS`, then install the wheel by path.
+Coactivity 0.2.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install ./coactivity-0.1.0-py3-none-any.whl
-python -m pip install './coactivity-0.1.0-py3-none-any.whl[community]'
+python -m pip install coactivity==0.2.0
 ```
 
-From a checkout, use `python -m pip install .` or
-`python -m pip install '.[community]'`. The community extra adds
-python-louvain for community detection.
+For Louvain communities and the modularity test, install the `community` extra.
 
-## Input format
+```sh
+python -m pip install 'coactivity[community]==0.2.0'
+```
 
-A pandas DataFrame with a `DatetimeIndex` (timestamps of activity, e.g. one row per observed event or per time step) and one column per account. Values are 0/1 or booleans: 1 means the account was active at that time. The frame is resampled to `resample_period` (default `1min`) using `resample_agg` (`max`, `mean`, `sum`, `any`); missing steps are filled with zero by default (`fill_missing`).
+You can also verify a release wheel against `SHA256SUMS` and install it by path.
+[GitHub releases](https://github.com/chernistry/coactivity/releases)
 
-    from coactivity import TemporalAnalyzer
+## Run a pairwise test
 
-    analyzer = TemporalAnalyzer(activity_df, resample_period="1min", max_lag_minutes=5)
-    analyzer.get_correlation_matrix()
-    analyzer.get_jaccard_matrix()
+Pass a pandas DataFrame with a `DatetimeIndex` and one uniquely labeled column
+per account. Finite nonzero resampled values count as active for binary overlap.
+The default one-minute grid uses `resample_agg="max"` and `fill_missing="zero"`.
+Use `fill_missing="nan"` to represent unobserved bins as gaps. For elapsed-time
+analysis across daylight-saving transitions, use a fixed interval on a UTC grid.
 
-See the [methods and assumptions](docs/method.md) before interpreting pairwise tests.
+```python
+from coactivity import TemporalAnalyzer
 
-## What it computes
+analyzer = TemporalAnalyzer(
+    activity_df, resample_period="1min", fill_missing="nan", max_lag_minutes=0
+)
+jaccard = analyzer.jaccard_perm_result(perms=999, random_state=7)
+lagged = analyzer.crosscorr_perm_result(
+    max_lag_minutes=2, method="spearman", perms=999, random_state=7, n_jobs=1
+)
+graph = lagged.to_graph(q_threshold=0.05)
+```
 
-All results are account-by-account DataFrames unless noted.
+Each `PairwiseResult` carries the tested `statistic`, `pvalues`, `qvalues`,
+`support`, `observed_support` and replay metadata from one run. Lag results
+also carry the signed `correlation` and `lag_seconds`. `to_graph` keeps all
+accounts and includes exactly the pairs with finite q at or below the cutoff.
+Edge attributes retain the full-precision statistic, p-value, q-value and
+diagnostics. The default adjustment for both methods is Benjamini–Yekutieli.
 
-- Correlation (Spearman or Pearson) of the resampled series, with t-based p-values that use an effective sample size adjusted for lag-1 autocorrelation (`compute_correlation_pq`).
-- Lagged cross-correlation: the largest absolute correlation over lags up to `max_lag_minutes`, the lag where it occurs, and t-based p-values with a Bonferroni correction over the lags tried.
-- Permutation p-values for that maximum (`crosscorr_pvals_max_lag_perm`): circular time shifts keep each series' own autocorrelation.
-- Jaccard index of the active periods, and a circular-shift permutation test for it (`jaccard_perm_pvals`).
-- Other overlap indices on the active/inactive series: Matthews correlation (`mcc_matrix`), Cohen's kappa (`kappa_matrix`), Ochiai (`ochiai_matrix`), overlap coefficient (`overlap_matrix`).
-- Event synchronisation index: the share of activity-start events that have a counterpart within `tau_seconds` in the other series, and its permutation test (`event_sync_index`, `event_sync_index_perm_pvals`).
-- False-discovery control: Benjamini-Hochberg and Benjamini-Yekutieli (`coactivity.core.stats_utils.bh_fdr`, `by_fdr`). Stationary-bootstrap helpers are in the same module.
-- Graph of pairs above thresholds (`build_correlation_graph`, `build_combined_graph`, or `GraphBuilder` directly), with Louvain communities and a modularity test against a degree-preserving null (needs the `community` extra).
+The legacy `jaccard_perm_pvals` and `crosscorr_pvals_max_lag_perm` methods
+still return `(pvalues, qvalues)`. `build_correlation_graph`,
+`build_combined_graph` and their `GraphBuilder` counterparts remain exploratory
+ways to apply thresholds and inspect communities. A union of edges from
+multiple methods requires its own error analysis.
 
-## Synthetic walkthrough
+## Other analyses
 
-The [walkthrough](docs/synthetic-walkthrough.md) uses seeded activity for 12
-synthetic accounts, tests 66 pairs and turns BY-significant pairs into an
-undirected NetworkX graph. It uses the same lag window and correlation method
-for the observed statistic and every circular shift.
+- `compute_correlation_pq` returns Pearson or Spearman correlation and approximate
+  p-values using a lag-1 effective sample size.
+- `compute_crosscorr_with_lag` returns a signed lag diagnostic, lag in seconds
+  and approximate t/Bonferroni p- and q-values. Positive lag means the row
+  account follows the column account.
+- `mcc_matrix`, `kappa_matrix`, `ochiai_matrix` and `overlap_matrix` compute
+  descriptive binary overlap on jointly usable bins.
+- `event_sync_index` measures matched activity onsets within an elapsed-time
+  tolerance. `event_sync_index_perm_pvals` returns an exploratory shift reference for
+  extracted onsets; its p/q values do not have the finite-circle guarantee
+  documented for Jaccard and lag inference.
+- `modularity_significance` tests weighted Louvain modularity under a graph null
+  conditioned on labeled degrees and the weight multiset.
+
+The method notes cover the observation policies, lag convention, finite circular
+null and FDR assumptions. The walkthrough includes a seeded planted group and
+two cases where shared patterns change the interpretation of a shift test.
+[Statistical methods](docs/method.md) · [Synthetic walkthrough](docs/synthetic-walkthrough.md)
+
+Release behavior, timing and calibration are documented separately.
+[Changelog](CHANGELOG.md) · [Validation](docs/validation.md)
 
 ## Tests
 
-    python3 -m pytest -q
+```sh
+python -m pip install -e '.[test,community]'
+python -m pytest -q
+```
 
-On Python 3.10 and newer, install the test extra for pytest 9.0.3 or
-newer. Python 3.9 still needs pytest 8. This suite puts its temporary files
-inside a private directory on older pytest versions to mitigate
-[CVE-2025-71176](https://github.com/advisories/GHSA-6w46-j5rx-g56g).
-If you pass your own `--basetemp`, choose a private, disposable directory.
+The test extra selects pytest 9.0.3 or newer on Python 3.10 and later. On Python
+3.9 the suite uses pytest 8 with a private temporary directory. If you supply
+`--basetemp`, choose a private, disposable directory. [CVE-2025-71176](https://github.com/advisories/GHSA-6w46-j5rx-g56g)
 
-The community-detection tests are skipped when python-louvain is not installed.
-
-## What it does not do
-
-- It does not collect data. You supply the activity series.
-- It does not identify people. Accounts are labels; nothing links an account to a person.
-- It does not decide that accounts are coordinated. It reports statistics and p-values.
-- It does not model time-of-day or weekly rhythms; accounts that are simply active at the same hours can score as similar.
-- Parametric p-values (correlation, lagged cross-correlation) are approximations; prefer the permutation versions where the series are strongly autocorrelated.
-
-## Known limitations
-
-- Pairwise p- and q-value matrices use NaN for untested or undefined pairs and for the diagonal. FDR is applied once to the upper triangle of tested hypotheses, then q-values are mirrored. A constant series cannot supply a valid lagged correlation.
-- Permutation resolution is limited by the number of draws, and the resulting signals are not evidence of common identity or intent.
+The community tests require `python-louvain`.
 
 ## License
 
-See `LICENSE`.
+[Apache License 2.0](LICENSE)

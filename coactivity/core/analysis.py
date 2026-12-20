@@ -16,7 +16,13 @@ import numpy as np
 import pandas as pd
 
 from coactivity.core.graph_builder import GraphBuilder
-from coactivity.core.stats_utils import bh_fdr, by_fdr
+from coactivity.core.stats_utils import (
+    adjust_fdr, sample_circular_shifts, validate_fdr_method, validate_integer,
+)
+from coactivity.core.lag import scan_lags, permutation_counts
+from coactivity.core.overlap import binary_counts, overlap_score, jaccard_permutation_counts
+from coactivity.core.results import PairwiseResult
+from coactivity._version import __version__
 
 from scipy.stats import t as student_t
 
@@ -30,138 +36,8 @@ except ImportError:  # older SciPy
 
 import logging
 import os
-import threading
 import warnings
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from multiprocessing import shared_memory
-
-
-def _pairwise_pearson(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
-    """Correlate overlapping columns; undefined inputs remain NaN.
-
-    Shift before centering to avoid subtracting nearly equal raw moments.
-    Scaling each centered column before its norm prevents variance products
-    from overflowing or underflowing. Identical fractional values subtract
-    to exact zero, so a constant column cannot acquire a spurious correlation.
-    """
-    if X.shape[0] < 3:
-        return np.full((X.shape[1], Y.shape[1]), np.nan, dtype=float)
-
-    def normalized_columns(values: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        with np.errstate(invalid="ignore", over="ignore"):
-            centered = values - values[0]
-            centered -= centered.mean(axis=0)
-            scale = np.max(np.abs(centered), axis=0)
-        valid = np.isfinite(centered).all(axis=0) & (scale > 0)
-        normalized = np.zeros_like(centered, dtype=float)
-        np.divide(centered, scale, out=normalized, where=valid)
-        norm = np.sqrt(np.einsum("ij,ij->j", normalized, normalized))
-        np.divide(normalized, norm, out=normalized, where=valid)
-        return normalized, valid
-
-    nx, valid_x = normalized_columns(X)
-    ny, valid_y = normalized_columns(Y)
-    result = np.clip(nx.T @ ny, -1.0, 1.0)
-    result[~valid_x, :] = np.nan
-    result[:, ~valid_y] = np.nan
-    return result
-
-
-def _xcorr_perm_worker_batch(
-    arr: np.ndarray,
-    T: int,
-    n: int,
-    max_lag_steps: int,
-    obs_max: np.ndarray,
-    batch_shifts: np.ndarray,
-) -> np.ndarray:
-    """
-    Process worker: compute greater-equal counts for a batch of circular shifts.
-
-    Args:
-        arr: Ranked (Spearman) or raw (Pearson) T×n matrix.
-        T: Number of timesteps.
-        n: Number of accounts (columns).
-        max_lag_steps: Max lag in steps for search window.
-        obs_max: Observed max |r| per pair matrix.
-        batch_shifts: Vector of circular shifts to test.
-
-    Returns:
-        np.ndarray: Symmetric GE-counts increment (n×n) for this batch.
-    """
-    iu_local = np.triu_indices(n, k=1)
-    ge = np.zeros((n, n), dtype=float)
-    for s in batch_shifts:
-        Yshift = np.roll(arr, int(s), axis=0)
-        best_abs = np.full((n, n), -1.0, dtype=float)
-        for k in range(-max_lag_steps, max_lag_steps + 1):
-            # k is the lag in steps. We extract overlapping windows X and Y.
-            # L is the overlap length between these windows.
-            if k == 0:
-                L = T
-                X = arr
-                Y = Yshift
-            elif k > 0:
-                L = T - k
-                if L < 3:
-                    continue
-                X = arr[k:, :]
-                Y = Yshift[:L, :]
-            else:
-                kk = -k
-                L = T - kk
-                if L < 3:
-                    continue
-                X = arr[:L, :]
-                Y = Yshift[kk:, :]
-            R = _pairwise_pearson(X, Y)
-            R_abs = np.abs(R)
-            mask = R_abs[iu_local] > best_abs[iu_local]
-            if np.any(mask):
-                best_abs[iu_local] = np.where(mask, R_abs[iu_local], best_abs[iu_local])
-        ge_mask = best_abs[iu_local] >= obs_max[iu_local]
-        if np.any(ge_mask):
-            ii = iu_local[0][ge_mask]
-            jj = iu_local[1][ge_mask]
-            ge[ii, jj] += 1.0
-            ge[jj, ii] += 1.0
-    return ge
-
-
-# ---- Shared memory helpers for permutation workers ----
-_SHM_ARR_NAME: str | None = None
-_SHM_ARR_SHAPE: Tuple[int, int] | None = None
-_SHM_ARR_DTYPE: str | None = None
-_SHM_ARR_CACHE = threading.local()
-
-
-def _init_worker_shm(name: str, shape: Tuple[int, int], dtype_str: str) -> None:
-    global _SHM_ARR_NAME, _SHM_ARR_SHAPE, _SHM_ARR_DTYPE
-    _SHM_ARR_NAME = name
-    _SHM_ARR_SHAPE = shape
-    _SHM_ARR_DTYPE = dtype_str
-    _SHM_ARR_CACHE.arr = None
-
-
-def _get_shm_array() -> np.ndarray:
-    if getattr(_SHM_ARR_CACHE, "arr", None) is not None:
-        return _SHM_ARR_CACHE.arr  # type: ignore
-    assert _SHM_ARR_NAME and _SHM_ARR_SHAPE and _SHM_ARR_DTYPE
-    shm = shared_memory.SharedMemory(name=_SHM_ARR_NAME)
-    arr = np.ndarray(_SHM_ARR_SHAPE, dtype=np.dtype(_SHM_ARR_DTYPE), buffer=shm.buf)
-    _SHM_ARR_CACHE.arr = arr
-    return arr
-
-
-def _xcorr_perm_worker_batch_shm(
-    T: int,
-    n: int,
-    max_lag_steps: int,
-    obs_max: np.ndarray,
-    batch_shifts: np.ndarray,
-) -> np.ndarray:
-    arr = _get_shm_array()
-    return _xcorr_perm_worker_batch(arr, T, n, max_lag_steps, obs_max, batch_shifts)
+from numbers import Real
 
 
 try:
@@ -173,6 +49,8 @@ _LOUVAIN_MESSAGE = (
     "Community detection needs the optional package python-louvain. "
     "Install the package with the [community] extra."
 )
+_MIN_JACCARD_PERM_BINS = 3
+_MIN_LAG_PERM_BINS = 4
 
 logger = logging.getLogger(__name__)
 
@@ -237,22 +115,27 @@ class TemporalAnalyzer:
                 "ewma_alpha (%s) is outside valid range (0,1]. Disabling EWMA.",
                 ewma_alpha,
             )
-        self.max_lag_minutes: int = max(0, int(max_lag_minutes))
-        self.corr_method: str = corr_method
+        self.max_lag_minutes = self._nonnegative_duration(max_lag_minutes, "max_lag_minutes")
+        self.corr_method = self._correlation_method(corr_method)
         self.fdr_alpha: float = float(fdr_alpha)
+        if not np.isfinite(self.fdr_alpha) or not 0 < self.fdr_alpha <= 1:
+            raise ValueError("fdr_alpha must be finite and in (0, 1]")
         self.fill_missing: str = (fill_missing or "zero").lower()
         if self.fill_missing not in ("zero", "ffill", "nan"):
-            self.fill_missing = "zero"
+            raise ValueError("fill_missing must be zero, ffill, or nan")
         self.resample_agg: str = (resample_agg or "max").lower()
         if self.resample_agg not in ("max", "mean", "sum", "any"):
-            self.resample_agg = "max"
+            raise ValueError("resample_agg must be max, mean, sum, or any")
 
+        self.account_list = activity_df.columns.tolist()
         if activity_df.empty:
             logger.warning(
                 "TemporalAnalyzer initialized with an empty DataFrame."
             )
-            self.df_resampled = pd.DataFrame()
-            self.df_for_corr = pd.DataFrame()
+            self.df_resampled = activity_df.iloc[:0].astype(float)
+            self.df_for_corr = self.df_resampled.copy()
+            self._recorded_mask = self.df_resampled.notna()
+            self._remember_result_axes()
             self.correlation_matrix = pd.DataFrame()
             self.jaccard_matrix = pd.DataFrame()  # Initialize empty
             # Initialize cross-correlation related placeholders to avoid attribute errors
@@ -260,11 +143,25 @@ class TemporalAnalyzer:
             self.crosscorr_best_lag_seconds = pd.DataFrame()
             self.crosscorr_pval = pd.DataFrame()
             self.crosscorr_qval = pd.DataFrame()
-            self.account_list = []
             return
 
-        self.account_list = activity_df.columns.tolist()
+        if not activity_df.columns.is_unique:
+            raise ValueError("Account labels must be unique")
+        for account in self.account_list:
+            try:
+                hash(account)
+            except TypeError as exc:
+                raise ValueError("Account labels must be hashable") from exc
+            missing = pd.isna(account)
+            if account is None or (np.ndim(missing) == 0 and bool(missing)):
+                raise ValueError("Account labels must not be missing")
+        if not isinstance(activity_df.index, pd.DatetimeIndex):
+            raise ValueError("activity_df must have a DatetimeIndex")
+        if activity_df.index.hasnans:
+            raise ValueError("Activity timestamps must not be missing")
         activity_df_numeric: pd.DataFrame = activity_df.astype(float)
+        if np.isinf(activity_df_numeric.to_numpy()).any():
+            raise ValueError("Activity values must be finite or NaN")
 
         # Determine resample frequency (supports 'auto'). If 'auto', we
         # estimate a reasonable bucket size from the median spacing of points.
@@ -277,7 +174,9 @@ class TemporalAnalyzer:
             agg = "sum"
         else:
             agg = "mean"
-        df_rs = activity_df_numeric.resample(resample_period).agg(agg)
+        resampler = activity_df_numeric.resample(resample_period)
+        df_rs = resampler.sum(min_count=1) if agg == "sum" else resampler.agg(agg)
+        self._recorded_mask = df_rs.notna()
         if self.fill_missing == "zero":
             df_rs = df_rs.fillna(0)
         elif self.fill_missing == "ffill":
@@ -295,6 +194,7 @@ class TemporalAnalyzer:
 
         # Prepare frame for correlation (preprocessing is optional)
         self.df_for_corr: pd.DataFrame = self._prepare_corr_frame(self.df_resampled)
+        self._remember_result_axes()
 
         # Core matrices
         self.correlation_matrix = self._calculate_correlations(method=self.corr_method)
@@ -328,39 +228,161 @@ class TemporalAnalyzer:
         out = df.astype(float).copy()
         if self.ewma_alpha is not None:
             out = out.ewm(alpha=self.ewma_alpha, adjust=False).mean()
+            # Smoothing must not conceal unresolved observation gaps.
+            out = out.where(df.notna())
         return out
 
+    @staticmethod
+    def _nonnegative_duration(value, name: str) -> float:
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+            raise TypeError(f"{name} must be a real number")
+        value = float(value)
+        if not np.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and nonnegative")
+        return value
+
+    @staticmethod
+    def _correlation_method(method: str) -> str:
+        if not isinstance(method, str) or method.lower() not in ("pearson", "spearman"):
+            raise ValueError("method must be pearson or spearman")
+        return method.lower()
+
     def _infer_resample_offset_and_seconds(self) -> None:
-        """
-        Infers and caches the resample offset and seconds for downstream use.
-        """
+        """Require a fixed elapsed grid, including across timezone transitions."""
+        self.resample_nanoseconds = None
         if self.df_resampled.empty:
             self.resample_offset = None
             self.resample_seconds = None
             return
+        index = self.df_resampled.index
+        offset = index.freq
+        try:
+            step_ns = int(offset.nanos)
+        except (AttributeError, ValueError) as exc:
+            raise ValueError("Resampling must use a fixed elapsed-time interval") from exc
+        if step_ns <= 0:
+            raise ValueError("Resampling interval must be positive")
+        if len(index) > 1:
+            gaps = index[1:] - index[:-1]
+            if not (gaps == pd.Timedelta(step_ns, unit="ns")).all():
+                raise ValueError("Resampled bins must have constant elapsed spacing; use UTC across DST")
+        self.resample_offset = offset
+        self.resample_nanoseconds = step_ns
+        self.resample_seconds = step_ns / 1e9
 
-        freq_offset: pd.DateOffset | None = self.df_resampled.index.freq
-        if freq_offset is None:
-            inferred = pd.infer_freq(self.df_resampled.index)
-            if inferred:
-                try:
-                    freq_offset = pd.tseries.frequencies.to_offset(inferred)
-                except Exception:
-                    freq_offset = None
+    def _duration_steps(self, seconds: float, name: str) -> int:
+        seconds = self._nonnegative_duration(seconds, name)
+        if self.resample_seconds is None:
+            return 0
+        try:
+            duration_ns = pd.Timedelta(seconds=seconds).value
+        except (OverflowError, ValueError) as exc:
+            raise ValueError(f"{name} is outside the supported duration range") from exc
+        return int(duration_ns // self.resample_nanoseconds)
 
-        if freq_offset is None:
-            # Fallback 1 minute step if not inferable
-            freq_offset = pd.Timedelta(minutes=1)
-            logger.warning(
-                "Could not infer resample frequency, defaulting to 1 minute."
+    def _lag_steps(self, minutes: float) -> int:
+        minutes = self._nonnegative_duration(minutes, "max_lag_minutes")
+        return min(self._duration_steps(minutes * 60, "max_lag_minutes"),
+                   max(len(self.df_resampled) - 3, 0))
+
+    def _remember_result_axes(self) -> None:
+        self._result_index = self.df_resampled.index.copy(deep=True)
+        self._result_columns = self.df_resampled.columns.copy(deep=True)
+
+    def _validate_result_axes(self) -> None:
+        for name in ("df_resampled", "df_for_corr", "_recorded_mask"):
+            frame = getattr(self, name, None)
+            if (
+                not isinstance(frame, pd.DataFrame)
+                or not frame.index.identical(self._result_index)
+                or not frame.columns.identical(self._result_columns)
+            ):
+                raise ValueError(
+                    f"{name} axes changed after initialization. Create a new TemporalAnalyzer."
+                )
+        accounts = getattr(self, "account_list", None)
+        if not isinstance(accounts, list) or accounts != self._result_columns.tolist():
+            raise ValueError(
+                "account_list changed after initialization. Create a new TemporalAnalyzer."
             )
 
-        self.resample_offset = freq_offset
-        # Convert to seconds regardless of offset type
-        if hasattr(freq_offset, "nanos"):
-            self.resample_seconds = float(getattr(freq_offset, "nanos")) / 1e9
-        else:
-            self.resample_seconds = pd.to_timedelta(freq_offset).total_seconds()
+    def _frame(self, values: np.ndarray) -> pd.DataFrame:
+        labels = self.df_resampled.columns
+        return pd.DataFrame(values, index=labels.copy(), columns=labels.copy(), dtype=float)
+
+    def _lag_array(self, method: str) -> np.ndarray:
+        method = self._correlation_method(method)
+        frame = self.df_for_corr
+        if method == "spearman":
+            frame = frame.rank(method="average")
+        return np.ascontiguousarray(frame.to_numpy(dtype=float))
+
+    def _pq_from_counts(self, counts, eligible, draws: int, method: str):
+        n = len(self.account_list)
+        iu = np.triu_indices(n, 1)
+        pvec = (np.asarray(counts, dtype=float) + 1.0) / float(draws + 1)
+        pvec = np.where(eligible, pvec, np.nan)
+        qvec = adjust_fdr(pvec, method)
+        p = np.full((n, n), np.nan)
+        q = np.full((n, n), np.nan)
+        p[iu] = p[iu[1], iu[0]] = pvec
+        q[iu] = q[iu[1], iu[0]] = qvec
+        return p, q
+
+    def _recorded_support_at_lags(self, lag_steps: np.ndarray) -> np.ndarray:
+        mask = self._recorded_mask.to_numpy(dtype=bool)
+        T, n = mask.shape
+        out = np.full((n, n), np.nan)
+        for i in range(n):
+            for j in range(i + 1, n):
+                if not np.isfinite(lag_steps[i, j]):
+                    continue
+                k = int(lag_steps[i, j])
+                if k >= 0:
+                    left, right = mask[k:, i], mask[:T-k, j]
+                else:
+                    left, right = mask[:T+k, i], mask[-k:, j]
+                out[i, j] = out[j, i] = int(np.count_nonzero(left & right))
+        return out
+
+    def _run_metadata(self, *, statistic, pvalues, draws, shifts, multiplicities,
+                      effective_seed, fdr_method, shifted_side, **extra):
+        n = len(self.account_list)
+        T = len(self.df_resampled)
+        tested = int(np.isfinite(pvalues[np.triu_indices(n, 1)]).sum())
+        identity = int(multiplicities[shifts == 0].sum())
+        identity_floor = (identity + 1.0) / (draws + 1.0)
+        # A cutoff of one includes every finite clipped q-value.
+        rank = tested
+        if tested and self.fdr_alpha < 1:
+            factor = float(np.sum(1.0 / np.arange(1, tested + 1))) if fdr_method == "by" else 1.0
+            crossing = identity_floor * tested * factor / self.fdr_alpha
+            rank = int(np.ceil(np.nextafter(crossing, -np.inf)))
+        usable = self.df_resampled.notna().to_numpy(dtype=bool)
+        recorded = self._recorded_mask.to_numpy(dtype=bool)
+        return {
+            "statistic": statistic,
+            "implementation_version": __version__,
+            "numpy_version": np.__version__, "pandas_version": pd.__version__,
+            "time_bins": T, "resample_seconds": self.resample_seconds,
+            "grid_start": str(self.df_resampled.index[0]) if T else None,
+            "resample_agg": self.resample_agg, "fill_missing": self.fill_missing,
+            "recorded_bins": tuple(int(x) for x in recorded.sum(axis=0)),
+            "imputed_bins": tuple(int(x) for x in (usable & ~recorded).sum(axis=0)),
+            "residual_missing_bins": tuple(int(x) for x in (~usable).sum(axis=0)),
+            "null": "uniform_relative_circular_alignment", "shifted_side": shifted_side,
+            "random_state": effective_seed, "rng": "PCG64",
+            "draw_design": "uniform_with_replacement", "permutations": draws,
+            "unique_shifts": len(shifts), "group_size": T, "identity_draws": identity,
+            "pvalue_floor_nominal": 1.0 / (draws + 1.0),
+            "pvalue_floor_sampled_identity": identity_floor,
+            "candidate_pairs": n * (n - 1) // 2, "tested_pairs": tested,
+            "adjusted_pairs": tested, "fdr_method": fdr_method,
+            "family_policy": "finite_eligible_upper_triangle",
+            "resolution_alpha": self.fdr_alpha,
+            "minimum_rejections_at_alpha": rank if 0 < rank <= tested else None,
+            **extra,
+        }
 
     def _auto_resample_period(self, idx: pd.Index) -> str:
         """Heuristically choose resample period from timestamp gaps.
@@ -371,11 +393,8 @@ class TemporalAnalyzer:
         try:
             if not isinstance(idx, pd.DatetimeIndex) or len(idx) < 3:
                 return "1min"
-            diffs = np.diff(idx.view("i8"))  # in ns
-            if diffs.size == 0:
-                return "1min"
-            med_ns = np.median(diffs)
-            sec = max(60.0, min(900.0, float(med_ns) / 1e9))
+            elapsed_seconds = (idx[1:] - idx[:-1]).total_seconds()
+            sec = max(60.0, min(900.0, float(np.median(elapsed_seconds))))
             # round to nearest 30s
             sec = max(60.0, min(900.0, round(sec / 30.0) * 30.0))
             if sec % 60 == 0:
@@ -411,427 +430,129 @@ class TemporalAnalyzer:
 
     # ---- Cross-correlation with lag search and FDR ----
     def _calculate_cross_correlations_with_lag(
-        self,
-        method: str = "spearman",
-        max_lag_minutes: int = 15,
-        fdr_alpha: float = 0.05,
-        fdr_method: str = "by",
+        self, method: str = "spearman", max_lag_minutes: int = 15,
+        fdr_alpha: float = 0.05, fdr_method: str = "by",
     ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-        """
-        Vectorized cross-correlation with lag search and FDR correction.
-
-        What it does:
-        - Scans lags (lead/lag in steps) between every pair of accounts.
-        - For each lag, computes a full correlation matrix using overlapping
-          windows only (to stay fair when shifting).
-        - Picks the best absolute correlation and the corresponding lag.
-        - Estimates p-values via random circular shifts (permutation idea).
-        - Applies FDR to control the expected fraction of false positives.
-
-        Returns:
-        - max r: strongest correlation for each pair across lags.
-        - best lag (seconds): the lag where this max r happens.
-        - p-values: probability the observed or stronger result appears by
-          chance under random shifts.
-        - q-values: FDR-adjusted p-values (lower means more reliable).
-        """
-        if self.df_for_corr.empty or len(self.df_for_corr.columns) < 2:
-            logger.warning("Not enough data for cross-correlation.")
-            empty = pd.DataFrame()
-            return empty, empty, empty, empty
-
-        # Ensure resample seconds
-        if not self.resample_seconds:
-            try:
-                inferred = pd.infer_freq(self.df_for_corr.index)
-                step = pd.tseries.frequencies.to_offset(inferred)
-                seconds = (
-                    float(getattr(step, "nanos", pd.to_timedelta(step).value)) / 1e9
-                )
-                self.resample_seconds = seconds
-            except Exception:
-                self.resample_seconds = 60.0
-            # resample_seconds: the size of one step (bucket) in seconds, used
-            # to convert best lag in steps into seconds for human readability.
-
-        arr0 = self.df_for_corr.values.astype(float)
-        if method != "pearson":
-            try:
-                arr = self.df_for_corr.rank(method="average").values.astype(float)
-            except Exception:
-                arr = arr0
-        else:
-            arr = arr0
-
-        T, n = arr.shape
-        accounts = list(self.df_for_corr.columns)
-        K = max(0, int(round((max_lag_minutes * 60.0) / float(self.resample_seconds))))
-
-        best_abs = np.full((n, n), -1.0, dtype=float)
-        best_r = np.zeros((n, n), dtype=float)
-        best_k = np.zeros((n, n), dtype=int)
-        best_L = np.zeros((n, n), dtype=int)
-
-        iu = np.triu_indices(n, k=1)
-
-        # Try all lags from -K to +K. Negative: Y leads X. Positive: X leads Y.
-        # We always use overlapping segments only (no padding) to keep fairness.
-        for k in range(-K, K + 1):
-            if k == 0:
-                L = T
-                X = arr
-                Y = arr
-            elif k > 0:
-                L = T - k
-                if L < 3:
-                    continue
-                X = arr[k:, :]
-                Y = arr[:L, :]
-            else:
-                kk = -k
-                L = T - kk
-                if L < 3:
-                    continue
-                X = arr[:L, :]
-                Y = arr[kk:, :]
-            R = _pairwise_pearson(X, Y)
-            R_abs = np.abs(R[iu])
-            mask = np.isfinite(R_abs) & (R_abs > best_abs[iu]) & (L >= 3)
-            if np.any(mask):
-                idx_i = iu[0][mask]
-                idx_j = iu[1][mask]
-                best_abs[idx_i, idx_j] = R_abs[mask]
-                best_r[idx_i, idx_j] = R[iu][mask]
-                best_k[idx_i, idx_j] = k
-                best_L[idx_i, idx_j] = L
-
-        # Mirror to full matrix & lags
-        # No valid overlapping correlation: keep the pair undefined.
-        best_r[iu] = np.where(best_L[iu] >= 3, best_r[iu], np.nan)
-        best_r = best_r + best_r.T
-        # Build antisymmetric lag matrix explicitly: lag[j,i] = -lag[i,j]
-        lag_seconds = np.zeros((n, n), dtype=float)
-        lag_vals = best_k[iu] * float(self.resample_seconds)
-        lag_seconds[iu] = lag_vals
-        lag_seconds[(iu[1], iu[0])] = -lag_vals
-
-        # p-values via t-distribution (approx.)
-        pvals = np.full((n, n), np.nan, dtype=float)
-        r_vec = best_r[iu]
-        L_vec = best_L[iu].astype(float)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            t_stat = r_vec * np.sqrt(
-                np.maximum(L_vec - 2.0, 1.0)
-                / np.maximum(1e-12, 1.0 - r_vec * r_vec)
-            )
-        df = np.maximum(L_vec - 2.0, 1.0)
-        p_vec = 2.0 * student_t.sf(np.abs(t_stat), df)
-        # Multiple-lag scan correction (per-pair Bonferroni)
-        try:
-            lag_count = int(2 * K + 1)
-        except Exception:
-            lag_count = 1
-        if lag_count > 1:
-            p_vec = np.minimum(1.0, p_vec * float(lag_count))
-        pvals[iu] = p_vec
-        pvals[iu[1], iu[0]] = p_vec
-        # Use NaN on diagonal to avoid misinterpretation downstream
-        np.fill_diagonal(pvals, np.nan)
-
-        pvec = pvals[iu]
-        if (fdr_method or "by").lower() == "by":
-            qvec = by_fdr(pvec)
-        else:
-            qvec = bh_fdr(pvec)
-        qvals = np.full_like(pvals, np.nan, dtype=float)
-        qvals[iu] = qvec
-        qvals[iu[1], iu[0]] = qvec
-        np.fill_diagonal(qvals, np.nan)
-
-        logger.info(
-            "Cross-correlation computed (vectorized) with lag window ±%s min.",
-            max_lag_minutes,
+        """Cached lag scan with approximate t/Bonferroni p-values."""
+        return self.compute_crosscorr_with_lag(
+            method=method, max_lag_minutes=max_lag_minutes, fdr_method=fdr_method
         )
-        out = (
-            pd.DataFrame(best_r, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(lag_seconds, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
-        )
-        return out
 
     def compute_crosscorr_with_lag(
-        self,
-        method: str = "spearman",
-        max_lag_minutes: Optional[int] = None,
+        self, method: str = "spearman", max_lag_minutes: Optional[int] = None,
         fdr_method: str = "bh",
     ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-        """Compute cross-correlation with lag search on demand.
+        """Return signed r, lag seconds, and approximate t/Bonferroni p/q.
 
-        Mirrors _calculate_cross_correlations_with_lag with a selectable
-        lag window and FDR method.
+        Positive lag means the row follows the column. Numerical ties prefer
+        smallest absolute lag; unresolved direction or sign is NaN. Spearman
+        uses full-column average ranks before overlapping slices. Inference
+        uses the raw maximum independently of ambiguous signed diagnostics.
         """
-        if self.df_resampled.empty or len(self.df_resampled.columns) < 2:
+        method = self._correlation_method(method)
+        fdr_method = validate_fdr_method(fdr_method)
+        window = self.max_lag_minutes if max_lag_minutes is None else max_lag_minutes
+        K = self._lag_steps(window)
+        if self.df_resampled.empty or len(self.account_list) < 2:
             empty = pd.DataFrame()
             return empty, empty, empty, empty
-        frame = self.df_for_corr
-        if frame is None or frame.empty:
-            empty = pd.DataFrame()
-            return empty, empty, empty, empty
-        # Ensure resample seconds
-        if not self.resample_seconds:
-            try:
-                inferred = pd.infer_freq(frame.index)
-                step = pd.tseries.frequencies.to_offset(inferred)
-                seconds = (
-                    float(getattr(step, "nanos", pd.to_timedelta(step).value)) / 1e9
-                )
-                self.resample_seconds = seconds
-            except Exception:
-                self.resample_seconds = 60.0
-
-
-        arr0 = frame.values.astype(float)
-        if method != "pearson":
-            try:
-                arr = frame.rank(method="average").values.astype(float)
-            except Exception:
-                arr = arr0
-        else:
-            arr = arr0
-
-        T, n = arr.shape
-        accounts = list(frame.columns)
-        K = max(
-            0,
-            int(
-                round(
-                    (
-                        (
-                            self.max_lag_minutes
-                            if max_lag_minutes is None
-                            else max_lag_minutes
-                        )
-                        * 60.0
-                    )
-                    / float(self.resample_seconds)
-                )
-            ),
-        )
-
-        best_abs = np.full((n, n), -1.0, dtype=float)
-        best_r = np.zeros((n, n), dtype=float)
-        best_k = np.zeros((n, n), dtype=int)
-        best_L = np.zeros((n, n), dtype=int)
-        iu = np.triu_indices(n, k=1)
-
-        for k in range(-K, K + 1):
-            if k == 0:
-                L = T
-                X = arr
-                Y = arr
-            elif k > 0:
-                L = T - k
-                if L < 3:
-                    continue
-                X = arr[k:, :]
-                Y = arr[:L, :]
-            else:
-                kk = -k
-                L = T - kk
-                if L < 3:
-                    continue
-                X = arr[:L, :]
-                Y = arr[kk:, :]
-            R = _pairwise_pearson(X, Y)
-            R_abs = np.abs(R[iu])
-            mask = np.isfinite(R_abs) & (R_abs > best_abs[iu]) & (L >= 3)
-            if np.any(mask):
-                idx_i = iu[0][mask]
-                idx_j = iu[1][mask]
-                best_abs[idx_i, idx_j] = R_abs[mask]
-                best_r[idx_i, idx_j] = R[iu][mask]
-                best_k[idx_i, idx_j] = k
-                best_L[idx_i, idx_j] = L
-
-        # No valid overlapping correlation: keep the pair undefined.
-        best_r[iu] = np.where(best_L[iu] >= 3, best_r[iu], np.nan)
-        best_r = best_r + best_r.T
-        lag_seconds = np.zeros((n, n), dtype=float)
-        lag_vals = best_k[iu] * float(self.resample_seconds)
-        lag_seconds[iu] = lag_vals
-        lag_seconds[(iu[1], iu[0])] = -lag_vals
-
-        pvals = np.full((n, n), np.nan, dtype=float)
-        r_vec = best_r[iu]
-        L_vec = best_L[iu].astype(float)
+        scan = scan_lags(self._lag_array(method), K)
+        n = len(self.account_list)
+        iu = np.triu_indices(n, 1)
+        magnitude, lengths = scan.statistic[iu], scan.reference_support[iu]
         with np.errstate(divide="ignore", invalid="ignore"):
-            t_stat = r_vec * np.sqrt(
-                np.maximum(L_vec - 2.0, 1.0)
-                / np.maximum(1e-12, 1.0 - r_vec * r_vec)
-            )
-        df = np.maximum(L_vec - 2.0, 1.0)
-        p_vec = 2.0 * student_t.sf(np.abs(t_stat), df)
-        # Multiple lag selection correction (per-pair Bonferroni/Šidák)
-        # lags tested: 2K+1
-        try:
-            lag_count = int(2 * K + 1)
-        except Exception:
-            lag_count = 1
-        if lag_count > 1:
-            p_vec = np.minimum(1.0, p_vec * float(lag_count))
-        pvals[iu] = p_vec
-        pvals[iu[1], iu[0]] = p_vec
-        np.fill_diagonal(pvals, np.nan)
-        pvec = pvals[iu]
-        if (fdr_method or "bh").lower() == "by":
-            qvec = by_fdr(pvec)
-        else:
-            qvec = bh_fdr(pvec)
-        qvals = np.full_like(pvals, np.nan, dtype=float)
-        qvals[iu] = qvec
-        qvals[iu[1], iu[0]] = qvec
-        np.fill_diagonal(qvals, np.nan)
+            t_stat = magnitude * np.sqrt(np.maximum(lengths - 2.0, 1.0) /
+                                         np.maximum(1e-12, 1.0 - magnitude ** 2))
+        pvec = np.minimum(1.0, 2.0 * student_t.sf(t_stat, np.maximum(lengths - 2, 1))
+                          * (2 * K + 1))
+        complete = self.df_resampled.notna().all(axis=0).to_numpy(dtype=bool)
+        valid = (np.isfinite(magnitude) & (lengths >= 3) &
+                 complete[iu[0]] & complete[iu[1]])
+        pvec[~valid] = np.nan
+        qvec = adjust_fdr(pvec, fdr_method)
+        p, q = np.full((n, n), np.nan), np.full((n, n), np.nan)
+        p[iu] = p[iu[1], iu[0]] = pvec
+        q[iu] = q[iu[1], iu[0]] = qvec
+        return (self._frame(scan.correlation), self._frame(scan.lag_steps * self.resample_seconds),
+                self._frame(p), self._frame(q))
 
-        out = (
-            pd.DataFrame(best_r, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(lag_seconds, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
-        )
-        return out
-
-    # ---- Permutation p-values for max-lag cross-correlation ----
     def crosscorr_pvals_max_lag_perm(
-        self,
-        perms: int = 200,
-        max_lag_minutes: Optional[int] = None,
-        method: str = "spearman",
-        random_state: Optional[int] = None,
-        n_jobs: Optional[int] = None,
-        batch_size: int = 16,
-        fdr_method: str = "by",
+        self, perms: int = 200, max_lag_minutes: Optional[int] = None,
+        method: str = "spearman", random_state: Optional[int] = None,
+        n_jobs: Optional[int] = None, batch_size: int = 16, fdr_method: str = "by",
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        """Tuple view of crosscorr_perm_result; explicit zero lag is supported.
+
+        Nonpositive integer budgets and insufficient data retain empty frames.
         """
-        Compute permutation p-values for the max-|r| across lags statistic for
-        each account pair using circular shifts to preserve autocorrelation.
+        perms = validate_integer(perms, "perms")
+        validate_fdr_method(fdr_method)
+        self._correlation_method(method)
+        if (perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2
+                or len(self.df_resampled) < _MIN_LAG_PERM_BINS):
+            return pd.DataFrame(), pd.DataFrame()
+        result = self.crosscorr_perm_result(
+            perms=perms, max_lag_minutes=max_lag_minutes, method=method,
+            random_state=random_state, n_jobs=n_jobs, batch_size=batch_size, fdr_method=fdr_method)
+        return result.pvalues, result.qvalues
 
-        Returns (pvals_df, qvals_df). For small T or insufficient accounts, returns
-        empty DataFrames.
+    def crosscorr_perm_result(
+        self, *, perms: int = 200, max_lag_minutes: Optional[int] = None,
+        method: str = "spearman", random_state: Optional[int] = None,
+        n_jobs: Optional[int] = None, batch_size: int = 16, fdr_method: str = "by",
+    ) -> PairwiseResult:
+        """One max-|r| circular-shift run with owned evidence and q-only graph.
+
+        Rotate the later column and repeat the full lag scan. Finite-sample
+        validity requires the circular null, beyond ordinary stationarity.
+        Residual observation gaps make affected pairs untestable.
         """
-        if self.df_resampled.empty or len(self.df_resampled.columns) < 2:
-            return pd.DataFrame(), pd.DataFrame()
-        if perms <= 0:
-            return pd.DataFrame(), pd.DataFrame()
-        accounts = self.account_list
-        T = len(self.df_resampled.index)
-        if T < 4:
-            return pd.DataFrame(), pd.DataFrame()
-        max_lag = int(
-            self.max_lag_minutes if max_lag_minutes is None else max_lag_minutes
-        )
-        if max_lag <= 0 or self.resample_seconds is None:
-            return pd.DataFrame(), pd.DataFrame()
-        max_lag_steps = max(
-            0, int(round(max_lag * 60.0 / float(self.resample_seconds)))
-        )
-
-
-        rng = np.random.default_rng(random_state)
-        frame = self.df_for_corr.astype(float)
-        arr0 = frame.values  # (T, n)
-        # Spearman as ranks + Pearson (faster):
-        if method != "pearson":
-            try:
-                arr = frame.rank(method="average").values.astype(float)
-            except Exception:
-                arr = arr0.astype(float)
-        else:
-            arr = arr0.astype(float)
-        n = arr.shape[1]
-
-        # Use the same ranked input and lag window for the observation and
-        # for every circular shift, irrespective of the analyzer's cached defaults.
-        observed, _, _, _ = self.compute_crosscorr_with_lag(
-            method=method, max_lag_minutes=max_lag
-        )
-        obs_max = np.abs(observed.to_numpy())
-
-        # Parallel processing of permutations in batches
-        shifts = rng.integers(low=0, high=T, size=perms, dtype=np.int64)
-        if batch_size < 1:
-            batch_size = 16
-        batches = [
-            shifts[i : i + batch_size] for i in range(0, len(shifts), batch_size)
-        ]
+        self._validate_result_axes()
+        perms = validate_integer(perms, "perms", minimum=1)
+        batch_size = validate_integer(batch_size, "batch_size", minimum=1)
         if n_jobs is None:
-            cpu = os.cpu_count() or 2
-            n_jobs = max(1, min(4, cpu - 1))
-
-        ge_counts = np.zeros((n, n), dtype=float)
-        if n_jobs == 1 or len(batches) == 1:
-            for b in batches:
-                ge_counts += _xcorr_perm_worker_batch(
-                    arr, T, n, max_lag_steps, obs_max, b
-                )
-        else:
-            try:
-                shm = shared_memory.SharedMemory(create=True, size=arr.nbytes)
-                try:
-                    shm_arr = np.ndarray(arr.shape, dtype=arr.dtype, buffer=shm.buf)
-                    shm_arr[:] = arr
-                    with ProcessPoolExecutor(
-                        max_workers=n_jobs,
-                        initializer=_init_worker_shm,
-                        initargs=(shm.name, arr.shape, str(arr.dtype)),
-                    ) as ex:
-                        futures = [
-                            ex.submit(
-                                _xcorr_perm_worker_batch_shm,
-                                T,
-                                n,
-                                max_lag_steps,
-                                obs_max,
-                                b,
-                            )
-                            for b in batches
-                        ]
-                        counts = np.zeros_like(ge_counts)
-                        for f in as_completed(futures):
-                            counts += f.result()
-                        ge_counts = counts
-                finally:
-                    try:
-                        shm.close()
-                        shm.unlink()
-                    except Exception:
-                        pass
-            except Exception:
-                # A failed parallel attempt may have completed some batches.
-                ge_counts.fill(0)
-                for b in batches:
-                    ge_counts += _xcorr_perm_worker_batch(
-                        arr, T, n, max_lag_steps, obs_max, b
-                    )
-        pvals = (ge_counts + 1.0) / float(perms + 1)
-        # An undefined observed statistic is not a significant permutation result.
-        pvals[~np.isfinite(obs_max)] = np.nan
-        np.fill_diagonal(pvals, np.nan)
-        iu = np.triu_indices(n, k=1)
-        pvec = pvals[iu]
-        if (fdr_method or "bh").lower() == "by":
-            qvec = by_fdr(pvec)
-        else:
-            qvec = bh_fdr(pvec)
-        qvals = np.full_like(pvals, np.nan, dtype=float)
-        qvals[iu] = qvec
-        qvals[iu[1], iu[0]] = qvec
-        np.fill_diagonal(qvals, np.nan)
-        out = (
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
-        )
-        return out
+            n_jobs = max(1, min(4, (os.cpu_count() or 2) - 1))
+        n_jobs = validate_integer(n_jobs, "n_jobs", minimum=1)
+        method, fdr_method = self._correlation_method(method), validate_fdr_method(fdr_method)
+        window = self.max_lag_minutes if max_lag_minutes is None else max_lag_minutes
+        K = self._lag_steps(window)
+        arr = self._lag_array(method)
+        T, n = arr.shape
+        scan = scan_lags(arr, K)
+        shifts, multiplicities, seed = sample_circular_shifts(max(T, 1), perms, random_state)
+        if T == 0:
+            shifts, multiplicities = np.array([], dtype=np.int64), np.array([], dtype=np.int64)
+        complete = self.df_resampled.notna().all(axis=0).to_numpy(dtype=bool)
+        eligible = np.isfinite(scan.statistic) & complete[:, None] & complete[None, :]
+        if T < _MIN_LAG_PERM_BINS:
+            eligible[:] = False
+        np.fill_diagonal(eligible, False)
+        observed = np.where(eligible, scan.statistic, np.nan)
+        execution = {"backend": "not_run", "workers": 0}
+        counts = np.zeros((n, n), dtype=np.int64)
+        if eligible.any():
+            counts, execution = permutation_counts(
+                arr, K, observed, shifts, multiplicities, n_jobs=n_jobs, batch_size=batch_size)
+        iu = np.triu_indices(n, 1)
+        p, q = self._pq_from_counts(counts[iu], eligible[iu], perms, fdr_method)
+        metadata = self._run_metadata(
+            statistic="max_abs_correlation", pvalues=p, draws=perms,
+            shifts=shifts, multiplicities=multiplicities, effective_seed=seed,
+            fdr_method=fdr_method, shifted_side="later_column_in_input_order",
+            correlation_method=method,
+            rank_transform="whole_column_average" if method == "spearman" else None,
+            ewma_alpha=self.ewma_alpha, max_lag_minutes=float(window),
+            max_lag_steps=K, max_lag_seconds=K * (self.resample_seconds or 0),
+            lag_convention="positive_row_follows_column", diagnostic_tie_tolerance=1e-12,
+            eligibility="complete_resampled_columns_and_defined_lag_statistic",
+            minimum_time_bins=_MIN_LAG_PERM_BINS,
+            workers_requested=n_jobs, **execution)
+        return PairwiseResult(
+            statistic=self._frame(scan.statistic), pvalues=self._frame(p), qvalues=self._frame(q),
+            support=self._frame(scan.support),
+            observed_support=self._frame(self._recorded_support_at_lags(scan.lag_steps)),
+            correlation=self._frame(scan.correlation),
+            lag_seconds=self._frame(scan.lag_steps * (self.resample_seconds or 0)), metadata=metadata)
 
     # Accessors for new matrices
     def get_crosscorr_max(self) -> pd.DataFrame:
@@ -860,6 +581,7 @@ class TemporalAnalyzer:
         self, method: str = "spearman"
     ) -> pd.DataFrame:
         """Compute the correlation matrix of the prepared frame on demand."""
+        method = self._correlation_method(method)
         frame: pd.DataFrame | None
         frame = self.df_for_corr
         if frame is None or frame.empty:
@@ -884,6 +606,7 @@ class TemporalAnalyzer:
         Uses t-distribution approximation for p-values from r and sample size.
         Applies BH or BY FDR to upper triangle and mirrors.
         """
+        fdr_method = validate_fdr_method(fdr_method)
         mat = self.compute_correlation_matrix(method=method)
         if mat is None or mat.empty:
             empty = pd.DataFrame()
@@ -895,6 +618,7 @@ class TemporalAnalyzer:
         iu = np.triu_indices(n, k=1)
         # estimate lag-1 autocorrelation on working frame (for Neff)
         frame0 = self.df_for_corr
+        complete = self.df_resampled.notna().all(axis=0).to_numpy(dtype=bool)
         acf1: Dict[int, float] = {}
         if frame0 is not None and not frame0.empty:
             for col_idx, col in enumerate(frame0.columns):
@@ -908,6 +632,8 @@ class TemporalAnalyzer:
                 acf1[col_idx] = max(-0.99, min(0.99, r1))
         for k in range(len(iu[0])):
             i, j = iu[0][k], iu[1][k]
+            if not complete[i] or not complete[j]:
+                continue
             # Length without NaN
             s_pair = (
                 frame0.iloc[:, [i, j]]
@@ -935,18 +661,15 @@ class TemporalAnalyzer:
         np.fill_diagonal(pvals, np.nan)
         iu = np.triu_indices(n, k=1)
         pvec = pvals[iu]
-        if (fdr_method or "bh").lower() == "by":
-            qvec = by_fdr(pvec)
-        else:
-            qvec = bh_fdr(pvec)
+        qvec = adjust_fdr(pvec, fdr_method)
         qvals = np.full_like(pvals, np.nan, dtype=float)
         qvals[iu] = qvec
         qvals[iu[1], iu[0]] = qvec
         np.fill_diagonal(qvals, np.nan)
         out = (
             mat,
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
+            self._frame(pvals),
+            self._frame(qvals),
         )
         return out
 
@@ -1012,7 +735,7 @@ class TemporalAnalyzer:
             for j in range(i + 1, len(accounts)):
                 r = float(self.crosscorr_max.iat[i, j])
                 q = float(self.crosscorr_qval.iat[i, j])
-                if np.isnan(q) or q > qt or abs(r) < min_abs_corr:
+                if not np.isfinite(r) or np.isnan(q) or q > qt or abs(r) < min_abs_corr:
                     continue
                 lag_s = (
                     float(self.crosscorr_best_lag_seconds.iat[i, j])
@@ -1069,7 +792,7 @@ class TemporalAnalyzer:
             (account1, account2), weight = pair_info
             # Ensure nodes exist (should be guaranteed by prior loop)
             if graph.has_node(account1) and graph.has_node(account2):
-                graph.add_edge(account1, account2, weight=round(weight, 3))
+                graph.add_edge(account1, account2, weight=float(weight))
 
         if not graph.edges():
             logger.info(
@@ -1176,11 +899,11 @@ class TemporalAnalyzer:
                     graph.add_edge(
                         u,
                         v,
-                        weight=round(weight, 3),
-                        corr=round(corr, 3) if not np.isnan(corr) else None,
-                        crosscorr=round(xr, 3) if not np.isnan(xr) else None,
-                        qval=round(qv, 3) if not np.isnan(qv) else None,
-                        jaccard=round(j_like, 3) if j_like else 0.0,
+                        weight=float(weight),
+                        corr=float(corr) if not np.isnan(corr) else None,
+                        crosscorr=float(xr) if not np.isnan(xr) else None,
+                        qval=float(qv) if not np.isnan(qv) else None,
+                        jaccard=float(j_like) if j_like else 0.0,
                     )
 
         self._assign_communities(graph)
@@ -1192,8 +915,10 @@ class TemporalAnalyzer:
                 )
                 graph.graph["Q_obs"] = float(Q_obs)
                 graph.graph["p_mod"] = float(p_mod)
+                graph.graph["modularity_null"] = "uniform_degree_topology_and_weight_placement"
                 logger.info("Modularity Q=%.3f, p_mod=%.3f", Q_obs, p_mod)
             except Exception as e:
+                graph.graph["modularity_unavailable"] = str(e)
                 logger.warning("Modularity significance skipped: %s", e)
         return graph
 
@@ -1289,192 +1014,121 @@ class TemporalAnalyzer:
         return dict(sorted_communities_list)
 
 
-    def _calculate_jaccard_indices(self) -> pd.DataFrame:
-        """
-        Calculates Jaccard index matrix between accounts' active periods.
-
-        Returns:
-            A pandas DataFrame representing the Jaccard index matrix.
-        """
-        if self.df_resampled.empty or len(self.df_resampled.columns) < 2:
-            logger.warning(
-                "Not enough data or accounts to calculate Jaccard indices."
-            )
+    def _overlap_matrix(self, metric: str) -> pd.DataFrame:
+        if self.df_resampled.empty or len(self.account_list) < 2:
             return pd.DataFrame()
+        counts = binary_counts(self.df_resampled.to_numpy(dtype=float))
+        return self._frame(overlap_score(counts, metric))
 
-        # Convert to binary (0/1) for Jaccard calculation
-        df_binary: pd.DataFrame = self.df_resampled.astype(bool).astype(int)
+    def _calculate_jaccard_indices(self) -> pd.DataFrame:
+        """Jaccard on jointly usable bins; absent support remains NaN."""
+        return self._overlap_matrix("jaccard")
 
-        accounts: pd.Index = df_binary.columns
-
-        # Vectorized pairwise intersection using matrix multiplication
-        X: np.ndarray = df_binary.to_numpy(dtype=np.int32, copy=False)
-        intersections: np.ndarray = X.T @ X  # shape (U, U)
-
-        # Column sums (active counts per account)
-        sums: np.ndarray = X.sum(axis=0, dtype=np.int64)  # shape (U,)
-        unions: np.ndarray = sums[:, None] + sums[None, :] - intersections
-
-        # Avoid division by zero; where union==0, set jaccard to 0
-        with np.errstate(divide="ignore", invalid="ignore"):
-            jaccard_arr: np.ndarray = np.where(unions > 0, intersections / unions, 0.0)
-
-        # Ensure diagonal is exactly 1.0 when a account has any activity, else 0.0
-        diag_values = np.where(sums > 0, 1.0, 0.0)
-        np.fill_diagonal(jaccard_arr, diag_values)
-
-        jaccard_df = pd.DataFrame(jaccard_arr, index=accounts, columns=accounts, dtype=float)
-        logger.info("Jaccard index matrix calculated (vectorized).")
-        return jaccard_df
-
-    # ---- Binary metrics: MCC, Cohen's kappa, Ochiai, Overlap ----
     def _binary_frame(self) -> pd.DataFrame:
         if self.df_resampled.empty:
             return pd.DataFrame()
-        return self.df_resampled.astype(bool).astype(int)
+        values = self.df_resampled.to_numpy(dtype=float)
+        binary = np.where(np.isfinite(values), (values != 0).astype(float), np.nan)
+        return pd.DataFrame(binary, index=self.df_resampled.index,
+                            columns=self.df_resampled.columns)
 
+    def get_observation_counts(self, *, recorded: bool = False) -> pd.DataFrame:
+        """Joint bin counts before imputation (recorded=True) or after policy.
+
+        A recorded bin contains at least one recorded sample in each series;
+        a partially observed bucket remains a recorded subtotal.
+        """
+        mask = self._recorded_mask if recorded else self.df_resampled.notna()
+        values = mask.to_numpy(dtype=float)
+        return self._frame(values.T @ values)
 
     def jaccard_perm_pvals(
-        self,
-        perms: int = 100,
-        fdr_method: str = "by",
-        random_state: Optional[int] = None,
+        self, perms: int = 100, fdr_method: str = "by", random_state: Optional[int] = None,
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Permutation p/q-values for Jaccard similarity via circular shifts.
+        """Legacy tuple view of jaccard_perm_result with the same seeded draws."""
+        perms = validate_integer(perms, "perms")
+        validate_fdr_method(fdr_method)
+        if (perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2
+                or len(self.df_resampled) < _MIN_JACCARD_PERM_BINS):
+            return pd.DataFrame(), pd.DataFrame()
+        result = self.jaccard_perm_result(perms=perms, fdr_method=fdr_method, random_state=random_state)
+        return result.pvalues, result.qvalues
 
-        Shifts one series while holding the other fixed to preserve marginal
-        autocorrelation. Returns (pvals, qvals).
+    def jaccard_perm_result(
+        self, *, perms: int = 100, fdr_method: str = "by", random_state: Optional[int] = None,
+    ) -> PairwiseResult:
+        """Jaccard circular-shift inference and owned, same-run graph evidence.
+
+        Rotate the earlier input column. Repeated sampled shifts retain their
+        full multiplicity. Missing columns are untested; complete idle/active
+        pairs have p=1 and complete idle/idle pairs remain undefined.
         """
-        dfb = self._binary_frame()
-        if perms <= 0 or dfb is None or dfb.empty or dfb.shape[1] < 2:
-            return pd.DataFrame(), pd.DataFrame()
-        accounts = list(dfb.columns)
-        X = dfb.to_numpy(dtype=np.int32)
-        T, n = X.shape
-        if T < 3:
-            return pd.DataFrame(), pd.DataFrame()
-
-        # observed jaccard
-        sums = X.sum(axis=0)
-        inter = X.T @ X
-        unions = sums[:, None] + sums[None, :] - inter
-        with np.errstate(divide="ignore", invalid="ignore"):
-            J_obs = np.where(unions > 0, inter / unions, 0.0)
-        rng = np.random.default_rng(random_state)
-        iu = np.triu_indices(n, k=1)
-        ge = np.zeros(len(iu[0]), dtype=float)
-        for _ in range(int(perms)):
-            s = int(rng.integers(0, T))
-            Xs = np.roll(X, s, axis=0)
-            sums_s = Xs.sum(axis=0)
-            inter_s = Xs.T @ X
-            unions_s = sums_s[:, None] + sums[None, :] - inter_s
-            with np.errstate(divide="ignore", invalid="ignore"):
-                J_b = np.where(unions_s > 0, inter_s / unions_s, 0.0)
-            ge += J_b[iu] >= J_obs[iu]
-        pvec = (ge + 1.0) / float(perms + 1)
-        pvec[unions[iu] == 0] = np.nan
-        pvals = np.full((n, n), np.nan, dtype=float)
-        pvals[iu] = pvec
-        pvals[iu[1], iu[0]] = pvec
-        if (fdr_method or "bh").lower() == "by":
-            qvec = by_fdr(pvec)
-        else:
-            qvec = bh_fdr(pvec)
-        qvals = np.full_like(pvals, np.nan, dtype=float)
-        qvals[iu] = qvec
-        qvals[iu[1], iu[0]] = qvec
-        np.fill_diagonal(qvals, np.nan)
-        out = (
-            pd.DataFrame(pvals, index=accounts, columns=accounts, dtype=float),
-            pd.DataFrame(qvals, index=accounts, columns=accounts, dtype=float),
-        )
-        return out
+        self._validate_result_axes()
+        perms = validate_integer(perms, "perms", minimum=1)
+        fdr_method = validate_fdr_method(fdr_method)
+        values = self.df_resampled.to_numpy(dtype=float)
+        T, n = values.shape
+        joint = binary_counts(values)
+        statistic = overlap_score(joint, "jaccard")
+        shifts, multiplicities, seed = sample_circular_shifts(max(T, 1), perms, random_state)
+        if T == 0:
+            shifts, multiplicities = np.array([], dtype=np.int64), np.array([], dtype=np.int64)
+        pair_count = n * (n - 1) // 2
+        counts = np.zeros(pair_count, dtype=np.int64)
+        eligible = np.zeros(pair_count, dtype=bool)
+        if T >= _MIN_JACCARD_PERM_BINS and n >= 2:
+            counts, eligible = jaccard_permutation_counts(values, shifts, multiplicities)
+        p, q = self._pq_from_counts(counts, eligible, perms, fdr_method)
+        metadata = self._run_metadata(
+            statistic="jaccard", pvalues=p, draws=perms, shifts=shifts,
+            multiplicities=multiplicities, effective_seed=seed, fdr_method=fdr_method,
+            shifted_side="earlier_column_in_input_order", ewma_alpha=None,
+            eligibility="complete_resampled_columns_and_positive_activity_union",
+            minimum_time_bins=_MIN_JACCARD_PERM_BINS,
+            backend="serial_gemm" if eligible.any() else "not_run",
+            workers=1 if eligible.any() else 0)
+        return PairwiseResult(
+            statistic=self._frame(statistic), pvalues=self._frame(p), qvalues=self._frame(q),
+            support=self._frame(joint.support), observed_support=self.get_observation_counts(recorded=True),
+            metadata=metadata)
 
     def mcc_matrix(self) -> pd.DataFrame:
-        dfb = self._binary_frame()
-        if dfb.empty or dfb.shape[1] < 2:
-            return pd.DataFrame()
-        accounts = list(dfb.columns)
-        X = dfb.values.astype(np.float64)
-        T = X.shape[0]
-        c11 = X.T @ X
-        a = X.sum(axis=0)
-        b = a.copy()
-        c10 = a[:, None] - c11
-        c01 = b[None, :] - c11
-        c00 = T - a[:, None] - b[None, :] + c11
-        num = (c11 * c00) - (c10 * c01)
-        denom = a[:, None] * b[None, :] * (T - a)[:, None] * (T - b)[None, :]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            M = np.where(denom <= 0, 0.0, num / np.sqrt(denom))
-        # clamp
-        M = np.clip(M, -1.0, 1.0)
-        return pd.DataFrame(M, index=accounts, columns=accounts, dtype=float)
+        """Matthews correlation on jointly usable bins."""
+        return self._overlap_matrix("mcc")
 
     def kappa_matrix(self) -> pd.DataFrame:
-        dfb = self._binary_frame()
-        if dfb.empty or dfb.shape[1] < 2:
-            return pd.DataFrame()
-        accounts = list(dfb.columns)
-        X = dfb.values.astype(np.float64)
-        T = X.shape[0]
-        c11 = X.T @ X
-        a = X.sum(axis=0)
-        b = a.copy()
-        c00 = T - a[:, None] - b[None, :] + c11
-        p_o = (c11 + c00) / float(T)
-        p_e = ((a / T)[:, None] * (b / T)[None, :]) + (
-            ((T - a) / T)[:, None] * ((T - b) / T)[None, :]
-        )
-        denom = 1.0 - p_e
-        with np.errstate(divide="ignore", invalid="ignore"):
-            K = np.where(np.abs(denom) < 1e-12, 0.0, (p_o - p_e) / denom)
-        return pd.DataFrame(K, index=accounts, columns=accounts, dtype=float)
+        """Cohen's kappa on jointly usable bins."""
+        return self._overlap_matrix("kappa")
 
     def ochiai_matrix(self) -> pd.DataFrame:
-        dfb = self._binary_frame()
-        if dfb.empty or dfb.shape[1] < 2:
-            return pd.DataFrame()
-        accounts = list(dfb.columns)
-        X = dfb.values.astype(np.float64)
-        c11 = X.T @ X
-        a = X.sum(axis=0)
-        denom = np.sqrt(np.outer(a, a))
-        with np.errstate(divide="ignore", invalid="ignore"):
-            V = np.where(denom > 0, c11 / denom, 0.0)
-        return pd.DataFrame(V, index=accounts, columns=accounts, dtype=float)
+        """Ochiai similarity on jointly usable bins."""
+        return self._overlap_matrix("ochiai")
 
     def overlap_matrix(self) -> pd.DataFrame:
-        dfb = self._binary_frame()
-        if dfb.empty or dfb.shape[1] < 2:
-            return pd.DataFrame()
-        accounts = list(dfb.columns)
-        X = dfb.values.astype(np.float64)
-        c11 = X.T @ X
-        a = X.sum(axis=0)
-        denom = np.minimum(a[:, None], a[None, :])
-        with np.errstate(divide="ignore", invalid="ignore"):
-            V = np.where(denom > 0, c11 / denom, 0.0)
-        return pd.DataFrame(V, index=accounts, columns=accounts, dtype=float)
+        """Overlap coefficient on jointly usable bins."""
+        return self._overlap_matrix("overlap")
 
     # ---- Event Synchronization Index (ESI) ----
     def event_sync_index(self, tau_seconds: int = 120) -> pd.DataFrame:
+        self._nonnegative_duration(tau_seconds, "tau_seconds")
         if self.df_resampled.empty or self.resample_seconds is None:
             return pd.DataFrame()
         accounts = self.account_list
         dfb = self._binary_frame()
+        complete = dfb.notna().all(axis=0).to_numpy(dtype=bool)
         ev_idx: Dict[str, np.ndarray] = {}
         for u in accounts:
             s = dfb[u].values
             starts = np.where((s[1:] > s[:-1]))[0] + 1
             ev_idx[u] = starts
-        tau_steps = max(0, int(round(tau_seconds / float(self.resample_seconds))))
+        tau_steps = self._duration_steps(tau_seconds, "tau_seconds")
         n = len(accounts)
         out = np.full((n, n), np.nan, dtype=float)
         for i, u in enumerate(accounts):
             A = ev_idx[u]
             for j in range(i, n):
+                if not complete[i] or not complete[j]:
+                    continue
                 v = accounts[j]
                 B = ev_idx[v]
                 if len(A) == 0 or len(B) == 0:
@@ -1495,7 +1149,7 @@ class TemporalAnalyzer:
                         bi += 1
                 val = matches / float(np.sqrt(max(len(A), 1) * max(len(B), 1)))
                 out[i, j] = out[j, i] = float(val)
-        return pd.DataFrame(out, index=accounts, columns=accounts, dtype=float)
+        return self._frame(out)
 
     def event_sync_index_perm_pvals(
         self,
@@ -1504,10 +1158,17 @@ class TemporalAnalyzer:
         random_state: Optional[int] = None,
         fdr_method: str = "by",
     ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Permutation p/q-values for ESI via circular shift of one series.
+        """Exploratory ESI reference scores from shifting extracted onsets.
 
-        Returns (pvals, qvals). Diagonals are NaN.
+        Returns legacy (pvals, qvals), with NaN diagonals. Onsets are extracted
+        after first-bin censoring, which need not commute with raw activity
+        rotation. Raw circular invariance therefore does not establish valid
+        p-values or FDR control for this reference. Use the Jaccard or lag
+        result methods for the documented finite-circle inference contract.
         """
+        perms = validate_integer(perms, "perms")
+        fdr_method = validate_fdr_method(fdr_method)
+        self._nonnegative_duration(tau_seconds, "tau_seconds")
         if perms <= 0:
             return pd.DataFrame(), pd.DataFrame()
         E = self.event_sync_index(tau_seconds=tau_seconds)
@@ -1522,14 +1183,14 @@ class TemporalAnalyzer:
         for u in accounts:
             s = dfb[u].values
             ev_idx[u] = np.where((s[1:] > s[:-1]))[0] + 1
-        tau_steps = max(
-            0, int(round(tau_seconds / float(self.resample_seconds or 60.0)))
-        )
+        tau_steps = self._duration_steps(tau_seconds, "tau_seconds")
         rng = np.random.default_rng(random_state)
         P = np.full((n, n), np.nan, dtype=float)
         T = len(self.df_resampled.index)
         for i in range(n):
             for j in range(i + 1, n):
+                if not np.isfinite(E.iat[i, j]):
+                    continue
                 A = ev_idx[accounts[i]]
                 B = ev_idx[accounts[j]]
                 if len(A) == 0 or len(B) == 0:
@@ -1574,18 +1235,14 @@ class TemporalAnalyzer:
                 P[i, j] = P[j, i] = p
         iu = np.triu_indices(n, k=1)
         pvec = P[iu]
-        qvec = (
-            by_fdr(pvec)
-            if (fdr_method or "by").lower() == "by"
-            else bh_fdr(pvec)
-        )
+        qvec = adjust_fdr(pvec, fdr_method)
         Q = np.full_like(P, np.nan, dtype=float)
         Q[iu] = qvec
         Q[iu[1], iu[0]] = qvec
         np.fill_diagonal(P, np.nan)
         np.fill_diagonal(Q, np.nan)
-        outp = pd.DataFrame(P, index=accounts, columns=accounts, dtype=float)
-        outq = pd.DataFrame(Q, index=accounts, columns=accounts, dtype=float)
+        outp = self._frame(P)
+        outq = self._frame(Q)
         return (outp, outq)
 
     def get_jaccard_matrix(self) -> pd.DataFrame:

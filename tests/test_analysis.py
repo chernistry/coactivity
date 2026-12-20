@@ -199,7 +199,8 @@ class TestPlantedGroup:
     def test_crosscorr_lag_matrix_is_antisymmetric(self, planted) -> None:
         an, _group = planted
         lag = an.get_crosscorr_best_lag_seconds().values
-        assert np.allclose(lag, -lag.T)
+        # Ambiguous directions are unavailable in both mirrored positions.
+        assert np.allclose(lag, -lag.T, equal_nan=True)
 
     @requires_louvain
     def test_communities(self, planted) -> None:

@@ -1,66 +1,105 @@
 """Statistical utilities for co-activity analysis.
 
-Provides FDR correction methods and bootstrap helpers.
+Provides FDR correction, circular shifts, and bootstrap helpers.
 """
 from __future__ import annotations
 
+from collections import Counter
 from typing import Optional
 
 import numpy as np
 
+_SHIFT_DRAW_CHUNK_SIZE = 65_536
+
+
+def validate_fdr_method(method: str) -> str:
+    """Return the lowercase name of the requested FDR adjustment."""
+    normalized = method.lower() if isinstance(method, str) else None
+    if normalized not in ("bh", "by"):
+        raise ValueError("fdr_method must be 'bh' or 'by'")
+    return normalized
+
+
+def adjust_fdr(pvalues: np.ndarray, method: str) -> np.ndarray:
+    """Adjust a one-dimensional probability vector, preserving NaN positions."""
+    method = validate_fdr_method(method)
+    p = np.asarray(pvalues)
+    if p.ndim != 1:
+        raise ValueError("pvalues must be one-dimensional")
+    if p.dtype.kind not in "iuf":
+        raise TypeError("pvalues must be real numeric probabilities")
+    # Comparisons leave NaNs alone and also reject both signs of infinity.
+    if np.any((p < 0) | (p > 1)):
+        raise ValueError("pvalues must be in [0, 1] or NaN")
+
+    idx = np.flatnonzero(~np.isnan(p))
+    out = np.full(p.shape, np.nan, dtype=np.float64)
+    if idx.size == 0:
+        return out
+
+    ordered_idx = idx[np.argsort(p[idx])]
+    m = float(idx.size)
+    ranked = p[ordered_idx].astype(np.result_type(p.dtype, np.float64), copy=False)
+    scaled = ranked * m
+    if method == "by":
+        harmonic = np.sum(1.0 / np.arange(1.0, m + 1.0)) if m > 1 else 1.0
+        scaled = scaled * harmonic
+    ranks = np.arange(1, idx.size + 1)
+    q = np.minimum.accumulate((scaled / ranks)[::-1])[::-1]
+    out[ordered_idx] = np.minimum(q, 1.0)
+    return out
+
 
 def bh_fdr(pvalues_1d: np.ndarray) -> np.ndarray:
-    """Benjamini-Hochberg FDR control.
-
-    Args:
-        pvalues_1d: 1D array of p-values (may contain NaN).
-
-    Returns:
-        Array of q-values (FDR-adjusted p-values). NaNs preserved.
-    """
-    p = pvalues_1d.copy()
-    idx = np.where(~np.isnan(p))[0]
-    if idx.size == 0:
-        return p
-    ps = p[idx]
-    order = np.argsort(ps)
-    ranked = ps[order]
-    m = float(len(ranked))
-    ranks = np.arange(1, len(ranked) + 1)
-    q = ranked * m / ranks
-    q = np.minimum.accumulate(q[::-1])[::-1]
-    out = np.full_like(p, np.nan, dtype=float)
-    out[idx[order]] = q
-    return out
+    """Return Benjamini-Hochberg adjusted probabilities, preserving NaNs."""
+    return adjust_fdr(pvalues_1d, "bh")
 
 
 def by_fdr(pvalues_1d: np.ndarray) -> np.ndarray:
-    """Benjamini-Yekutieli FDR control (robust under dependence).
+    """Return Benjamini-Yekutieli adjusted probabilities, preserving NaNs."""
+    return adjust_fdr(pvalues_1d, "by")
 
-    q_i = p_(i) * m * c(m) / i, with c(m) = sum_{k=1..m} 1/k.
 
-    Args:
-        pvalues_1d: 1D array of p-values (may contain NaN).
+def validate_integer(value: int, name: str, minimum: Optional[int] = None) -> int:
+    """Accept Python and NumPy integer scalars and enforce an optional minimum."""
+    if isinstance(value, (bool, np.bool_, np.timedelta64)) or not isinstance(
+        value, (int, np.integer)
+    ):
+        raise TypeError(f"{name} must be an integer")
+    result = int(value)
+    if minimum is not None and result < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return result
 
-    Returns:
-        Array of q-values. NaNs preserved.
+
+def sample_circular_shifts(
+    length: int, draws: int, random_state: Optional[int]
+) -> tuple[np.ndarray, np.ndarray, int]:
+    """Return sorted shifts, draw multiplicities, and a replayable seed.
+
+    Draws are uniform with replacement over the full shift group. Using the
+    scalar call's int64 dtype in each chunk preserves its PCG64 stream.
     """
-    p = pvalues_1d.copy()
-    idx = np.where(~np.isnan(p))[0]
-    if idx.size == 0:
-        return p
-    ps = p[idx]
-    order = np.argsort(ps)
-    ranked = ps[order]
-    m = float(len(ranked))
-    c_m = np.sum(1.0 / np.arange(1.0, m + 1.0)) if m > 1 else 1.0
-    ranks = np.arange(1, len(ranked) + 1)
-    q = ranked * m * c_m / ranks
-    q = np.minimum.accumulate(q[::-1])[::-1]
-    q = np.minimum(q, 1.0)
-    out = np.full_like(p, np.nan, dtype=float)
-    out[idx[order]] = q
-    return out
+    length = validate_integer(length, "length", minimum=1)
+    draws = validate_integer(draws, "draws", minimum=0)
+    seed = (
+        int(np.random.SeedSequence().entropy)
+        if random_state is None
+        else validate_integer(random_state, "random_state", minimum=0)
+    )
+    rng = np.random.default_rng(seed)
+    counts: Counter[int] = Counter()
+    for start in range(0, draws, _SHIFT_DRAW_CHUNK_SIZE):
+        size = min(draws - start, _SHIFT_DRAW_CHUNK_SIZE)
+        sample = rng.integers(0, length, size=size, dtype=np.int64)
+        shifts, multiplicities = np.unique(sample, return_counts=True)
+        counts.update(dict(zip(shifts.tolist(), multiplicities.tolist())))
+
+    shifts = np.array(sorted(counts), dtype=np.int64)
+    multiplicities = np.fromiter(
+        (counts[shift] for shift in shifts), dtype=np.int64, count=shifts.size
+    )
+    return shifts, multiplicities, seed
 
 
 def stationary_bootstrap_indices(

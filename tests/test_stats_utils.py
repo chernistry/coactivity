@@ -1,14 +1,21 @@
 """Tests for coactivity.core.stats_utils."""
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 import pytest
 
+from coactivity.core import stats_utils
 from coactivity.core.stats_utils import (
+    adjust_fdr,
     bh_fdr,
     by_fdr,
+    sample_circular_shifts,
     stationary_bootstrap_1d,
     stationary_bootstrap_indices,
+    validate_fdr_method,
+    validate_integer,
 )
 
 
@@ -175,3 +182,148 @@ def test_by_adjusted_probabilities_are_bounded_and_nan_preserved():
     p = np.array([0.01, np.nan, 1.0, 1.0])
     q = by_fdr(p)
     np.testing.assert_allclose(q, [0.055, np.nan, 1.0, 1.0], equal_nan=True)
+
+
+@pytest.mark.parametrize("adjust", [bh_fdr, by_fdr])
+@pytest.mark.parametrize(
+    "values",
+    [
+        np.array([[0.1, 0.2]]),
+        np.array(0.2),
+        np.array([0.1, np.inf]),
+        np.array([-np.inf, np.nan]),
+        np.array([0.0, -0.01]),
+        np.array([np.nextafter(1.0, 2.0)]),
+    ],
+)
+def test_fdr_rejects_invalid_shape_or_range(adjust, values):
+    with pytest.raises(ValueError):
+        adjust(values)
+
+
+@pytest.mark.parametrize("adjust", [bh_fdr, by_fdr])
+@pytest.mark.parametrize(
+    "values",
+    [
+        np.array([0.1 + 0.0j]),
+        np.array(["0.1"]),
+        np.array([0.1], dtype=object),
+        np.array([True]),
+        np.array([np.timedelta64(1, "ns")]),
+    ],
+)
+def test_fdr_rejects_nonnumeric_or_nonreal_types(adjust, values):
+    with pytest.raises(TypeError):
+        adjust(values)
+
+
+@pytest.mark.parametrize("value", [None, "", "bh ", "holm", 2, True])
+def test_fdr_method_rejects_unsupported_inputs(value):
+    with pytest.raises(ValueError, match="fdr_method"):
+        validate_fdr_method(value)
+    with pytest.raises(ValueError, match="fdr_method"):
+        adjust_fdr([], value)
+
+
+@pytest.mark.parametrize("method, expected", [("bH", 0.027), ("By", 0.0495)])
+def test_fdr_finite_family_and_later_rank_crossing(method, expected):
+    pvalues = [0.2, 0.018, np.nan, 0.018]
+    assert validate_fdr_method(method) == method.lower()
+    adjusted = adjust_fdr(pvalues, method)
+    assert adjusted[1] == pytest.approx(expected)
+    assert adjusted[3] == adjusted[1]
+    assert adjusted[1] < 0.05
+    assert np.isnan(adjusted[2])
+    assert 0.018 > 0.05 / 3
+
+
+def test_fdr_scales_large_half_precision_families_in_float64():
+    pvalues = np.full(70_000, 0.02, dtype=np.float16)
+    adjusted = bh_fdr(pvalues)
+    assert adjusted.dtype == np.float64
+    np.testing.assert_array_equal(adjusted, np.full(pvalues.size, float(pvalues[0])))
+
+
+@pytest.mark.parametrize("value", [4, np.int32(-2), np.uint64(7)])
+def test_validate_integer_preserves_scalar_value(value):
+    actual = validate_integer(value, "budget")
+    assert type(actual) is int and actual == value
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        True,
+        np.bool_(False),
+        3.0,
+        np.float64(3),
+        np.array(3),
+        "3",
+        None,
+        np.timedelta64(3, "ns"),
+    ],
+)
+def test_validate_integer_rejects_coercions(value):
+    with pytest.raises(TypeError, match="budget"):
+        validate_integer(value, "budget")
+
+
+def test_validate_integer_enforces_minimum():
+    with pytest.raises(ValueError, match="budget"):
+        validate_integer(np.int64(-1), "budget", minimum=0)
+
+
+@pytest.mark.parametrize("length", [1, 5, 6, 2**31 + 1, 2**32, 2**32 + 1])
+def test_circular_shifts_match_scalar_stream_and_state_across_chunks(monkeypatch, length):
+    seed, draws, chunk_size = 19, 109, 7
+    scalar_rng = np.random.default_rng(seed)
+    chunked_rng = np.random.default_rng(seed)
+    expected_sequence = [int(scalar_rng.integers(0, length)) for _ in range(draws)]
+    observed_sequence, chunk_sizes = [], []
+
+    class RecordingGenerator:
+        def integers(self, low, high, size, dtype):
+            batch = chunked_rng.integers(low, high, size=size, dtype=dtype)
+            chunk_sizes.append(size)
+            observed_sequence.extend(batch.tolist())
+            return batch
+
+    def generator(effective_seed):
+        assert effective_seed == seed
+        return RecordingGenerator()
+
+    monkeypatch.setattr(stats_utils, "_SHIFT_DRAW_CHUNK_SIZE", chunk_size)
+    monkeypatch.setattr(stats_utils.np.random, "default_rng", generator)
+    shifts, counts, effective_seed = sample_circular_shifts(length, np.int32(draws), seed)
+
+    assert max(chunk_sizes) == chunk_size and len(chunk_sizes) > 1
+    assert effective_seed == seed
+    assert shifts.dtype == counts.dtype == np.int64
+    assert shifts.tolist() == sorted(set(expected_sequence))
+    assert dict(zip(shifts.tolist(), counts.tolist())) == Counter(expected_sequence)
+    assert observed_sequence == expected_sequence
+    assert chunked_rng.bit_generator.state == scalar_rng.bit_generator.state
+
+
+def test_generated_seed_replays_all_circular_shifts():
+    shifts, counts, seed = sample_circular_shifts(13, 91, None)
+    replayed_shifts, replayed_counts, replayed_seed = sample_circular_shifts(13, 91, seed)
+    assert type(seed) is int and seed >= 0
+    assert seed == replayed_seed
+    np.testing.assert_array_equal(shifts, replayed_shifts)
+    np.testing.assert_array_equal(counts, replayed_counts)
+    assert counts.sum() == 91
+
+
+def test_circular_shift_validation_and_zero_draws():
+    shifts, counts, seed = sample_circular_shifts(3, 0, np.uint64(4))
+    assert len(shifts) == len(counts) == 0
+    assert type(seed) is int and seed == 4
+    with pytest.raises(ValueError, match="length"):
+        sample_circular_shifts(0, 10, 4)
+    with pytest.raises(ValueError, match="draws"):
+        sample_circular_shifts(3, -1, 4)
+    with pytest.raises(ValueError, match="random_state"):
+        sample_circular_shifts(3, 10, -4)
+    with pytest.raises(TypeError, match="random_state"):
+        sample_circular_shifts(3, 10, True)

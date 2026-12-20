@@ -1,0 +1,429 @@
+{
+  "protocol": {
+    "seed": 20261220,
+    "rng": "PCG64",
+    "seed_sequence": "[seed, case_id, replicate, stream]",
+    "streams": {
+      "data": 0,
+      "mask": 1,
+      "shifts": 2,
+      "case_bootstrap_at_replicate_0": 3
+    },
+    "replicates_per_case": 500,
+    "days": 128,
+    "steps": 3072,
+    "accounts": 3,
+    "grid": {
+      "start": "2026-01-01",
+      "timezone": "UTC",
+      "frequency": "1h"
+    },
+    "fill_missing": "nan",
+    "draws": 999,
+    "permutation_null": "Uniform relative circular shifts with replacement, including identity",
+    "pvalue": "(1 + inclusive exceedances) / (draws + 1)",
+    "fdr_method": "by",
+    "alpha": 0.05,
+    "raw_prespecified_pair": [
+      0,
+      1
+    ],
+    "confidence": 0.95,
+    "binomial_interval": "Clopper-Pearson",
+    "bootstrap_replicates": 2000,
+    "release_gate_thresholds": {
+      "iid_and_circular_bursts_upper95": 0.08,
+      "planted_pair_recall_lower95": 0.8
+    },
+    "cases": [
+      {
+        "case_id": 0,
+        "case": "iid",
+        "law": "Independent Bernoulli(0.08) series",
+        "role": "Exchangeable complete null"
+      },
+      {
+        "case_id": 1,
+        "case": "circular_bursts",
+        "law": "Circular OR of independent Bernoulli(0.02) starts at lags 0 through 3, followed by independent uniform column rotations",
+        "role": "Group-invariant complete null"
+      },
+      {
+        "case_id": 2,
+        "case": "shared_schedule",
+        "law": "Independent hourly Bernoulli draws with probability 0.75 at UTC hours 10 and 11 and 0.005 otherwise",
+        "role": "Flag frequency under a misspecified unrestricted shift null"
+      },
+      {
+        "case_id": 3,
+        "case": "shared_shock",
+        "law": "A common daily peak rate of 0.15 or 0.95 with equal probability at UTC hours 10 and 11, background rate 0.005, and conditionally independent draws",
+        "role": "Flag frequency under marginal dependence from the common daily rate"
+      },
+      {
+        "case_id": 4,
+        "case": "strong_pair",
+        "law": "The first two columns share Bernoulli(0.08) latent activity with independent Bernoulli(0.005) OR noise. The third is independent Bernoulli(0.08)",
+        "role": "Planted-pair recall and mixed-family false discovery proportion"
+      },
+      {
+        "case_id": 5,
+        "case": "missing",
+        "law": "Independent Bernoulli(0.08) series with 5% MCAR in the last column and its entire first UTC day masked",
+        "role": "Eligibility and joint support under missingness"
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "blas_threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "replicates_per_case": 500,
+  "formal_gates": true,
+  "gates_passed": true,
+  "panels_csv": "calibration-panels.csv",
+  "cases": [
+    {
+      "case_id": 0,
+      "case": "iid",
+      "role": "Exchangeable complete null",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 17,
+        "panels": 500,
+        "rate": 0.034,
+        "ci95": [
+          0.019928600046206304,
+          0.05388035073607692
+        ]
+      },
+      "any_by_rejection": {
+        "events": 9,
+        "panels": 500,
+        "rate": 0.018,
+        "ci95": [
+          0.008262954434763135,
+          0.033893696108537937
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "3": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 500,
+        "1-2": 500
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "1-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        }
+      },
+      "release_gates": {
+        "raw_pair_01_rejection": true,
+        "any_by_rejection": true
+      }
+    },
+    {
+      "case_id": 1,
+      "case": "circular_bursts",
+      "role": "Group-invariant complete null",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 19,
+        "panels": 500,
+        "rate": 0.038,
+        "ci95": [
+          0.02303077080624761,
+          0.05870729046322856
+        ]
+      },
+      "any_by_rejection": {
+        "events": 16,
+        "panels": 500,
+        "rate": 0.032,
+        "ci95": [
+          0.01839918532363991,
+          0.05144676829164566
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "3": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 500,
+        "1-2": 500
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "1-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        }
+      },
+      "release_gates": {
+        "raw_pair_01_rejection": true,
+        "any_by_rejection": true
+      }
+    },
+    {
+      "case_id": 2,
+      "case": "shared_schedule",
+      "role": "Flag frequency under a misspecified unrestricted shift null",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 494,
+        "panels": 500,
+        "rate": 0.988,
+        "ci95": [
+          0.974065072734663,
+          0.9955838277141985
+        ]
+      },
+      "any_by_rejection": {
+        "events": 283,
+        "panels": 500,
+        "rate": 0.566,
+        "ci95": [
+          0.5212747113122035,
+          0.6099404345593006
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "3": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 500,
+        "1-2": 500
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "1-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        }
+      },
+      "release_gates": {}
+    },
+    {
+      "case_id": 3,
+      "case": "shared_shock",
+      "role": "Flag frequency under marginal dependence from the common daily rate",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 500,
+        "panels": 500,
+        "rate": 1.0,
+        "ci95": [
+          0.9926493899480923,
+          1.0
+        ]
+      },
+      "any_by_rejection": {
+        "events": 500,
+        "panels": 500,
+        "rate": 1.0,
+        "ci95": [
+          0.9926493899480923,
+          1.0
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "3": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 500,
+        "1-2": 500
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "1-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        }
+      },
+      "release_gates": {}
+    },
+    {
+      "case_id": 4,
+      "case": "strong_pair",
+      "role": "Planted-pair recall and mixed-family false discovery proportion",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 500,
+        "panels": 500,
+        "rate": 1.0,
+        "ci95": [
+          0.9926493899480923,
+          1.0
+        ]
+      },
+      "any_by_rejection": {
+        "events": 500,
+        "panels": 500,
+        "rate": 1.0,
+        "ci95": [
+          0.9926493899480923,
+          1.0
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "3": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 500,
+        "1-2": 500
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "1-2": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        }
+      },
+      "release_gates": {
+        "planted_pair_recall": true
+      },
+      "planted_pair_recall": {
+        "events": 500,
+        "panels": 500,
+        "rate": 1.0,
+        "ci95": [
+          0.9926493899480923,
+          1.0
+        ]
+      },
+      "any_false_discovery": {
+        "events": 13,
+        "panels": 500,
+        "rate": 0.026,
+        "ci95": [
+          0.01391493006285974,
+          0.04405043685687375
+        ]
+      },
+      "mean_fdp": {
+        "value": 0.016666666666666663,
+        "ci95": [
+          0.008991666666666679,
+          0.02633333333333333
+        ],
+        "method": "panel bootstrap percentile"
+      }
+    },
+    {
+      "case_id": 5,
+      "case": "missing",
+      "role": "Eligibility and joint support under missingness",
+      "replicates": 500,
+      "raw_pair_01_rejection": {
+        "events": 13,
+        "panels": 500,
+        "rate": 0.026,
+        "ci95": [
+          0.01391493006285974,
+          0.04405043685687375
+        ]
+      },
+      "any_by_rejection": {
+        "events": 13,
+        "panels": 500,
+        "rate": 0.026,
+        "ci95": [
+          0.01391493006285974,
+          0.04405043685687375
+        ]
+      },
+      "tested_pairs_per_panel": {
+        "1": 500
+      },
+      "eligible_panel_counts": {
+        "0-1": 500,
+        "0-2": 0,
+        "1-2": 0
+      },
+      "joint_support_bins": {
+        "0-1": {
+          "min": 3072,
+          "median": 3072.0,
+          "max": 3072
+        },
+        "0-2": {
+          "min": 2861,
+          "median": 2895.5,
+          "max": 2935
+        },
+        "1-2": {
+          "min": 2861,
+          "median": 2895.5,
+          "max": 2935
+        }
+      },
+      "release_gates": {}
+    }
+  ]
+}

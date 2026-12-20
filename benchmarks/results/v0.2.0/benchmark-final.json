@@ -1,0 +1,82 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux",
+  "machine": "x86_64",
+  "numpy": "2.5.5",
+  "pandas": "2.2.3",
+  "scipy": "1.17.0",
+  "blas_threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "cases": [
+    {
+      "case": "small",
+      "steps": 1440,
+      "accounts": 12,
+      "permutations": 200,
+      "seed": 19,
+      "kernel_seconds": [
+        0.006627199999456934,
+        0.005178086000341864,
+        0.004926955999508209
+      ],
+      "kernel_median_seconds": 0.005178086000341864,
+      "end_to_end_seconds": [
+        0.013013233000492619,
+        0.008663708000312909,
+        0.006980179000493081
+      ],
+      "end_to_end_median_seconds": 0.008663708000312909,
+      "pq_sha256": "23b24e8d929025d9c2e65db80685e96dad5adf57c78d0d462dade9e568fca664",
+      "tested_pairs": 65,
+      "speedup_against_alternating_baseline_median": 4.689511349961344
+    },
+    {
+      "case": "long",
+      "steps": 5760,
+      "accounts": 24,
+      "permutations": 1000,
+      "seed": 19,
+      "kernel_seconds": [
+        0.23169449200031522,
+        0.24918836500000907,
+        0.3077327150003839
+      ],
+      "kernel_median_seconds": 0.24918836500000907,
+      "end_to_end_seconds": [
+        0.25216437699964445,
+        0.26642371700017975,
+        0.3161100320003243
+      ],
+      "end_to_end_median_seconds": 0.26642371700017975,
+      "pq_sha256": "aa4282c81b9ef1c2618ce6dd880184cfac4cffa93c58f922b243683411ea5a77",
+      "tested_pairs": 275,
+      "speedup_against_alternating_baseline_median": 9.584023009476448
+    },
+    {
+      "case": "primary",
+      "steps": 2880,
+      "accounts": 48,
+      "permutations": 4000,
+      "seed": 19,
+      "kernel_seconds": [
+        0.8915866469997127,
+        0.88821642899984,
+        0.9121611649998158
+      ],
+      "kernel_median_seconds": 0.8915866469997127,
+      "end_to_end_seconds": [
+        0.9037604039995131,
+        0.9007154359997003,
+        0.922434623999834
+      ],
+      "end_to_end_median_seconds": 0.9037604039995131,
+      "pq_sha256": "d16cde16202cf1b8271176438aa7a536a9c9c831b43f408b70829f1d87d87a5a",
+      "tested_pairs": 1127,
+      "speedup_against_alternating_baseline_median": 22.50859247868856
+    }
+  ],
+  "source_sha": "441aadc2e887df29335e06ea7cf440a880727274"
+}
