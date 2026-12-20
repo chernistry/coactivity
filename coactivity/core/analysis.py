@@ -49,6 +49,8 @@ _LOUVAIN_MESSAGE = (
     "Community detection needs the optional package python-louvain. "
     "Install the package with the [community] extra."
 )
+_MIN_JACCARD_PERM_BINS = 3
+_MIN_LAG_PERM_BINS = 4
 
 logger = logging.getLogger(__name__)
 
@@ -125,13 +127,15 @@ class TemporalAnalyzer:
         if self.resample_agg not in ("max", "mean", "sum", "any"):
             raise ValueError("resample_agg must be max, mean, sum, or any")
 
+        self.account_list = activity_df.columns.tolist()
         if activity_df.empty:
             logger.warning(
                 "TemporalAnalyzer initialized with an empty DataFrame."
             )
-            self.df_resampled = pd.DataFrame()
-            self.df_for_corr = pd.DataFrame()
-            self._recorded_mask = pd.DataFrame()
+            self.df_resampled = activity_df.iloc[:0].astype(float)
+            self.df_for_corr = self.df_resampled.copy()
+            self._recorded_mask = self.df_resampled.notna()
+            self._remember_result_axes()
             self.correlation_matrix = pd.DataFrame()
             self.jaccard_matrix = pd.DataFrame()  # Initialize empty
             # Initialize cross-correlation related placeholders to avoid attribute errors
@@ -139,10 +143,8 @@ class TemporalAnalyzer:
             self.crosscorr_best_lag_seconds = pd.DataFrame()
             self.crosscorr_pval = pd.DataFrame()
             self.crosscorr_qval = pd.DataFrame()
-            self.account_list = []
             return
 
-        self.account_list = activity_df.columns.tolist()
         if not activity_df.columns.is_unique:
             raise ValueError("Account labels must be unique")
         for account in self.account_list:
@@ -192,6 +194,7 @@ class TemporalAnalyzer:
 
         # Prepare frame for correlation (preprocessing is optional)
         self.df_for_corr: pd.DataFrame = self._prepare_corr_frame(self.df_resampled)
+        self._remember_result_axes()
 
         # Core matrices
         self.correlation_matrix = self._calculate_correlations(method=self.corr_method)
@@ -282,6 +285,27 @@ class TemporalAnalyzer:
         return min(self._duration_steps(minutes * 60, "max_lag_minutes"),
                    max(len(self.df_resampled) - 3, 0))
 
+    def _remember_result_axes(self) -> None:
+        self._result_index = self.df_resampled.index.copy(deep=True)
+        self._result_columns = self.df_resampled.columns.copy(deep=True)
+
+    def _validate_result_axes(self) -> None:
+        for name in ("df_resampled", "df_for_corr", "_recorded_mask"):
+            frame = getattr(self, name, None)
+            if (
+                not isinstance(frame, pd.DataFrame)
+                or not frame.index.identical(self._result_index)
+                or not frame.columns.identical(self._result_columns)
+            ):
+                raise ValueError(
+                    f"{name} axes changed after initialization. Create a new TemporalAnalyzer."
+                )
+        accounts = getattr(self, "account_list", None)
+        if not isinstance(accounts, list) or accounts != self._result_columns.tolist():
+            raise ValueError(
+                "account_list changed after initialization. Create a new TemporalAnalyzer."
+            )
+
     def _frame(self, values: np.ndarray) -> pd.DataFrame:
         labels = self.df_resampled.columns
         return pd.DataFrame(values, index=labels.copy(), columns=labels.copy(), dtype=float)
@@ -310,7 +334,7 @@ class TemporalAnalyzer:
         T, n = mask.shape
         out = np.full((n, n), np.nan)
         for i in range(n):
-            for j in range(i, n):
+            for j in range(i + 1, n):
                 if not np.isfinite(lag_steps[i, j]):
                     continue
                 k = int(lag_steps[i, j])
@@ -328,10 +352,12 @@ class TemporalAnalyzer:
         tested = int(np.isfinite(pvalues[np.triu_indices(n, 1)]).sum())
         identity = int(multiplicities[shifts == 0].sum())
         identity_floor = (identity + 1.0) / (draws + 1.0)
-        harmonic = float(np.sum(1.0 / np.arange(1, tested + 1))) if tested else 0.0
-        factor = harmonic if fdr_method == "by" else 1.0
-        rank = int(np.ceil(np.nextafter(identity_floor * tested * factor / self.fdr_alpha,
-                                       -np.inf))) if tested else 0
+        # A cutoff of one includes every finite clipped q-value.
+        rank = tested
+        if tested and self.fdr_alpha < 1:
+            factor = float(np.sum(1.0 / np.arange(1, tested + 1))) if fdr_method == "by" else 1.0
+            crossing = identity_floor * tested * factor / self.fdr_alpha
+            rank = int(np.ceil(np.nextafter(crossing, -np.inf)))
         usable = self.df_resampled.notna().to_numpy(dtype=bool)
         recorded = self._recorded_mask.to_numpy(dtype=bool)
         return {
@@ -367,11 +393,8 @@ class TemporalAnalyzer:
         try:
             if not isinstance(idx, pd.DatetimeIndex) or len(idx) < 3:
                 return "1min"
-            diffs = np.diff(idx.view("i8"))  # in ns
-            if diffs.size == 0:
-                return "1min"
-            med_ns = np.median(diffs)
-            sec = max(60.0, min(900.0, float(med_ns) / 1e9))
+            elapsed_seconds = (idx[1:] - idx[:-1]).total_seconds()
+            sec = max(60.0, min(900.0, float(np.median(elapsed_seconds))))
             # round to nearest 30s
             sec = max(60.0, min(900.0, round(sec / 30.0) * 30.0))
             if sec % 60 == 0:
@@ -465,7 +488,8 @@ class TemporalAnalyzer:
         perms = validate_integer(perms, "perms")
         validate_fdr_method(fdr_method)
         self._correlation_method(method)
-        if perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2 or len(self.df_resampled) < 4:
+        if (perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2
+                or len(self.df_resampled) < _MIN_LAG_PERM_BINS):
             return pd.DataFrame(), pd.DataFrame()
         result = self.crosscorr_perm_result(
             perms=perms, max_lag_minutes=max_lag_minutes, method=method,
@@ -483,6 +507,7 @@ class TemporalAnalyzer:
         validity requires the circular null, beyond ordinary stationarity.
         Residual observation gaps make affected pairs untestable.
         """
+        self._validate_result_axes()
         perms = validate_integer(perms, "perms", minimum=1)
         batch_size = validate_integer(batch_size, "batch_size", minimum=1)
         if n_jobs is None:
@@ -499,7 +524,7 @@ class TemporalAnalyzer:
             shifts, multiplicities = np.array([], dtype=np.int64), np.array([], dtype=np.int64)
         complete = self.df_resampled.notna().all(axis=0).to_numpy(dtype=bool)
         eligible = np.isfinite(scan.statistic) & complete[:, None] & complete[None, :]
-        if T < 4:
+        if T < _MIN_LAG_PERM_BINS:
             eligible[:] = False
         np.fill_diagonal(eligible, False)
         observed = np.where(eligible, scan.statistic, np.nan)
@@ -520,6 +545,7 @@ class TemporalAnalyzer:
             max_lag_steps=K, max_lag_seconds=K * (self.resample_seconds or 0),
             lag_convention="positive_row_follows_column", diagnostic_tie_tolerance=1e-12,
             eligibility="complete_resampled_columns_and_defined_lag_statistic",
+            minimum_time_bins=_MIN_LAG_PERM_BINS,
             workers_requested=n_jobs, **execution)
         return PairwiseResult(
             statistic=self._frame(scan.statistic), pvalues=self._frame(p), qvalues=self._frame(q),
@@ -1022,7 +1048,8 @@ class TemporalAnalyzer:
         """Legacy tuple view of jaccard_perm_result with the same seeded draws."""
         perms = validate_integer(perms, "perms")
         validate_fdr_method(fdr_method)
-        if perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2 or len(self.df_resampled) < 3:
+        if (perms <= 0 or self.df_resampled.empty or len(self.account_list) < 2
+                or len(self.df_resampled) < _MIN_JACCARD_PERM_BINS):
             return pd.DataFrame(), pd.DataFrame()
         result = self.jaccard_perm_result(perms=perms, fdr_method=fdr_method, random_state=random_state)
         return result.pvalues, result.qvalues
@@ -1036,6 +1063,7 @@ class TemporalAnalyzer:
         full multiplicity. Missing columns are untested; complete idle/active
         pairs have p=1 and complete idle/idle pairs remain undefined.
         """
+        self._validate_result_axes()
         perms = validate_integer(perms, "perms", minimum=1)
         fdr_method = validate_fdr_method(fdr_method)
         values = self.df_resampled.to_numpy(dtype=float)
@@ -1048,7 +1076,7 @@ class TemporalAnalyzer:
         pair_count = n * (n - 1) // 2
         counts = np.zeros(pair_count, dtype=np.int64)
         eligible = np.zeros(pair_count, dtype=bool)
-        if T >= 3 and n >= 2:
+        if T >= _MIN_JACCARD_PERM_BINS and n >= 2:
             counts, eligible = jaccard_permutation_counts(values, shifts, multiplicities)
         p, q = self._pq_from_counts(counts, eligible, perms, fdr_method)
         metadata = self._run_metadata(
@@ -1056,6 +1084,7 @@ class TemporalAnalyzer:
             multiplicities=multiplicities, effective_seed=seed, fdr_method=fdr_method,
             shifted_side="earlier_column_in_input_order", ewma_alpha=None,
             eligibility="complete_resampled_columns_and_positive_activity_union",
+            minimum_time_bins=_MIN_JACCARD_PERM_BINS,
             backend="serial_gemm" if eligible.any() else "not_run",
             workers=1 if eligible.any() else 0)
         return PairwiseResult(

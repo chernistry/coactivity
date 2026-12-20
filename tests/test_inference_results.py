@@ -126,6 +126,9 @@ def test_zero_lag_runtime_test_and_tuple_parity():
     pd.testing.assert_frame_equal(q, result.qvalues)
     assert result.lag_seconds.at["a", "b"] == 0
     assert result.metadata["max_lag_steps"] == 0
+    assert np.isnan(np.diag(result.support)).all()
+    assert np.isnan(np.diag(result.observed_support)).all()
+    assert result.observed_support.at["a", "b"] == len(x)
 
 
 @pytest.mark.parametrize("fdr", ["bh", "by"])
@@ -161,6 +164,34 @@ def test_same_run_graph_survives_new_runs_and_mutated_analyzer_caches():
     assert isinstance(result, PairwiseResult)
 
 
+@pytest.mark.parametrize("method", ["jaccard_perm_result", "crosscorr_perm_result"])
+@pytest.mark.parametrize(
+    "attribute,edit",
+    [
+        ("df_resampled", lambda data: data.iloc[:, ::-1]),
+        ("df_for_corr", lambda data: data.iloc[::-1]),
+        ("_recorded_mask", lambda data: data.iloc[:-1]),
+        ("account_list", lambda accounts: accounts[::-1]),
+    ],
+)
+def test_result_methods_reject_structural_cache_changes(method, attribute, edit):
+    data = frame({"a": [0, 1, 0, 1], "b": [1, 0, 1, 0]})
+    analyzer = TemporalAnalyzer(data, max_lag_minutes=0)
+    setattr(analyzer, attribute, edit(getattr(analyzer, attribute)))
+    with pytest.raises(ValueError, match=rf"{attribute} .*changed after initialization"):
+        getattr(analyzer, method)(perms=7, random_state=1)
+
+
+def test_result_rejects_reordering_even_when_caches_still_align():
+    data = frame({"a": [0, 1, 0, 1], "b": [1, 0, 1, 0]})
+    analyzer = TemporalAnalyzer(data, max_lag_minutes=0)
+    for attribute in ("df_resampled", "df_for_corr", "_recorded_mask"):
+        setattr(analyzer, attribute, getattr(analyzer, attribute).iloc[:, ::-1])
+    analyzer.account_list.reverse()
+    with pytest.raises(ValueError, match="df_resampled axes changed after initialization"):
+        analyzer.crosscorr_perm_result(perms=7, random_state=1)
+
+
 @pytest.mark.parametrize("method", ["jaccard_perm_pvals", "crosscorr_pvals_max_lag_perm", "event_sync_index_perm_pvals"])
 @pytest.mark.parametrize("budget", [1.5, True, np.float64(3)])
 def test_permutation_budgets_are_integer_not_truncated(method, budget):
@@ -181,6 +212,17 @@ def test_daily_dst_grid_requires_explicit_elapsed_policy():
                         index=pd.date_range("2026-03-07", periods=4, freq="D", tz="America/New_York"))
     with pytest.raises(ValueError, match="constant elapsed spacing"):
         TemporalAnalyzer(data, resample_period="D", max_lag_minutes=0)
+
+
+@pytest.mark.parametrize("unit", ["ns", "us"])
+def test_auto_resampling_uses_elapsed_seconds_for_each_datetime_unit(unit):
+    data = frame({"a": [0, 1, 0, 1], "b": [1, 0, 1, 0]}, freq="5min")
+    data.index = data.index.as_unit(unit)
+    analyzer = TemporalAnalyzer(data, resample_period="auto", max_lag_minutes=0)
+    assert analyzer.resample_seconds == 300
+    assert len(analyzer.df_resampled) == len(data)
+    result = analyzer.crosscorr_perm_result(perms=7, max_lag_minutes=5, random_state=1)
+    assert result.metadata["max_lag_steps"] == 1
 
 
 def test_duplicate_labels_and_infinity_fail_before_analysis():
@@ -209,6 +251,52 @@ def test_result_with_no_testable_pairs_keeps_available_labels(method, case):
     assert result.pvalues.isna().all().all()
     assert result.metadata["tested_pairs"] == 0
     assert set(result.to_graph().nodes) == set(data.columns)
+
+
+@pytest.mark.parametrize(
+    "method,legacy_method",
+    [
+        ("jaccard_perm_result", "jaccard_perm_pvals"),
+        ("crosscorr_perm_result", "crosscorr_pvals_max_lag_perm"),
+    ],
+)
+def test_zero_row_results_keep_isolates_and_legacy_empty_tuples(method, legacy_method):
+    labels = pd.Index([2**53 + 1, 0.5], dtype=object)
+    data = pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC"), columns=labels)
+    analyzer = TemporalAnalyzer(data)
+    result = getattr(analyzer, method)(perms=7, random_state=1)
+    graph = result.to_graph(q_threshold=1)
+    assert result.pvalues.isna().all().all()
+    assert result.metadata["candidate_pairs"] == 1
+    assert result.metadata["tested_pairs"] == 0
+    assert list(result.statistic.index) == list(result.statistic.columns) == list(labels)
+    assert list(graph) == list(labels)
+    assert graph.number_of_edges() == 0
+    p, q = getattr(analyzer, legacy_method)(perms=7, random_state=1)
+    assert p.shape == q.shape == (0, 0)
+
+
+@pytest.mark.parametrize(
+    "method,minimum_bins", [("jaccard_perm_result", 3), ("crosscorr_perm_result", 4)]
+)
+def test_short_record_metadata_explains_missing_inference(method, minimum_bins):
+    values = np.arange(minimum_bins - 1)
+    analyzer = TemporalAnalyzer(frame({"a": values, "b": values}), max_lag_minutes=0)
+    result = getattr(analyzer, method)(perms=7, random_state=1)
+    assert np.isfinite(result.statistic.at["a", "b"])
+    assert np.isnan(result.pvalues.at["a", "b"])
+    assert result.metadata["minimum_time_bins"] == minimum_bins
+    assert result.metadata["tested_pairs"] == 0
+
+
+@pytest.mark.parametrize("method", ["jaccard_perm_result", "crosscorr_perm_result"])
+def test_unit_fdr_cutoff_matches_inclusive_graph_of_clipped_qvalues(method):
+    data = frame({"a": [0, 1, 0, 1], "b": [1, 0, 1, 0], "c": [0, 0, 1, 1]})
+    analyzer = TemporalAnalyzer(data, max_lag_minutes=0, fdr_alpha=1)
+    result = getattr(analyzer, method)(perms=1, random_state=11, fdr_method="by")
+    assert result.metadata["identity_draws"] == 1
+    assert result.metadata["minimum_rejections_at_alpha"] == result.metadata["tested_pairs"] == 3
+    assert result.to_graph(q_threshold=1).number_of_edges() == 3
 
 
 @pytest.mark.parametrize("method", ["jaccard_perm_result", "crosscorr_perm_result"])
