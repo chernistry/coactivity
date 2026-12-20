@@ -96,7 +96,7 @@ as a smoke check without evaluating release thresholds.
 
 ## Regression checks and examples
 
-The integrated suite passed 380 tests with the community extra. Ruff and
+The integrated suite passed 397 tests with the community extra. Ruff and
 the locked source-independent wheel/sdist build passed. Checks include missingness, empty inputs,
 probability validation, elapsed lag limits, ambiguous diagnostics, exhaustive
 small shift oracles, actual spawned workers, replay after partial pool failure,

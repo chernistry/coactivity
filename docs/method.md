@@ -10,7 +10,9 @@ interpretations under different nulls.
 Use a fixed-width resampling interval with constant elapsed spacing. Calendar
 intervals such as month-end vary in duration. Local daily bins can vary across
 daylight-saving transitions. Convert timezone-aware timestamps to UTC for a
-constant elapsed grid over those transitions.
+constant elapsed grid over those transitions. Automatic interval selection
+uses elapsed timestamp differences regardless of nanosecond or microsecond
+storage units.
 
 A recorded bin contains at least one nonmissing sample for that account.
 With `resample_agg="sum"`, `min_count=1` keeps empty and all-null bins missing
@@ -86,6 +88,8 @@ offsets. Rotation keeps values and cyclic ordering and places the endpoints
 next to each other. Finite-sample validity requires the relative alignment to
 be exchangeable under the finite rotations allowed by the null. Ordinary
 stationarity of a process on a line is insufficient to justify that seam.
+The assumption concerns the prepared arrays actually rotated. Causal EWMA
+and forward filling can change that condition relative to the raw activity.
 Fixed schedules can violate rotation invariance even for independent accounts.
 Shared random day shocks can create real marginal dependence between accounts
 whose activities are independent conditional on the shocks. The executable
@@ -140,6 +144,10 @@ finite q-values. Edges carry `statistic`, `pvalue`, `qvalue`, `support` and
 add `correlation` and `lag_seconds`. Finite lags also carry `lag_row` and
 `lag_column` so the direction is interpretable on an undirected edge. The
 graph carries its own copy of run metadata and the applied `q_threshold`.
+A zero-row input retains its account labels as isolates in result graphs and
+reports no tested pairs; legacy tuple methods retain their empty return. New
+result calls reject changes to prepared-frame axes or account order after
+initialization. Construct a new analyzer when changing input structure.
 The legacy tuple methods provide p/q from the same engines. The older
 threshold graph builders remain exploratory.
 

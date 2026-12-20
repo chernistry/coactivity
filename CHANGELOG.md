@@ -29,6 +29,9 @@
 - Normalized extreme finite modularity weight scales to avoid scorer overflow,
   underflow and nontermination; unrepresentable dynamic ranges are rejected.
 - Preserved mixed object account labels without rounding large integer IDs.
+- Preserved zero-row account isolates, rejected structural cache edits before
+  new inference, and made automatic intervals independent of timestamp units.
+  Result metadata now reports minimum record lengths and consistent boundaries.
 - Generalized release validation for versioned build artifacts and added
   Python 3.10 to the CI test matrix.
 
