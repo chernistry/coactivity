@@ -1,0 +1,260 @@
+"""Experimental conditional order test with external episode starts and strata."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from datetime import timedelta
+from itertools import chain, permutations as arrangements, product
+from typing import Optional
+
+import numpy as np
+
+from coactivity.core.stats_utils import validate_fdr_method, validate_integer
+from coactivity.order import (
+    OrderEvidence,
+    _adjust,
+    _pair_details,
+    _pair_evidence,
+    _prepare,
+)
+from coactivity.provenance import content_hash
+from coactivity.schema import ContractError, Record, utc_timestamp
+
+
+@dataclass(frozen=True)
+class LatencyResult(Record):
+    actor_a: str
+    actor_b: str
+    x: int
+    n_ties: int
+    support: int
+    duplicate_count: int
+    statistic: int
+    expected_null: Optional[float]
+    pvalue: Optional[float]
+    qvalue: Optional[float]
+    evidence: tuple[OrderEvidence, ...]
+    status: str
+    warnings: tuple[str, ...]
+    family_size: int
+    fdr_method: str
+    min_support: int
+    method: str
+    permutations: int
+    exceedances: Optional[int]
+    random_state: Optional[int]
+    stratum_sizes: tuple[tuple[str, int], ...]
+    null: str = "exchangeable_within_stratum_delays"
+
+    @property
+    def event_ids(self) -> tuple[str, ...]:
+        return tuple(key for e in self.evidence for key in (e.event_a_id, e.event_b_id))
+
+
+@dataclass(frozen=True)
+class LatencyRun(Record):
+    pairs: tuple[LatencyResult, ...]
+    n_events: int
+    n_missing_episode: int
+    n_unusable_time: int
+    duplicate_count: int
+    candidate_pairs: int
+    family_size: int
+    warnings: tuple[str, ...]
+    design_hash: str
+    random_state: int
+    permutations: int
+    exact_limit: int
+
+
+def _design(panel, episode_starts, strata):
+    if not isinstance(episode_starts, Mapping) or (
+        strata is not None and not isinstance(strata, Mapping)
+    ):
+        raise ContractError("expected_episode_mappings")
+    design = {}
+    for episode, participants in panel.episodes.items():
+        if episode not in episode_starts:
+            raise ContractError("missing_episode_start")
+        anchor = utc_timestamp(episode_starts[episode])
+        if any(event.event_time < anchor for event in participants.values()):
+            raise ContractError("event_before_episode_start")
+        stratum = "all" if strata is None else strata.get(episode)
+        if not isinstance(stratum, str) or not stratum:
+            raise ContractError("missing_or_invalid_stratum")
+        design[episode] = (anchor, stratum)
+    return design
+
+
+def _blocks(episodes, design):
+    groups = defaultdict(list)
+    for episode in episodes:
+        groups[design[episode][1]].append(episode)
+    return sorted(groups.items())
+
+
+def _small_group_size(blocks, limit):
+    """Cap the factorial product before allocating the exact reference."""
+    size = 1
+    for _, block in blocks:
+        for k in range(2, len(block) + 1):
+            size *= k
+            if size > limit:
+                return None
+    return size if size <= limit else None
+
+
+def _assignments(blocks, exact, draws, seed):
+    offset = 0
+    indices = []
+    for _, block in blocks:
+        indices.append(range(offset, offset + len(block)))
+        offset += len(block)
+    if exact:
+        for chunks in product(*(arrangements(block) for block in indices)):
+            yield chain.from_iterable(chunks)
+    else:
+        rng = np.random.Generator(np.random.PCG64(seed))
+        for _ in range(draws):
+            yield chain.from_iterable(rng.permutation(block) for block in indices)
+
+
+def _delays(panel, design, blocks, actor):
+    observations = []
+    for _, episodes in blocks:
+        for episode in episodes:
+            event = panel.episodes[episode][actor]
+            delta = event.event_time - design[episode][0]
+            observations.append(
+                (delta // timedelta(microseconds=1), event.precision_ms * 1000)
+            )
+    return observations
+
+
+def _imbalance(x, n):
+    # A single sign is uninformative. Apply the same rule to every assignment.
+    return abs(2 * x - n) if n >= 2 else 0
+
+
+def _score(left, right, assignment):
+    x = n = 0
+    for (a, pa), i in zip(left, assignment):
+        b, pb = right[i]
+        if a != b and abs(a - b) >= max(pa, pb):
+            n += 1
+            x += int(a < b)
+    return _imbalance(x, n)
+
+
+def _analyze(panel, actors, evidence, design, budget, seed, limit, minimum, fdr):
+    blocks = _blocks((item.episode_id for item in evidence), design)
+    x, n, ties, duplicates, warnings = _pair_details(panel, actors, evidence)
+    observed = _imbalance(x, n)
+    expected = pvalue = hits = used_seed = None
+    method, status, count = "not_tested", "insufficient_support", 0
+    # Selection on observed untied counts could change under reassignment.
+    # Condition on the permutation-invariant set of shared episodes instead.
+    if len(evidence) >= minimum:
+        exact_size = _small_group_size(blocks, limit)
+        exact = exact_size is not None
+        method = "exact" if exact else "monte_carlo"
+        used_seed = None if exact else seed
+        count = exact_size if exact else budget
+        left, right = (_delays(panel, design, blocks, actor) for actor in actors)
+        hits = total = 0
+        varying = False
+        for assignment in _assignments(blocks, exact, count, seed):
+            score = _score(left, right, assignment)
+            hits += int(score >= observed)
+            total += score
+            varying |= score != observed
+        expected = total / count
+        pvalue = hits / count if exact else (hits + 1) / (count + 1)
+        if not varying:
+            warnings.add("constant_reference" if exact else "no_variation_in_draws")
+        status = "tested"
+        if n < 2:
+            status = "uninformative"
+            warnings.add("fewer_than_two_untied")
+    return LatencyResult(
+        *actors,
+        x,
+        ties,
+        n,
+        duplicates,
+        observed,
+        expected,
+        pvalue,
+        None,
+        tuple(evidence),
+        status,
+        tuple(sorted(warnings)),
+        0,
+        fdr,
+        minimum,
+        method,
+        count,
+        hits,
+        used_seed,
+        tuple((key, len(block)) for key, block in blocks),
+    )
+
+
+def conditional_latency_run(
+    events: Iterable,
+    episode_starts: Mapping,
+    *,
+    strata: Optional[Mapping] = None,
+    permutations: int = 999,
+    random_state: int = 0,
+    exact_limit: int = 40320,
+    min_support: int = 2,
+    fdr_method: str = "by",
+) -> LatencyRun:
+    """Permute B's first-event delays within prespecified shared-episode strata.
+
+    Conditional on A and both delay multisets, B's labels must be uniformly
+    exchangeable within each stratum. Each permutation re-evaluates ties.
+    min_support counts shared episodes BEFORE ties. See docs/latency.md.
+    """
+    budget = validate_integer(permutations, "permutations", minimum=1)
+    seed = validate_integer(random_state, "random_state", minimum=0)
+    limit = validate_integer(exact_limit, "exact_limit", minimum=0)
+    minimum = validate_integer(min_support, "min_support", minimum=1)
+    fdr = validate_fdr_method(fdr_method)
+    panel = _prepare(events)
+    design = _design(panel, episode_starts, strata)
+    evidence = _pair_evidence(panel)
+    pairs, family = _adjust(
+        [
+            _analyze(
+                panel,
+                actors,
+                evidence[actors],
+                design,
+                budget,
+                seed,
+                limit,
+                minimum,
+                fdr,
+            )
+            for actors in sorted(evidence)
+        ],
+        fdr,
+    )
+    return LatencyRun(
+        pairs,
+        panel.n_events,
+        panel.n_missing_episode,
+        panel.n_unusable_time,
+        sum(panel.repeats.values()),
+        len(pairs),
+        family,
+        panel.warnings,
+        content_hash(design),
+        seed,
+        budget,
+        limit,
+    )
