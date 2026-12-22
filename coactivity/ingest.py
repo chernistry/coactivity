@@ -100,7 +100,9 @@ def _row_event(row, column_mapping, attribute_allowlist):
         except ValueError:
             raise ContractError("invalid_time_precision") from None
     if quality is None:
-        quality = TimeQuality(kind or ("event" if data.get("event_time") else "unknown"), precision)
+        if kind is None or kind == "":
+            kind = "event" if data.get("event_time") else "unknown"
+        quality = TimeQuality(kind, precision)
     elif kind not in (None, "") or precision is not None:
         # A dotted source cannot silently override or be ignored by a nested clock.
         if isinstance(quality, Mapping):

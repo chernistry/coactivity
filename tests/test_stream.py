@@ -85,3 +85,12 @@ def test_hash_failure_does_not_change_events_scope_or_history(monkeypatch):
             ledger.revise(replace(protected, actor_id="new"), reason="correction")
     assert ledger.revisions == (rev,)
     assert ledger.snapshot().ingestion.events == (protected,)
+
+
+def test_correction_removing_a_past_event_is_late():
+    event = normalize_events(demo_rows()).events[0]
+    ledger = EventLedger()
+    ledger.add(event)
+    ledger.advance_watermark(event.event_time)
+    ledger.revise(replace(event, event_time="2031-02-04T12:00:00Z"), reason="changed day")
+    assert ledger.revisions[-1].late

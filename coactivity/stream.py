@@ -96,7 +96,10 @@ class EventLedger:
             raise InputLimitError("ledger_revision_limit_exceeded")
         if old is None and len(self._events) >= self.max_events:
             raise InputLimitError("ledger_event_limit_exceeded")
-        late = self._watermark is not None and event.event_time is not None and event.event_time <= self._watermark
+        late = self._watermark is not None and any(
+            version is not None and version.event_time is not None and version.event_time <= self._watermark
+            for version in (old, event)
+        )
         # Hash both versions before committing any part of the update.
         revision = Revision(len(self._revisions) + 1, event.event_id,
             None if old is None else content_hash(old), content_hash(event), reason, late,

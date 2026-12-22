@@ -231,7 +231,7 @@ def analyze_events(rows, *, window_seconds=300, min_support=2, seed=7,
     return AnalysisBundle(ingestion, candidates, ordering, tuple(results), tuple(edges), (snapshot, analysis), parameters)
 
 
-def replay_manifest(manifest: dict, *, max_rows=1_000_000, max_comparisons=500_000) -> AnalysisBundle:
+def replay_manifest(manifest: dict, *, max_access=AccessTier.PUBLIC, max_rows=1_000_000, max_comparisons=500_000) -> AnalysisBundle:
     """Replay an accepted-event snapshot, never execute code from a manifest."""
     if not isinstance(manifest, dict) or manifest.get("schema_version") != RUN_SCHEMA:
         raise ContractError("unsupported_run_schema")
@@ -256,10 +256,12 @@ def replay_manifest(manifest: dict, *, max_rows=1_000_000, max_comparisons=500_0
     if type(parameters["max_comparisons"]) is not int or parameters["max_comparisons"] < 1 or parameters["max_comparisons"] > max_comparisons:
         raise InputLimitError("replay_comparison_limit_exceeded")
     events = tuple(Event.from_dict(row) for row in manifest["events"])
+    for event in events:
+        _check_access(event, max_access)
     ingestion = IngestResult(events, (), (), (), len(events))
     result = analyze_events(ingestion, max_rows=max_rows, **parameters)
     # Access is kept at the original maximum; replay does not grant export.
-    if result.manifest(max_access=AccessTier.AUTHORIZED_FIRST_PARTY) != manifest:
+    if result.manifest(max_access=max_access) != manifest:
         raise ContractError("replayed_result_mismatch")
     return result
 

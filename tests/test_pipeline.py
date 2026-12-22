@@ -171,3 +171,27 @@ def test_written_manifest_always_fits_replay_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", 1)
     with pytest.raises(pipeline.InputLimitError, match="manifest_byte_limit"):
         analyze_events(rows)
+
+
+def test_replay_requires_explicit_access_before_recomputation(tmp_path, capsys):
+    from coactivity.schema import AccessTier
+    rows = demo_rows()
+    rows[0]["access_tier"] = "authorized_first_party"
+    bundle = analyze_events(rows)
+    tier = AccessTier.AUTHORIZED_FIRST_PARTY
+    manifest = bundle.manifest(max_access=tier)
+    with pytest.raises(ContractError, match="export_access_denied"):
+        replay_manifest(manifest)
+    assert replay_manifest(manifest, max_access=tier).manifest(max_access=tier) == manifest
+    path = tmp_path / "input.json"
+    path.write_text(canonical_json(manifest))
+    assert main(["replay", str(path)]) == 2
+    output = capsys.readouterr()
+    assert not output.out and json.loads(output.err) == {"error": "export_access_denied"}
+
+
+@pytest.mark.parametrize("kind", [False, 0, [], {}])
+def test_invalid_dotted_clocks_are_quarantined(kind):
+    row = dict(demo_rows()[0], **{"time_quality.kind": kind, "time_quality.precision_ms": 0})
+    bundle = analyze_events([row])
+    assert len(bundle.ingestion.rejected) == 1 and not bundle.ingestion.events
