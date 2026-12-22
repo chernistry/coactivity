@@ -2,11 +2,32 @@
 
 ![Two synthetic activity traces and a five-node co-activity graph](docs/coactivity.svg)
 
-Coactivity measures temporal alignment between accounts in an activity dataset.
-It computes pairwise statistics, runs circular-shift tests, adjusts for multiple
-testing and builds NetworkX graphs from the results. A flagged pair shows unusual
-alignment under the chosen reference model. Shared schedules and common events
-can produce that signal even when accounts act independently given their context.
+Coactivity finds recurring patterns in event data. Compare timelines, trace
+sequences and explore graphs while accounting for shared schedules and
+missing observations. A repeated pattern can reflect an ordinary workflow.
+Timing and similarity alone cannot identify a cause or establish intent.
+
+## Try the offline event workflow
+
+The event interface is available in this source checkout. The published
+0.2.0 package contains the time-series interface shown below.
+
+```sh
+python -m pip install .
+coactivity demo --output service-review
+coactivity replay service-review/manifest.json
+```
+
+Open `service-review/report.html`. Dispatch precedes the queue in all three
+synthetic incidents. Either direction can repeat by chance. Under independent
+fair orders two of eight possibilities are unanimous, giving **p = 0.25**.
+Compare the [raw rows, graph and evidence](docs/event-walkthrough.md) with a
+[response-speed control](docs/latency.md).
+
+Use [the migration guide](docs/event-migration.md) to choose the event or
+binned API, [schedule controls](docs/windows.md) to test a fixed set of
+windows, or the [retail exercise](docs/discovery-validation.md) to see how
+missing observations can fill a review list with false candidates.
 
 ## Install
 

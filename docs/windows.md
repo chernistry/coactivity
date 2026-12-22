@@ -126,3 +126,14 @@ work estimate is the sum of eligible event counts on both sides of every
 pair times the number of periods and widths. The default budget is 20 million
 event visits, capped at 50 million. Invalid or oversized designs raise
 `ContractError` without returning a truncated family.
+
+## Reproducible calibration
+
+Run `python -m examples.calibrate_windows` from the checkout. This fixed-seed
+experiment uses two prespecified pairs and two widths. It estimates the
+probability of any rejection under a global null and the average false
+discovery proportion under a mixed alternative. It also checks recovery of
+the planted pair. Intervals describe variation under those generators only.
+The final counterexample deliberately violates rotation invariance with a
+common activity shift. Treat a significant result under such a shift as a
+reason to revisit the model.

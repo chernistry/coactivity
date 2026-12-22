@@ -1,4 +1,4 @@
-"""Co-activity statistics for sets of account activity series."""
+"""Offline event and activity time-series analysis."""
 from coactivity._version import __version__
 from coactivity.core.analysis import TemporalAnalyzer
 from coactivity.core.graph_builder import GraphBuilder
