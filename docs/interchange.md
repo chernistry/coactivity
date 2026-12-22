@@ -7,7 +7,12 @@ Supply local aliases and minimize attributes before creating an artifact.
 
 ## Event tables
 
-Install `pyarrow` for the optional event transport. The in-memory functions
+On Python 3.10 or later install `coactivity[arrow]` for event transport.
+This adapter requires a stable PyArrow release at least 23.0.1.
+Python 3.9 supports the base library and the CSV and JSONL workflows.
+The optional dependency is omitted on 3.9. See the
+[Arrow IPC advisory](https://github.com/advisories/GHSA-rgxp-2hwp-jwgg).
+ The in-memory functions
 `events_to_arrow` and `events_from_arrow` share a versioned schema with the
 file adapters. Both formats retain UTC timestamps at microsecond resolution,
 missing occurrence times, time quality, access labels and parent IDs.
