@@ -44,7 +44,8 @@ resolved outcome in the latest eight causes abstention. `observed` counts
 resolved joint outcomes. The reference rate is (positives + 0.5) / (observed + 1).
 It differs from the exponentially weighted benchmark. The receipt binds the
 input audit, horizon, model content and output. Verify artifact digests before
-loading coefficients. A valid shape alone says nothing about model quality.
+loading coefficients. The scope states the intended use. It does not authenticate
+training data. A valid shape alone says nothing about model quality.
 
 ## Reproduce the experiments
 

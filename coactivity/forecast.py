@@ -105,7 +105,7 @@ class PairForecast(Record):
     reason: Optional[str]
     model_sha256: str
     snapshot: ProvenanceRecord
-    scope: str = "experimental_synthetic_training_only"
+    scope: str
 
 
 def forecast_next(
@@ -164,6 +164,7 @@ def forecast_next(
         reference_rate=rate,
         reason=reason,
         model_sha256=digest,
+        scope="experimental_nonpersonal_process_signals_only",
     )
     receipt = make_record(
         "forecast_next",

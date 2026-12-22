@@ -54,6 +54,7 @@ def test_replay_and_closed_form():
     other = run(rows, actors=("pump", "flow"))
     assert other.probability == f.probability
     assert other.snapshot.provenance_id != f.snapshot.provenance_id
+    assert f.scope == "experimental_nonpersonal_process_signals_only"
     assert len(f.model_sha256) == 64
     json.dumps(f.to_dict(), allow_nan=False)
 

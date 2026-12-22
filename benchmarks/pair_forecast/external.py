@@ -4,16 +4,14 @@ import argparse
 import calendar
 from datetime import date, timedelta
 import hashlib
-import json
 from pathlib import Path
 import sys
 
 import numpy as np
-from scipy.special import expit
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from coactivity.forecast import _features, _probabilities, read_model
+from coactivity.forecast import _probabilities, read_model
 from bolt import load_adapter
 from train import baselines, save, scores
 
@@ -108,13 +106,10 @@ def main():
     torch.use_deterministic_algorithms(True)
     counts, (x, y, ref, site, year) = observations(args.noaa)
     trained = args.weights
-    obj = json.loads((trained / "linear.json").read_bytes())
     pred = dict(
         month=ref,
         recent4=baselines(x, 0.5)["recent4"],
-        linear=expit(
-            ((_features(x) - obj["mean"]) / obj["scale"]) @ obj["weight"] + obj["bias"]
-        ),
+        linear=_probabilities(read_model(trained / "linear.json"), x),
         scratch=_probabilities(read_model(trained / "scratch.json"), x),
     )
     for name in ("probe", "tuned"):
