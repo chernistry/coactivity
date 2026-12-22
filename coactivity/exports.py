@@ -12,6 +12,7 @@ import unicodedata
 
 import networkx as nx
 
+from coactivity._report import HEADER, event_table, overview
 from coactivity.interchange import _check_access, _private_output
 from coactivity.provenance import canonical_json
 from coactivity.schema import AccessTier, ContractError, Event, EvidenceResult
@@ -146,23 +147,6 @@ def write_graph(
         raise ContractError("graph_write_failed") from None
 
 
-_HEADER = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy"
- content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coactivity evidence</title>
-<style>
-body{max-width:62rem;margin:4vw auto;padding:0 1rem;font:1rem/1.5 system-ui;color:#163448}
-details{border-top:1px solid #b6c9d2;padding:1rem 0}summary{cursor:pointer;color:#065c69;font-weight:600}
-pre,summary,td{overflow-wrap:anywhere;white-space:pre-wrap}table{width:100%;table-layout:fixed}
-td,th{text-align:left;vertical-align:top;border-bottom:1px solid #deeaef;padding:.4rem}
-th{font-size:.85rem}pre{padding:1rem;background:#f1f6f8}details details{margin-top:1rem}
-</style></head><body><h1>Coactivity evidence</h1>
-<p>Edges are inferred associations. Expand an edge to review the cited observations
-and the assumptions behind the estimate.</p>"""
-
-
 def offline_html(
     edges: Iterable[EvidenceEdge],
     events: Iterable[Event],
@@ -177,8 +161,13 @@ def offline_html(
         if key in index:
             raise ContractError("duplicate_report_event")
         index[key] = event
-    parts = [_HEADER]
-    for edge in _checked_edges(edges, max_access):
+    edges = tuple(
+        sorted(
+            _checked_edges(edges, max_access), key=lambda edge: edge.result.result_id
+        )
+    )
+    parts = []
+    for edge in edges:
         result = edge.result
         parts.append(
             f"<details><summary>{escape(edge.source)} · {escape(edge.target)}"
@@ -189,27 +178,22 @@ def offline_html(
             f"Estimate {result.estimate if result.estimate is not None else 'unavailable'} · "
             f"p {result.p_value if result.p_value is not None else 'untested'} · "
             f"q {result.q_value if result.q_value is not None else 'unadjusted'}</p>"
-            "<table><thead><tr><th>Event</th><th>Actor</th><th>Type</th>"
-            "<th>Occurrence (UTC)</th><th>Time quality</th><th>Provenance</th></tr></thead><tbody>"
         )
+        cited = []
         for event_id in result.event_ids:
             event = index.get((result.namespace, event_id))
             if event is None:
                 raise ContractError("missing_report_event")
             _check_access(event, result.access_tier)
-            cells = (
-                event.event_id,
-                event.actor_id,
-                event.event_type,
-                event.to_dict()["event_time"] or "Unknown",
-                event.time_quality.kind.value,
-                event.provenance_id,
-            )
-            parts.append(
-                "<tr>" + "".join(f"<td>{escape(s)}</td>" for s in cells) + "</tr>"
-            )
+            cited.append(event)
+        parts.append(event_table(cited))
         parts.append(
-            "</tbody></table><details><summary>Full evidence record</summary>"
+            "<details><summary>Full evidence record</summary>"
             f"<pre>{escape(canonical_json(result))}</pre></details></details>"
         )
-    return "".join(parts) + "</body></html>"
+    scopes = {event.namespace for event in index.values()} | {
+        edge.result.namespace for edge in edges
+    }
+    if len(scopes) > 1:
+        raise ContractError("mixed_report_namespaces")
+    return HEADER + overview(edges, index.values()) + "".join(parts) + "</body></html>"
