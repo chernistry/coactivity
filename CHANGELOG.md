@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Count one vote per declared incident across repeated exports. Inspect
+  conflicting and tied orders before treating the remaining units as
+  independent in the sign test.
+- Bound shared episode counts under incomplete observation with
+  `coactivity coverage` or `coactivity.coverage.coverage_run`. Review
+  recording gaps, uncertain timestamps and the evidence for first order.
+- Run the base CLI from a versioned Linux container and track Python
+  package downloads separately from GitHub assets and image pulls.
+
 ## 0.3.0
 
 - Analyze unsorted event CSV and JSONL through the Python API or CLI. Open

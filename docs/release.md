@@ -86,3 +86,23 @@ An explicitly pinned recovery also accepts a tagged ancestor of main.
 Run `python -m pytest -q tests/test_release*.py` and
 `actionlint .github/workflows/publish-pypi.yml` from the checkout for
 offline checks. Use Python 3.11 or newer to include project TOML validation.
+
+## GitHub Packages
+
+After a fresh GitHub and PyPI release, an isolated job with package write
+access downloads the sealed wheel by artifact ID and verifies its SHA-256.
+The Linux amd64 image uses a pinned Python base and wheel-only dependencies
+with hashes exported from the release lockfile. Both smoke tests run
+offline as a non-root user before registry login. The version tag is
+published without a moving alias. Compare the registry digest
+with the job summary. The image carries the repository, revision, version
+and wheel digest as labels.
+
+First publication defaults to private. Confirm repository linkage and set
+the package public only with explicit owner approval. Check a pull without
+credentials. If the job stops, inspect that exact tag before retrying.
+Only the exact missing-manifest diagnostic permits a push. Keep this
+workflow the sole package writer. Registry inspection and push are separate
+operations and cannot exclude a concurrent writer outside this workflow. A failed image job does
+not invalidate verified Python files. Recovery of historical PyPI assets
+does not publish containers.
