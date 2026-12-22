@@ -12,15 +12,28 @@ scores for decisions about people or as evidence about historical events.
 ## Run a forecast
 
 From the source root, install the package in an isolated Python environment
-with `python -m pip install .`. The online methods need no external weights.
+with `python -m pip install .`. The following methods run entirely offline.
+
+```sh
+coactivity forecast benchmarks/pair_forecast/example.json
+coactivity forecast --method history benchmarks/pair_forecast/example.json
+coactivity forecast --method boosted - < benchmarks/pair_forecast/example.json
+```
+
+Use `mixture` (default), `changepoint`, `history` or `boosted`. History gives
+the smoothed reference rate below. The boosted option reads a fixed numeric
+asset trained on synthetic streams. It overpredicted in the
+[rare-pair test](../research/joint-outcomes.md). No threshold is implied.
 
 ```python
 from pathlib import Path
 import json
 from coactivity.online import forecast_online
+from coactivity.boost import forecast_boosted
 
 payload = json.loads(Path("benchmarks/pair_forecast/example.json").read_text())
-for method in ("mixture", "changepoint"):
+print(forecast_boosted(**payload).probability)
+for method in ("mixture", "changepoint", "history"):
     result = forecast_online(method=method, **payload)
     print(result.probability, result.reason, result.reference_rate)
 ```
@@ -130,6 +143,28 @@ an outcome is later hidden from the observed history. Alternative periods
 are 7, 11, 13 and 19. The component study adds histories of 1, 7, 30 and
 64 days, in order from joint rates to separate binary rates to temperature
 and log-transformed precipitation means. It uses no pretrained weights.
+
+## Reproduce the packaged trees and the four-outcome experiment
+
+Under the same pinned research environment, download the six original
+`.dly` files named by `SITES` in [joint.py](../benchmarks/pair_forecast/joint.py)
+from the [NOAA archive](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/)
+into `climate/`. The tree export, controls and stress test need no weather data.
+
+```sh
+python "$B/export_trees.py" --out replay/trees.json
+cmp coactivity/synthetic_trees.json replay/trees.json
+python "$B/check_neural.py"
+python "$B/check_joint.py"
+python "$B/stress.py" --out replay/stress.json
+python "$B/joint.py" --noaa climate --out replay/joint.json
+```
+
+The exporter checks 29,292 synthetic predictions against the fitted learner
+before writing the data-only model. Floating point and library differences
+can change the exported bytes across machines. The runtime checks the
+bundled digest and does not accept replacement trees. See the
+[time splits, uncertainty and limitations](../research/joint-outcomes.md).
 
 ## Protocol and limitations
 

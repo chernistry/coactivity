@@ -22,22 +22,39 @@ def demo_rows():
             for day in (1, 2, 3) for actor, minute in (("dispatch", 0), ("queue", 4))]
 
 
-def _coverage(path):
-    from coactivity.coverage import coverage_run
+def _document(path, kind):
     if path == "-":
         data = sys.stdin.buffer.read(8 * 1024 * 1024 + 1)
     else:
         with open(path, "rb") as stream:
             data = stream.read(8 * 1024 * 1024 + 1)
     if len(data) > 8 * 1024 * 1024:
-        raise ContractError("coverage_document_too_large")
+        raise ContractError(f"{kind}_document_too_large")
     try:
         document = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
     except (ValueError, RecursionError):
-        raise ContractError("invalid_coverage_json") from None
+        raise ContractError(f"invalid_{kind}_json") from None
+    return document
+
+
+def _coverage(path):
+    from coactivity.coverage import coverage_run
+    document = _document(path, "coverage")
     if not isinstance(document, dict) or set(document) != {"actors", "episodes"}:
         raise ContractError("expected_public_coverage_document")
     return coverage_run(**document).to_dict()
+
+
+def _forecast(path, method):
+    from coactivity.boost import forecast_boosted
+    from coactivity.online import forecast_online
+
+    doc = _document(path, "forecast")
+    if not isinstance(doc, dict) or set(doc) != {"actors", "episodes", "as_of"}:
+        raise ContractError("expected_public_forecast_document")
+    if method == "boosted":
+        return forecast_boosted(**doc).to_dict()
+    return forecast_online(method=method, **doc).to_dict()
 
 
 def main(argv=None):
@@ -45,6 +62,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     coverage = commands.add_parser("coverage", help="bound pair presence and order from public JSON")
     coverage.add_argument("input")
+    forecast = commands.add_parser("forecast", help="experimental joint forecast for non-personal process signals")
+    forecast.add_argument("input", help="public JSON with 64 completed windows, or - for stdin")
+    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted"), default="mixture")
     analyze = commands.add_parser("analyze", help="analyze local CSV or JSONL")
     analyze.add_argument("input")
     analyze.add_argument("--output", required=True)
@@ -59,6 +79,9 @@ def main(argv=None):
     replay.add_argument("manifest")
     try:
         args = parser.parse_args(argv)
+        if args.command == "forecast":
+            print(json.dumps(_forecast(args.input, args.method), sort_keys=True, allow_nan=False))
+            return 0
         if args.command == "coverage":
             print(json.dumps(_coverage(args.input), sort_keys=True))
             return 0
