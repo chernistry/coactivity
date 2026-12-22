@@ -71,7 +71,9 @@ For the last two commands place the public daily files
 and [USW00024233](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00024233.dly)
 under `climate/` with their original filenames. These retrospective
 [NOAA NCEI GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
-archives can be revised. Compare label digests in the output before comparing
+archives can be revised. The parser accepts ordinary quality-unflagged readings
+and zero-coded precipitation traces. It excludes other measurement flags and
+the missing sentinel. Compare label digests in the output before comparing
 scores. A reporting day may differ from a UTC day. We compare temperature
 and precipitation on the same station reporting date. We cannot infer the
 ordering or precise overlap of those measurements.

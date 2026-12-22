@@ -29,7 +29,9 @@ def daily(raw, station, stop=STOP):
         if len(row) != 269 or row[:11] != station:
             raise ValueError("Unexpected daily file format")
         y, m, field = int(row[11:15]), int(row[15:17]), row[17:21]
-        if not (2000 <= y < stop.year and field in {"TMAX", "PRCP"}):
+        if not (2000 <= y <= stop.year and field in {"TMAX", "PRCP"}):
+            continue
+        if date(y, m, 1) >= stop:
             continue
         for n in range(calendar.monthrange(y, m)[1]):
             k = 21 + 8 * n
@@ -38,8 +40,10 @@ def daily(raw, station, stop=STOP):
             i = (date(y, m, n + 1), field)
             if i in records:
                 raise ValueError("Duplicate daily reading")
-            # Exclude unmeasured amounts presumed zero and accumulated totals.
-            if val == -9999 or quality != " " or flag in ("P", "D"):
+            # Only ordinary readings and precipitation traces (below 1 mm)
+            # are supported in these two station archives.
+            allowed = flag == " " or (field == "PRCP" and flag == "T" and val == 0)
+            if val == -9999 or quality != " " or not allowed:
                 records[i] = None
             else:
                 records[i] = val
