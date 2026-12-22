@@ -111,6 +111,19 @@ def test_search_context_is_explicit():
     assert SearchContext(discovery_or_confirmation="confirmation", correction="by")
     with pytest.raises(ContractError):
         SearchContext(windows_tested=(float("inf"),))
+    for bad in (True, 1, {}, ("train",)):
+        with pytest.raises(ContractError):
+            SearchContext(discovery_or_confirmation="confirmation", held_out_partition=bad)
+    with pytest.raises(ContractError):
+        SearchContext(features_tested="order")
+    with pytest.raises(ContractError):
+        NullModel("bad", parameters=("draws",))
+    with pytest.raises(ContractError):
+        NullModel("bad", preserves="membership")
+    with pytest.raises(ContractError):
+        evidence(event_ids="event")
+    with pytest.raises(ContractError):
+        evidence(schema_version="v999")
 
 
 def test_provenance_roundtrip_and_changed_fact():
@@ -121,6 +134,7 @@ def test_provenance_roundtrip_and_changed_fact():
     assert validate_dag((child, root)) == (root, child)
     assert verify_record(child, parameters={}, inputs=[inp], output=output)
     assert not verify_record(child, parameters={}, inputs=[inp], output={"count": 2})
+    assert not verify_record(replace(child, operation="another"), parameters={}, inputs=[inp], output=output)
     assert content_hash({"b": 1, "a": 2}) == content_hash({"a": 2, "b": 1})
     with pytest.raises(ContractError):
         validate_dag((child,))

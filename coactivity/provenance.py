@@ -58,7 +58,7 @@ def make_record(operation: str, parameters: Mapping, inputs, output, *, parents=
                 operation_version=__version__, parameters_hash=content_hash(parameters),
                 input_hashes=tuple(content_hash(item) for item in inputs),
                 output_hash=content_hash(output), access_tier=access_tier,
-                source_uri_or_local_ref=source_ref)
+                source_uri_or_local_ref=source_ref, source_license=None, analyst_note=None)
     return ProvenanceRecord(provenance_id=stable_id("provenance", data), **data)
 
 
@@ -90,6 +90,9 @@ def validate_dag(records) -> tuple[ProvenanceRecord, ...]:
 
 
 def verify_record(record: ProvenanceRecord, *, parameters, inputs, output) -> bool:
-    return (record.parameters_hash == content_hash(parameters)
+    identity = record.to_dict()
+    identity.pop("provenance_id")
+    return (record.provenance_id == stable_id("provenance", identity)
+            and record.parameters_hash == content_hash(parameters)
             and record.input_hashes == tuple(content_hash(item) for item in inputs)
             and record.output_hash == content_hash(output))

@@ -52,6 +52,12 @@ def _label(value: Any, field_name: str, optional: bool = False) -> Optional[str]
     return value
 
 
+def _labels(value: Any, field_name: str) -> tuple[str, ...]:
+    if not isinstance(value, (tuple, list)):
+        raise ContractError(f"invalid_{field_name}")
+    return tuple(_label(item, field_name) for item in value)
+
+
 def utc_timestamp(value: Any, *, nullable: bool = False) -> Optional[datetime]:
     """Parse an ISO timestamp with an explicit offset; never assume a zone.
 
@@ -258,9 +264,11 @@ class NullModel(Record):
 
     def __post_init__(self):
         _label(self.id, "null_id")
+        if not isinstance(self.parameters, Mapping):
+            raise ContractError("null_parameters_must_be_mapping")
         object.__setattr__(self, "parameters", _freeze(self.parameters))
         for name in ("preserves", "assumptions"):
-            object.__setattr__(self, name, tuple(_label(item, name) for item in getattr(self, name)))
+            object.__setattr__(self, name, _labels(getattr(self, name), name))
 
 
 @dataclass(frozen=True)
@@ -279,15 +287,18 @@ class SearchContext(Record):
             raise ContractError("invalid_family_size")
         if self.correction not in ("none", "bh", "by", "bonferroni", "max_statistic", "holdout"):
             raise ContractError("invalid_correction")
+        _label(self.held_out_partition, "held_out_partition", optional=True)
         if self.discovery_or_confirmation == "confirmation" and not (
             self.held_out_partition or self.correction in ("bh", "by", "bonferroni", "max_statistic")
         ):
             raise ContractError("confirmation_requires_holdout_or_correction")
+        if not isinstance(self.windows_tested, (tuple, list)):
+            raise ContractError("invalid_search_window")
         windows = tuple(self.windows_tested)
         if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in windows):
             raise ContractError("invalid_search_window")
         object.__setattr__(self, "windows_tested", windows)
-        object.__setattr__(self, "features_tested", tuple(self.features_tested))
+        object.__setattr__(self, "features_tested", _labels(self.features_tested, "features_tested"))
 
 
 @dataclass(frozen=True)
@@ -320,6 +331,8 @@ class EvidenceResult(Record):
     def __post_init__(self):
         for name in ("result_id", "capability_id", "candidate_id", "software_version", "namespace"):
             _label(getattr(self, name), name)
+        if self.schema_version != "coactivity.evidence/v1":
+            raise ContractError("unsupported_schema_version")
         try:
             ceiling = ClaimCeiling(self.claim_ceiling)
             tier = AccessTier(self.access_tier)
@@ -362,7 +375,13 @@ class EvidenceResult(Record):
                 raise ContractError("invalid_confidence_interval")
             object.__setattr__(self, "confidence_interval", ci)
         for name in ("contradictions", "warnings", "provenance_ids", "event_ids", "parent_result_ids"):
-            object.__setattr__(self, name, tuple(_label(item, name) for item in getattr(self, name)))
+            object.__setattr__(self, name, _labels(getattr(self, name), name))
+        if not isinstance(self.alternatives, (tuple, list)) or any(
+            not isinstance(value, Mapping) or not isinstance(value.get("hypothesis"), str)
+            or value.get("test_status") not in ("not_tested", "weakened", "compatible", "rejected")
+            for value in self.alternatives
+        ):
+            raise ContractError("invalid_alternatives")
         object.__setattr__(self, "alternatives", tuple(_freeze(value) for value in self.alternatives))
         object.__setattr__(self, "created_at", utc_timestamp(self.created_at))
 
