@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "coactivity"
 version = "0.2.0"
-description = "Pairwise co-activity statistics for activity time series, with permutation tests and FDR control"
+description = "Recurring patterns in event data, temporal networks and reproducible statistical tests"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
@@ -25,11 +25,16 @@ dependencies = [
 
 [project.optional-dependencies]
 community = ["python-louvain>=0.16"]
+arrow = ["pyarrow>=14"]
+duckdb = ["duckdb>=1"]
 test = [
     "pytest>=8.4.2; python_version < '3.10'",
     "pytest>=9.0.3; python_version >= '3.10'",
     "ruff",
 ]
+
+[project.scripts]
+coactivity = "coactivity.cli:main"
 
 [project.urls]
 Repository = "https://github.com/chernistry/coactivity"
