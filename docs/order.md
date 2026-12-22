@@ -92,3 +92,53 @@ These fields can be supplied directly to an `EvidenceResult`. The caller
 still needs to attach the input provenance, software version, access tier
 and allowed interpretation. A reference record cannot verify the design
 or the independence of a declared holdout.
+
+## Several exports of one incident
+
+In a replicated export, three incidents may arrive under twelve different
+episode IDs. The independent unit is the incident. If each service pair
+appears in four copies of each incident, the ordinary twelve-sign calculation
+can give 2/4096 when the three-sign calculation gives 2/8.
+
+Supply the incident partition from the export design before inspecting any
+times. Use local aliases and protect the assignments like the source events.
+This separate Python API is available from the source tree.
+
+```python
+from datetime import datetime, timedelta, timezone
+from coactivity.replicates import replicate_order_run
+
+start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+units = {f"{day}-{copy}": f"job-{day}" for day in range(3) for copy in range(4)}
+events = [
+    dict(event_id=f"{episode}-{service}", actor_id=service, episode_id=episode,
+         event_time=start + timedelta(days=int(episode[0]), seconds=delay),
+         time_quality={"kind": "event", "precision_ms": 1})
+    for episode in units
+    for service, delay in (("cache", 1), ("queue", 5))
+]
+result, = replicate_order_run(events, episode_units=units).pairs
+assert (result.observed_episodes, result.support, result.pvalue) == (12, 3, 0.25)
+assert len(result.evidence[0].observations) == 4
+```
+
+The mapping must cover exactly the labeled input episodes, including those
+with unusable clocks. Missing episode IDs are counted separately. Unknown
+membership calls for a pause until the export design can be checked.
+Names, timestamps and similar payloads cannot establish common origin.
+
+For each pair, first compare the earliest eligible times within each shared
+episode using the ordinary clock and precision rules. Actors present only in
+separate episodes never form a pair. The comparison budget applies before
+grouping. A unit contributes one sign when all observed comparisons agree
+and none is tied. Opposite directions give `conflict`. Otherwise a tie gives
+`unresolved`. Either decision withholds the whole unit. Keep the underlying
+event IDs and inspect exclusions, including missing observations. A matching
+copy cannot outvote a conflict.
+
+The same two-sided test and family adjustment use eligible **units** as the
+denominator. Conditional on the partition, observation coverage and eligibility,
+the retained signs must be independent across units and fair under the null.
+The partition alone cannot guarantee those assumptions. Selective loss,
+systematic delay and a shared schedule can invalidate them. The result
+describes order among observed, consistent units only.
