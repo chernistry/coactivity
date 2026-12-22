@@ -18,6 +18,8 @@ class Revision(Record):
     new_hash: str
     reason: str
     late: bool
+    namespace: str
+    access_tier: AccessTier
 
 
 class EventLedger:
@@ -95,10 +97,13 @@ class EventLedger:
         if old is None and len(self._events) >= self.max_events:
             raise InputLimitError("ledger_event_limit_exceeded")
         late = self._watermark is not None and event.event_time is not None and event.event_time <= self._watermark
+        # Hash both versions before committing any part of the update.
+        revision = Revision(len(self._revisions) + 1, event.event_id,
+            None if old is None else content_hash(old), content_hash(event), reason, late,
+            event.namespace, event.access_tier)
         self._events[event.event_id] = event
         self._scope = scope
-        self._revisions.append(Revision(len(self._revisions)+1, event.event_id,
-            None if old is None else content_hash(old), content_hash(event), reason, late))
+        self._revisions.append(revision)
         return True
 
     def snapshot(self):

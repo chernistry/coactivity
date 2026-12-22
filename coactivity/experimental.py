@@ -11,7 +11,7 @@ import math
 
 from coactivity.ingest import InputLimitError
 from coactivity.provenance import stable_id
-from coactivity.schema import ContractError, Event, Record
+from coactivity.schema import AccessTier, ContractError, Event, Record
 
 
 @dataclass(frozen=True)
@@ -70,13 +70,27 @@ class RoleSummary(Record):
     last_credit: float
     median_offset_seconds: float
     event_ids: tuple[str, ...]
+    namespace: str
+    access_tier: AccessTier
     warnings: tuple[str, ...] = ("roles_relative_to_observed_participants", "missing_participants_can_change_roles")
+
+
+def _scope(events):
+    """An excluded observation can still affect the interpretation of a result."""
+    if any(not isinstance(event, Event) for event in events):
+        raise ContractError("expected_normalized_events")
+    if len({event.namespace for event in events}) > 1:
+        raise ContractError("one_namespace_required")
+    tier = max((event.access_tier for event in events), default=AccessTier.PUBLIC, key=list(AccessTier).index)
+    return (events[0].namespace if events else "local"), tier
 
 
 def role_summary(events):
     """First/last participation credits, sharing a credit among tied actors."""
     from statistics import median
     from coactivity.order import _ordering, _prepare
+    events = tuple(events)
+    namespace, tier = _scope(events)
     panel = _prepare(events)
     observations, first, last = defaultdict(list), Counter(), Counter()
     for members in panel.episodes.values():
@@ -100,7 +114,7 @@ def role_summary(events):
     if any(arrival.inferred for members in panel.episodes.values() for arrival in members.values()):
         warnings.add("inferred_event_times")
     return tuple(RoleSummary(actor, len(values), first[actor], last[actor],
-        float(median(offset for offset, _ in values)), tuple(sorted(identifier for _, identifier in values)), tuple(sorted(warnings)))
+        float(median(offset for offset, _ in values)), tuple(sorted(identifier for _, identifier in values)), namespace, tier, tuple(sorted(warnings)))
         for actor, values in sorted(observations.items()))
 
 
@@ -110,6 +124,8 @@ class SequenceMotif(Record):
     event_types: tuple[str, ...]
     episode_ids: tuple[str, ...]
     event_ids: tuple[str, ...]
+    namespace: str
+    access_tier: AccessTier
     warnings: tuple[str, ...] = ("exploratory_sequence_scan", "workflow_templates_are_alternatives", "selection_adjusted_significance_unavailable")
 
 
@@ -125,9 +141,12 @@ def sequence_motifs(events, *, length=2, min_support=2, max_windows=100_000):
         raise ContractError("motifs_require_one_namespace_layer_and_source")
     if len({event.event_id for event in events}) != len(events):
         raise ContractError("motifs_require_unique_event_ids")
+    namespace, tier = _scope(events)
+    # Missing positions break contiguity even when both neighbours have precise clocks.
+    incomplete = {event.episode_id for event in events if not event.usable_event_time}
     episodes = defaultdict(list)
     for event in events:
-        if event.usable_event_time and event.episode_id is not None:
+        if event.episode_id is not None and event.episode_id not in incomplete:
             episodes[event.episode_id].append(event)
     patterns = defaultdict(lambda: defaultdict(set))
     windows = 0
@@ -145,14 +164,16 @@ def sequence_motifs(events, *, length=2, min_support=2, max_windows=100_000):
     warnings = ("exploratory_sequence_scan", "workflow_templates_are_alternatives", "selection_adjusted_significance_unavailable", "missing_and_ambiguous_episodes_excluded")
     if any(event.time_quality.kind == "inferred" for event in events):
         warnings += ("inferred_event_times",)
-    return tuple(SequenceMotif(stable_id("motif", pattern), pattern, tuple(sorted(support)),
-        tuple(sorted({key for ids in support.values() for key in ids})), warnings)
+    return tuple(SequenceMotif(stable_id("motif", {"namespace": namespace, "pattern": pattern}), pattern, tuple(sorted(support)),
+        tuple(sorted({key for ids in support.values() for key in ids})), namespace, tier, warnings)
         for pattern, support in sorted(patterns.items()) if len(support) >= min_support)
 
 
 def source_concentration(events):
     """Descriptive source shares; source labels do not prove independent origins."""
+    events = tuple(events)
+    namespace, tier = _scope(events)
     counts = Counter(event.source_system for event in events)
     total = sum(counts.values())
-    return {"sources": dict(sorted(counts.items())), "herfindahl": sum((n/total)**2 for n in counts.values()) if total else None,
+    return {"namespace": namespace, "access_tier": tier, "sources": dict(sorted(counts.items())), "herfindahl": sum((n/total)**2 for n in counts.values()) if total else None,
             "warnings": ["source_labels_do_not_establish_independence"]}

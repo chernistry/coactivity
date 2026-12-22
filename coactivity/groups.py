@@ -7,7 +7,7 @@ import networkx as nx
 from coactivity.candidates import CandidateRun
 from coactivity.ingest import InputLimitError
 from coactivity.provenance import stable_id
-from coactivity.schema import ContractError, Record
+from coactivity.schema import AccessTier, ContractError, Record
 
 
 @dataclass(frozen=True)
@@ -18,6 +18,8 @@ class CandidateGroup(Record):
     rarity_weight: float
     event_ids: tuple[str, ...]
     edge_supported_episode_count: int
+    namespace: str
+    access_tier: AccessTier
     warnings: tuple[str, ...] = ("candidate_only", "group_recovery_not_established", "common_exposure_not_controlled")
 
 
@@ -54,5 +56,5 @@ def candidate_groups(run: CandidateRun, *, min_size=3, min_rarity=0.0, max_group
         events = tuple(sorted({key for pair in pairs for key in pair.event_ids}))
         episodes = {item.episode_id for pair in pairs for item in pair.evidence if item.episode_id is not None}
         result.append(CandidateGroup(stable_id("group", {"namespace": run.namespace, "actors": group}), group,
-            len(pairs)/(len(group)*(len(group)-1)/2), sum(pair.rarity_score for pair in pairs), events, len(episodes)))
+            len(pairs)/(len(group)*(len(group)-1)/2), sum(pair.rarity_score for pair in pairs), events, len(episodes), run.namespace, run.access_tier))
     return tuple(result)

@@ -40,6 +40,12 @@ def held_out_review(discovery, confirmation, *, independence_assumption: str, ma
             raise ContractError("traceable_layer_evidence_required")
     if len({result.namespace for result in (*discovery, *confirmation)}) > 1:
         raise ContractError("layers_require_one_namespace")
+    if any(item.search_context.discovery_or_confirmation != "discovery" for item in discovery):
+        raise ContractError("explicit_discovery_stage_required")
+    discovery_partitions = {
+        item.search_context.held_out_partition.strip()
+        for item in discovery if item.search_context.held_out_partition
+    }
     result_ids = {result.result_id for result in discovery}
     if len(result_ids) != len(discovery):
         raise ContractError("duplicate_discovery_result")
@@ -58,6 +64,8 @@ def held_out_review(discovery, confirmation, *, independence_assumption: str, ma
         context = result.search_context
         if context.discovery_or_confirmation != "confirmation" or not context.held_out_partition:
             raise ContractError("explicit_confirmation_partition_required")
+        if context.held_out_partition.strip() in discovery_partitions:
+            raise ContractError("reused_discovery_partition")
         sources = tuple(item.result_id for item in discovery if item.candidate_id == result.candidate_id)
         if not sources:
             raise ContractError("confirmation_candidate_was_not_declared")

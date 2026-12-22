@@ -56,3 +56,26 @@ def test_motifs_are_templates_not_probability_estimates():
     for row in rows:
         row["event_time"] = row["event_time"].replace("10:04", "10:00")
     assert not sequence_motifs(normalize_events(rows).events)
+
+
+def test_restricted_input_labels_follow_derived_records():
+    events = [replace(e, namespace="maintenance") for e in normalize_events(demo_rows()).events]
+    events[-1] = replace(events[-1], access_tier="authorized_first_party")
+    run = discover_candidates(events)
+    assert run.namespace == "maintenance"
+    assert run.access_tier == "authorized_first_party"
+    for record in (*role_summary(iter(events)), *sequence_motifs(iter(events))):
+        assert record.namespace == run.namespace
+        assert record.access_tier == run.access_tier
+    assert source_concentration(iter(events))["access_tier"] == run.access_tier
+    spare = replace(events[0], event_id="extra", actor_id="other", object_id="other")
+    group, = candidate_groups(discover_candidates(events + [spare]), min_size=2)
+    assert group.namespace == run.namespace and group.access_tier == run.access_tier
+
+
+def test_incomplete_episode_cannot_create_a_contiguous_motif():
+    events = list(normalize_events(demo_rows()).events)
+    hole = replace(events[0], event_id="gap", event_time=None, time_quality={"kind": "unknown"})
+    motif, = sequence_motifs([*events, hole])
+    assert len(motif.episode_ids) == 2 and hole.episode_id not in motif.episode_ids
+    assert not sequence_motifs([*events, hole], min_support=3)

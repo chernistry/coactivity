@@ -52,3 +52,11 @@ statistics and persistence are future performance work, not claimed here.
 Every interface can be removed without changing existing time-series methods.
 These are general process analytics over supplied records; no data collection,
 remote access, identity resolution or automatic action is included.
+
+Candidate groups, role summaries, motifs and source summaries carry the input
+namespace and highest access tier, including excluded observations. Revision
+records keep the event's namespace and tier. A failed content hash leaves the
+ledger unchanged. A missing event time excludes the whole episode from
+contiguous motifs. A confirmation partition must differ from all named
+discovery partitions. Neither distinct labels nor separate IDs establish
+independence.

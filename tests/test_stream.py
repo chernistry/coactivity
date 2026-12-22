@@ -62,3 +62,26 @@ def test_bounds_access_and_missing_time():
     ledger.advance_watermark("2031-02-04T00:00:00Z")
     with pytest.raises(ContractError):
         ledger.seal()
+
+
+def test_hash_failure_does_not_change_events_scope_or_history(monkeypatch):
+    from coactivity import stream
+    event = normalize_events(demo_rows()).events[0]
+    ledger = EventLedger()
+    def fail(_):
+        raise ValueError("hash_failure")
+    with monkeypatch.context() as patch:
+        patch.setattr(stream, "content_hash", fail)
+        with pytest.raises(ValueError, match="hash_failure"):
+            ledger.add(event)
+    assert not ledger.revisions and not ledger.snapshot().ingestion.events
+    protected = replace(event, namespace="restricted", access_tier="authorized_first_party")
+    assert ledger.add(protected)
+    rev, = ledger.revisions
+    assert rev.namespace == protected.namespace and rev.access_tier == protected.access_tier
+    with monkeypatch.context() as patch:
+        patch.setattr(stream, "content_hash", fail)
+        with pytest.raises(ValueError, match="hash_failure"):
+            ledger.revise(replace(protected, actor_id="new"), reason="correction")
+    assert ledger.revisions == (rev,)
+    assert ledger.snapshot().ingestion.events == (protected,)

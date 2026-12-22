@@ -8,7 +8,7 @@ from typing import Iterable
 
 from coactivity.ingest import InputLimitError
 from coactivity.provenance import stable_id
-from coactivity.schema import ContractError, Event, Record
+from coactivity.schema import AccessTier, ContractError, Event, Record
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,7 @@ class CandidateRun(Record):
     object_actor_prevalence: tuple[tuple[str, int], ...]
     warnings: tuple[str, ...]
     namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 def _scope(events):
@@ -138,8 +139,9 @@ def discover_candidates(events: Iterable[Event], *, window_seconds: float = 300,
         warnings.add("unusable_event_times_excluded")
     if any(event.time_quality.kind == "inferred" for event in events):
         warnings.add("inferred_event_times")
+    tier = max((e.access_tier for e in events), default=AccessTier.PUBLIC, key=list(AccessTier).index)
     return CandidateRun(tuple(pairs), actors, float(window_seconds), len(events), excluded,
-                        comparisons, tuple((obj, len(users)) for obj, users in sorted(prevalence.items())), tuple(sorted(warnings)), events[0].namespace if events else "local")
+                        comparisons, tuple((obj, len(users)) for obj, users in sorted(prevalence.items())), tuple(sorted(warnings)), events[0].namespace if events else "local", tier)
 
 
 def window_sensitivity(events: Iterable[Event], windows=(30, 60, 300), **kwargs) -> tuple[CandidateRun, ...]:
