@@ -307,3 +307,21 @@ def test_rare_cli(tmp_path, capsys):
     for text in ("{}", '{"slope":2,"slope":4}', "[]", '{"executable":"ignored"}'):
         mapping.write_text(text)
         assert main(args + tail) == 2
+
+
+@pytest.mark.parametrize("label,prior", [(1, 1 - 2**-53), (0, 5e-324)])
+def test_rare_boundary_prior_preserves_finite_odds(label, prior):
+    import warnings
+    from coactivity.rare import fit_rare_rate, fit_rare_calibration
+
+    y = [label] * 32
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        rate = fit_rare_rate(y, as_of=END, prior_rate=prior)
+        mapping = fit_rare_calibration([0.1] * len(y), y, as_of=END, prior_rate=prior)
+    expected = math.log(32 * label + 30 * prior) - math.log(
+        32 * (1 - label) + 30 * (1 - prior)
+    )
+    assert math.isfinite(rate.offset)
+    assert rate.offset == pytest.approx(expected)
+    assert mapping.offset == pytest.approx(expected)

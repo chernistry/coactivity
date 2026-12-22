@@ -148,11 +148,19 @@ def _prior(prior_rate):
     return strength, rate, prior_rate
 
 
+def _smoothed_logit(y, strength, rate):
+    # Computing p first can round it to 1 or 0 when one class is absent.
+    positives = int(y.sum())
+    hits = positives + strength * rate
+    misses = (len(y) - positives) + strength * (1 - rate)
+    return np.log(hits) - np.log(misses)
+
+
 def fit_rare_rate(outcomes, *, as_of, prior_rate=None):
     """Fit a constant smoothed reference for one prespecified season or group."""
     y = _array(outcomes, binary=True)
     strength, rate, prior_rate = _prior(prior_rate)
-    offset = logit((y.sum() + strength * rate) / (len(y) + strength))
+    offset = _smoothed_logit(y, strength, rate)
     return RareCalibration(
         _DIGEST, as_of, len(y), int(y.sum()), prior_rate, float(offset), 0.0
     )
@@ -173,7 +181,7 @@ def fit_rare_calibration(probabilities, outcomes, *, as_of, prior_rate=None):
     strength, rate, prior_rate = _prior(prior_rate)
     center = x.mean()
     z = x - center
-    start = logit((y.sum() + strength * rate) / (len(y) + strength))
+    start = _smoothed_logit(y, strength, rate)
 
     def objective(w):
         a, b = w
