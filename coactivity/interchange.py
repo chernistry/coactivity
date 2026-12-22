@@ -45,10 +45,19 @@ def _private_output(path: Path):
 
 
 def _arrow():
+    import re
+    import sys
+
+    message = "Event tables require Python 3.10+ and PyArrow 23.0.1+"
+    if sys.version_info < (3, 10):
+        raise ImportError(message)
     try:
         import pyarrow as pa
     except ImportError:
-        raise ImportError("Event tables require the optional pyarrow package") from None
+        raise ImportError(message) from None
+    version = re.fullmatch(r"([0-9]+)[.]([0-9]+)[.]([0-9]+)", pa.__version__)
+    if not version or tuple(map(int, version.groups())) < (23, 0, 1):
+        raise ImportError(message)
     return pa
 
 
