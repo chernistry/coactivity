@@ -28,7 +28,7 @@ MAX_MANIFEST_BYTES = 64 * 1024 * 1024
 def _implementation_hash():
     package = resources.files("coactivity")
     sources = {name: hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest()
-               for name in ("pipeline.py", "candidates.py", "order.py", "schema.py", "provenance.py", "ingest.py", "_reference.py", "core/stats_utils.py")}
+               for name in ("pipeline.py", "stream.py", "_incremental.py", "candidates.py", "order.py", "schema.py", "provenance.py", "ingest.py", "_reference.py", "core/stats_utils.py")}
     return content_hash(sources)
 
 
@@ -163,6 +163,15 @@ def analyze_events(rows, *, window_seconds=300, min_support=2, seed=7,
     candidates = discover_candidates(events, window_seconds=window_seconds, max_comparisons=max_comparisons)
     parameters = dict(window_seconds=float(window_seconds), min_support=min_support, seed=seed, max_comparisons=max_comparisons)
     ordering = order_run(events, min_support=min_support, fdr_method="by", max_comparisons=max_comparisons)
+    return _assemble_bundle(ingestion, candidates, ordering, parameters)
+
+
+def _assemble_bundle(ingestion, candidates, ordering, parameters):
+    """Render canonical accepted events and completed statistics from either engine."""
+    events = ingestion.events
+    seed = parameters["seed"]
+    window_seconds = parameters["window_seconds"]
+    min_support = parameters["min_support"]
     tiers = (AccessTier.PUBLIC, AccessTier.ENRICHED_PUBLIC, AccessTier.AUTHORIZED_FIRST_PARTY)
     tier = max((event.access_tier for event in events), key=tiers.index, default=AccessTier.PUBLIC)
     namespace = events[0].namespace if events else "local"
