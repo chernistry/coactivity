@@ -12,13 +12,14 @@ from typing import Optional
 import numpy as np
 from scipy.stats import binom
 
-from coactivity._reference import PairTestRecord
+from coactivity._reference import InputScope, PairTestRecord, _field, _key
 from coactivity.core.stats_utils import (
     adjust_fdr,
     validate_fdr_method,
     validate_integer,
 )
 from coactivity.schema import (
+    AccessTier,
     ContractError,
     Record,
     TimeKind,
@@ -33,6 +34,8 @@ class OrderEvidence(Record):
     event_a_id: str
     event_b_id: str
     ordering: str
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,8 @@ class OrderResult(PairTestRecord):
     fdr_method: str
     min_support: int
     null: str = "independent_fair_order"
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
     def __post_init__(self):
         self._record_test(
@@ -91,6 +96,8 @@ class OrderRun(Record):
     candidate_pairs: int
     family_size: int
     warnings: tuple[str, ...]
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 @dataclass(frozen=True)
@@ -109,32 +116,8 @@ class _Panel:
     n_missing_episode: int
     n_unusable_time: int
     warnings: tuple[str, ...]
-
-
-def _field(record, name, default=None):
-    if isinstance(record, Mapping):
-        return record.get(name, default)
-    return getattr(record, name, default)
-
-
-def _key(record, name, default=None):
-    value = _field(record, name, default)
-    if (
-        not isinstance(value, str)
-        or not value
-        or len(value) > 4096
-        or any(ord(c) < 32 for c in value)
-    ):
-        raise ContractError(f"invalid_{name}")
-    return value
-
-
-def _scope(event):
-    return (
-        _key(event, "namespace", "local"),
-        _key(event, "layer", "events"),
-        _key(event, "source_system", "local"),
-    )
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 def _prepare(events: Iterable) -> _Panel:
@@ -143,15 +126,11 @@ def _prepare(events: Iterable) -> _Panel:
     repeats = Counter()
     n_events = missing = unusable = 0
     warnings = set()
-    scope = None
+    scope = InputScope("order_requires_one_namespace_layer_and_source")
     seen = {}
     for event in events:
         n_events += 1
-        context = _scope(event)
-        if scope is None:
-            scope = context
-        elif context != scope:
-            raise ContractError("order_requires_one_namespace_layer_and_source")
+        scope.include(event)
         episode = _field(event, "episode_id")
         if episode is not None:
             episode = _key(event, "episode_id")
@@ -189,7 +168,14 @@ def _prepare(events: Iterable) -> _Panel:
                 continue
         episodes[episode][actor] = arrival
     return _Panel(
-        dict(episodes), repeats, n_events, missing, unusable, tuple(sorted(warnings))
+        dict(episodes),
+        repeats,
+        n_events,
+        missing,
+        unusable,
+        tuple(sorted(warnings)),
+        scope.namespace,
+        scope.access_tier,
     )
 
 
@@ -215,7 +201,14 @@ def _pair_evidence(panel: _Panel, max_comparisons):
                 max(first.precision_ms, second.precision_ms),
             )
             pairs[a, b].append(
-                OrderEvidence(episode, first.event_id, second.event_id, ordering)
+                OrderEvidence(
+                    episode,
+                    first.event_id,
+                    second.event_id,
+                    ordering,
+                    panel.namespace,
+                    panel.access_tier,
+                )
             )
     return pairs
 
@@ -272,6 +265,8 @@ def _analyze(panel: _Panel, actors, evidence, minimum, method) -> OrderResult:
         0,
         method,
         minimum,
+        namespace=panel.namespace,
+        access_tier=panel.access_tier,
     )
 
 
@@ -319,6 +314,8 @@ def order_run(
         len(pairs),
         family,
         panel.warnings,
+        panel.namespace,
+        panel.access_tier,
     )
 
 

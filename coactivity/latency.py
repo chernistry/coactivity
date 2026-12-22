@@ -27,7 +27,7 @@ from coactivity.order import (
     _prepare,
 )
 from coactivity.provenance import content_hash
-from coactivity.schema import ContractError, Record, utc_timestamp
+from coactivity.schema import AccessTier, ContractError, Record, utc_timestamp
 
 
 @dataclass(frozen=True)
@@ -55,6 +55,8 @@ class LatencyResult(PairTestRecord):
     stratum_sizes: tuple[tuple[str, int], ...]
     design_hash: str
     null: str = "exchangeable_within_stratum_delays"
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
     def __post_init__(self):
         self._record_test(
@@ -100,6 +102,8 @@ class LatencyRun(Record):
     random_state: int
     permutations: int
     exact_limit: int
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 def _design(panel, episode_starts, strata):
@@ -237,6 +241,8 @@ def _analyze(
         used_seed,
         tuple((key, len(block)) for key, block in blocks),
         design_hash,
+        namespace=panel.namespace,
+        access_tier=panel.access_tier,
     )
 
 
@@ -307,4 +313,6 @@ def conditional_latency_run(
         seed,
         budget,
         limit,
+        panel.namespace,
+        panel.access_tier,
     )
