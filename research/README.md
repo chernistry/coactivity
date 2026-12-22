@@ -1,0 +1,95 @@
+# Joint event forecasting
+
+**Question.** Given 64 completed windows, how likely is it that two process
+signals will both occur in the next one? The output is a probability, with an
+explicit abstention when too little history is observed. It cannot identify a
+cause, a person or an intent. All experiments use synthetic processes or public
+weather measurements.
+
+[Reproduction guide](../docs/pair-forecast.md) · [Aggregate results](metrics.json) ·
+[Experiments](../benchmarks/pair_forecast/)
+
+## What worked on synthetic streams
+
+Lower Brier score is better. We selected the tree model and iteration count by
+the **unweighted mean across four validation scenarios**. Each test scenario
+uses 480 fresh streams and 16 later origins per stream. Training and test
+streams are distinct. The scenario families, including the alternative periods,
+are represented in training. These are simulations of known kinds of change.
+
+| Test case | Scored / 7,680 | Recent rate | Tuned Bolt | Reset filter | Online mixture | Trees with online features |
+|---|---:|---:|---:|---:|---:|---:|
+| Original regimes | 7,628 | .21675 | .18810 | .21264 | .18280 | **.18143** |
+| Changed dynamics and gaps | 7,084 | .24574 | .26979 | .22556 | .23575 | **.21181** |
+| Positive outcomes hidden more often | 6,932 | .22988 | .20671 | .21857 | .20220 | **.19562** |
+| Alternative periods | 7,648 | .22733 | .21767 | .21946 | **.19056** | .19311 |
+| Mean of scenario scores | | .22992 | .22057 | .21906 | .20283 | **.19549** |
+
+The strongest mean came from 96 rounds of histogram gradient boosting with
+two additional features computed from the observed prefix. The equal-budget
+tree baselines scored .21191 with ordinary training and .20993 with varied
+training alone. These trees are research estimators. The online mixture
+runs directly in the package without training or downloaded weights.
+
+The gain over the mixture depends on the scenario. Paired 95% intervals for
+the Brier difference (trees minus mixture) were [−.02906, −.01866] on changed
+dynamics and [−.01001, −.00336] with selective outages. The difference was
+uncertain on the original regimes [−.00372, +.00104]. **The mixture won on
+alternative periods** [+.00063, +.00448]. Windows of the same stream stay
+together in each bootstrap draw. These intervals describe these runs only.
+
+## What we tried first
+
+An earlier test scored 4,777 of 4,800 windows. The recent-rate baseline scored
+.22576, a linear head .20829 and a small network trained from scratch .21065.
+A frozen [Chronos-Bolt Tiny encoder](https://huggingface.co/amazon/chronos-bolt-tiny/tree/b2a474ce261ca45f27a2113e01fc731cf34f9095)
+with a learned binary head scored .19409. Updating the last encoder block
+scored .19384. The paired interval for that small difference included zero.
+Under a combined change of dynamics and missingness, the tuned model fell
+to .28195 and the linear model scored .24308. These early tests used different
+streams from the four-scenario comparison above. The matched masking control
+kept 1,105 of 1,200 streams. No method can infer arbitrary missing outcomes
+from the observed history alone.
+
+## Transfer to station records
+
+The [NOAA GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
+target is a reporting day with both maximum temperature ≥20 °C and precipitation
+≥1 mm. Dates advance in order. Only the station and calendar are known for
+the target day. This is a retrospective benchmark with revisable observations.
+
+* **Two stations, 2010–2019.** On 7,304 days, a station/month baseline
+  scored .05789 versus .19401 for the synthetic tuned model. Transfer failed.
+* **Same stations, 2020–2024.** After local training, seasonal logistic
+  regression scored .05494 versus .05522 for the month reference on 3,654
+  days. The difference was inconclusive. Frozen Bolt features scored .05599.
+* **Four additional stations, 2020–2024.** We fit on 2000–2017 and chose
+  penalties and the model on 2018–2019. The 7,308 test days gave .09238 for
+  station/month, .08910 for seasonal regression with joint history and
+  **.08889 for the validation choice**, adding separate binary histories.
+  Its improvement over joint history alone was uncertain (paired difference
+  −.00021, interval [−.00045, +.00004]). Adding continuous values scored
+  .08800, the lowest observed test score. This model has extra information
+  and was not the validation winner. Test results did not change the choice.
+
+Intervals resample calendar months with all sites together. Adjacent months
+may still be dependent. The tests do not establish accuracy at new locations,
+operational forecast skill, or superiority to weather forecasting systems.
+The aggregate file includes log loss, ten-bin calibration error and support.
+The full run also records reliability bins and regime breakdowns.
+
+## Methods and next tests
+
+The reset filter integrates over run lengths with a beta-Bernoulli observation
+model following [Adams and MacKay](https://arxiv.org/abs/0710.3742). It predicts
+the next outcome, not a changepoint label. The mixture adapts the
+[fixed-share method](https://doi.org/10.1023/A:1007424614876) to 26 predictors
+with a nonuniform restart prior. Gaps advance time without inventing a label.
+The family of pretrained baselines builds on [Chronos](https://arxiv.org/abs/2403.07815).
+
+The next comparison should test whether nonlinear models improve on the same
+information at fresh sites and preserve calibration under drift. Event-time
+models such as [EventFM](https://arxiv.org/abs/2612.08454) and
+[dynamic graph models](https://arxiv.org/abs/2611.03246) are related research.
+Their targets differ from a binary joint outcome in a fixed window. We have
+not evaluated them here.
