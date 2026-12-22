@@ -191,3 +191,41 @@ def test_varying_bins_can_have_a_constant_split_statistic():
     sampled = seasonal_change_point(data, strata, method="monte_carlo", draws=17)
     assert sampled.p_value == 1
     assert "sampled_maxima_all_equal_observed" in sampled.warnings
+
+
+@pytest.mark.parametrize("method", ["exact", "monte_carlo"])
+def test_reference_and_selection_family_survive_detached_export(method):
+    from datetime import datetime, timezone
+    from coactivity.schema import EvidenceResult, Support
+
+    data = [2, 4, 1, 7, 6, 9]
+    labels = ["day", "night"] * 3
+    result = seasonal_change_point(data, labels, method=method, seed=11, draws=57)
+    assert result.design_hash != seasonal_change_point(data, labels[::-1]).design_hash
+    assert (
+        result.design_hash
+        != seasonal_change_point(data, labels, min_segment=3).design_hash
+    )
+    assert result.search_context.candidates_tested == 3
+    assert result.search_context.correction == "max_statistic"
+    assert result.null_model.parameters["family"] == "all_cuts_with_minimum_segment"
+    if method == "exact":
+        assert "draws" not in result.null_model.parameters
+        assert result.null_model.parameters["enumeration_size"] == 36
+    else:
+        assert result.null_model.parameters["draws"] == 57
+        assert result.null_model.parameters["deterministic_seed"] == 11
+    record = EvidenceResult(
+        result_id="test",
+        capability_id="change",
+        candidate_id="service",
+        claim_ceiling=result.claim_ceiling,
+        support=Support(events=sum(data)),
+        null_model=result.null_model,
+        search_context=result.search_context,
+        created_at=datetime(2028, 1, 1, tzinfo=timezone.utc),
+        software_version="test",
+        p_value=result.p_value,
+        deterministic_seed=result.seed,
+    )
+    assert EvidenceResult.from_dict(record.to_dict()) == record

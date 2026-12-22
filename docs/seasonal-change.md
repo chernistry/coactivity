@@ -76,6 +76,11 @@ support returns no estimate, split or p-value.
 - `method="auto"` enumerates whenever feasible and otherwise uses the
   Monte Carlo reference. It defaults to 999 draws and seed zero.
 
+For export, `result.null_model` and `result.search_context` carry the
+sampling design, assumptions and complete split family. The design hash
+binds the ordered stratum labels and minimum segment length. Keep the
+underlying chronological counts for replay.
+
 Limits are 4,096 bins, 10,000 exact assignments, 100,000 Monte Carlo draws
 and 5,000,000 reference bin visits (bins times assignments). Individual
 counts must be integers in [0, 2⁶³ − 1], seeds in [0, 2⁶⁴ − 1], and

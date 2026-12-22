@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Set
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import islice, permutations, product
 from typing import Iterable, Optional
 
 import numpy as np
 
+from coactivity._reference import sampling_parameters
 from coactivity.core.stats_utils import validate_integer
-from coactivity.schema import ClaimCeiling, ContractError, Record
+from coactivity.provenance import content_hash
+from coactivity.schema import (
+    ClaimCeiling,
+    ContractError,
+    NullModel,
+    Record,
+    SearchContext,
+)
 
 _MAX_BINS = 4096
 _MAX_DRAWS = 100_000
@@ -27,6 +35,7 @@ class ChangePointResult(Record):
     n_strata: int
     min_segment: int
     tested_cuts: int
+    design_hash: str
     split: Optional[int] = None
     before_total: Optional[int] = None
     after_total: Optional[int] = None
@@ -54,6 +63,32 @@ class ChangePointResult(Record):
         "joint_invariance_under_independent_permutations_within_strata",
     )
     correction: str = "max_statistic"
+    null_model: NullModel = field(init=False)
+    search_context: SearchContext = field(init=False)
+
+    def __post_init__(self):
+        parameters = sampling_parameters(
+            self.method,
+            self.exact_denominator or self.draws,
+            self.exceedances,
+            self.seed,
+        )
+        parameters.update(
+            min_segment=self.min_segment,
+            design_hash=self.design_hash,
+            n_bins=self.n_bins,
+            n_strata=self.n_strata,
+            family="all_cuts_with_minimum_segment",
+            experimental=True,
+        )
+        model = NullModel(self.null, parameters, self.preserves, self.assumptions)
+        search = SearchContext(
+            features_tested=("absolute_before_after_rate_difference",),
+            candidates_tested=self.tested_cuts,
+            correction=self.correction,
+        )
+        object.__setattr__(self, "null_model", model)
+        object.__setattr__(self, "search_context", search)
 
 
 def _bounded(values):
@@ -144,7 +179,7 @@ def seasonal_change_point(
     Exact enumeration includes the identity. Monte Carlo samples with
     replacement and applies the plus-one rule. See docs/seasonal-change.md.
     """
-    if method not in ("auto", "exact", "monte_carlo"):
+    if not isinstance(method, str) or method not in ("auto", "exact", "monte_carlo"):
         raise ContractError("invalid_change_point_method")
     minimum = _integer(min_segment, "min_segment", 2, _MAX_BINS)
     draws = _integer(draws, "draws", 1, _MAX_DRAWS)
@@ -160,20 +195,24 @@ def seasonal_change_point(
             not isinstance(label, str)
             or not label
             or len(label) > 4096
-            or any(ord(c) < 32 for c in label)
+            or any(ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF for c in label)
         ):
             raise ContractError("invalid_stratum")
         grouped.setdefault(label, []).append(index)
     groups = list(grouped.values())
     common = dict(
         n_bins=n,
+        design_hash=content_hash({"strata": labels, "min_segment": minimum}),
         n_strata=len(groups),
         min_segment=minimum,
         tested_cuts=max(0, n - 2 * minimum + 1),
     )
     if n < 2 * minimum:
         return ChangePointResult(
-            status="insufficient_support", warnings=("no_eligible_cut",), **common
+            status="insufficient_support",
+            warnings=("no_eligible_cut",),
+            correction="none",
+            **common,
         )
 
     denominator = _enumeration_size(groups, n)
