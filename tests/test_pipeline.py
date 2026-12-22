@@ -209,3 +209,14 @@ def test_order_note_is_escaped_and_does_not_cherry_pick(tmp_path):
     rows += [dict(row, actor_id="monitor", event_id="extra-" + row["event_id"]) for row in rows[::2]]
     analyze_events(rows).write(tmp_path / "many")
     assert '<aside class="finding">' not in (tmp_path / "many" / "report.html").read_text()
+
+
+def test_undirected_edge_order_cannot_reverse_the_observed_order():
+    from coactivity.exports import EvidenceEdge, offline_html
+    bundle = analyze_events(demo_rows())
+    result = next(r for r in bundle.results if r.capability_id == "CAP-ORDER")
+    reversed_edge = EvidenceEdge("queue", "dispatch", result)
+    html = offline_html([reversed_edge], bundle.ingestion.events)
+    assert "dispatch preceded queue in 3 of 3" in html
+    unrelated = EvidenceEdge("queue", "other", result)
+    assert " preceded " not in offline_html([unrelated], bundle.ingestion.events)

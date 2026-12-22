@@ -49,7 +49,7 @@ def test_no_empty_trace_namespace_mix_or_default_private_export():
 def test_discovery_stage_and_holdout_partition_are_disjoint():
     item = pair()
     for context in (SearchContext("confirmation", correction="by"),
-                    SearchContext("discovery", held_out_partition=" later_incidents ")):
+                    SearchContext("discovery", held_out_partition=" later_incidents ", correction="by")):
         with pytest.raises(ContractError, match="discovery"):
             held_out_review([replace(item, search_context=context)], [confirm(item)],
                             independence_assumption="two prespecified clocks")

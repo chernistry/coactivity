@@ -7,6 +7,7 @@ from datetime import timedelta
 from html import escape
 import math
 
+from coactivity.provenance import stable_id
 from coactivity.schema import TimeKind, json_value
 
 _MAX_NODES, _MAX_EDGES, _MAX_EVENTS = 32, 200, 200
@@ -192,9 +193,14 @@ def _order_note(edges):
     n = result.support.episodes
     if result.null_model.id != "independent_fair_order" or type(first) is not int or not 0 <= first <= n:
         return ""
+    # A graph consumer can exchange endpoints on an undirected edge.
+    # Recover the order statistic's lexical convention and verify its labels.
+    actors = sorted((edge.source, edge.target))
+    if stable_id("pair", {"namespace": result.namespace, "actors": actors}) != result.candidate_id:
+        return ""
     if n < 2 or result.p_value is None:
         return '<aside class="finding">Too few strictly ordered episodes for an order inference.</aside>'
-    a, b = escape(edge.source), escape(edge.target)
+    a, b = map(escape, actors)
     return (
         '<aside class="finding">'
         f"<p><strong>{a} preceded {b} in {first} of {n} untied episodes.</strong></p>"
