@@ -95,3 +95,42 @@ def test_pandas_adapter_discloses_losses():
     frame.index = frame.index.tz_localize(None)
     with pytest.raises(ContractError):
         from_pandas(frame, observed_time="2031-01-02T00:00:00Z")
+
+
+@pytest.mark.parametrize("bad", [False, 0, [], {}])
+def test_invalid_explicit_event_id_does_not_generate(bad):
+    result = normalize_events([row(event_id=bad)])
+    assert not result.events and result.rejected[0].code == "invalid_event_id"
+
+
+def test_nested_duplicates_short_csv_and_allowlist_generator(tmp_path):
+    result = normalize_events([row(attributes='{"a":1,"a":2}')])
+    assert not result.events
+    result = normalize_events([row(attributes={"retry": 2})], attribute_allowlist=iter(["retry"]))
+    assert result.events[0].attributes["retry"] == 2
+    path = tmp_path / "short.csv"
+    path.write_text("actor_id,observed_time\na\n")
+    assert read_csv(path).rejected[0].code == "csv_column_count_mismatch"
+
+
+def test_import_receipts_keep_per_observation_association():
+    result = normalize_events([row(imported_time="2031-01-02T00:00:00Z", provenance_id="source1"),
+                               row(imported_time="2031-01-03T00:00:00Z", provenance_id="source2")])
+    lineage = result.duplicates[0]
+    assert lineage.observation_receipts[1] == (2, "2031-01-01T10:00:01Z", "2031-01-03T00:00:00Z", "source2")
+    assert len(lineage.imported_times) == 2
+
+
+def test_generated_placeholder_cannot_conflict_with_parent():
+    result = normalize_events([row(event_id=None, parent_event_ids=("pending", "generated", "generated_"))])
+    assert len(result.events) == 1
+
+
+def test_pandas_submicrosecond_and_complex_rejected():
+    frame = pd.DataFrame({"a": [1+2j]}, index=pd.date_range("2031-01-01", periods=1, tz="UTC"))
+    with pytest.raises(ContractError):
+        from_pandas(frame, observed_time="2031-01-02T00:00:00Z")
+    frame["a"] = 1
+    frame.index = frame.index + pd.Timedelta(1, "ns")
+    with pytest.raises(ContractError):
+        from_pandas(frame, observed_time="2031-01-02T00:00:00Z")

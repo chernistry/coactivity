@@ -32,6 +32,8 @@ class DuplicateObservation(Record):
     row_numbers: tuple[int, ...]
     observed_times: tuple[str, ...]
     provenance_ids: tuple[str, ...]
+    imported_times: tuple[str, ...] = ()
+    observation_receipts: tuple[tuple, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -70,7 +72,7 @@ def _row_event(row, column_mapping, attribute_allowlist):
                 data.pop(key)
                 continue
             try:
-                data[key] = json.loads(data[key])
+                data[key] = json.loads(data[key], object_pairs_hook=_unique_object)
             except (ValueError, RecursionError):
                 raise ContractError("invalid_nested_json") from None
     attrs = data.get("attributes", {})
@@ -93,9 +95,14 @@ def _row_event(row, column_mapping, attribute_allowlist):
     data["time_quality"] = quality
     data.setdefault("event_time", None)
     data.setdefault("event_type", "event")
-    generated = not data.get("event_id")
+    identifier = data.get("event_id")
+    generated = identifier is None or identifier == ""
     if generated:
-        data["event_id"] = "pending"
+        placeholder = "generated"
+        parents = data.get("parent_event_ids", ())
+        while isinstance(parents, (list, tuple)) and placeholder in parents:
+            placeholder += "_"
+        data["event_id"] = placeholder
     event = Event.from_dict(data)
     if generated:
         identity = _semantic(event)
@@ -124,7 +131,13 @@ def normalize_events(rows: Iterable[Mapping], *, column_mapping: Optional[Mappin
         not isinstance(k, str) or not isinstance(v, str) for k, v in column_mapping.items()
     ):
         raise ContractError("invalid_column_mapping")
-    if isinstance(attribute_allowlist, str) or not all(isinstance(key, str) for key in attribute_allowlist):
+    if isinstance(attribute_allowlist, (str, bytes, Mapping)):
+        raise ContractError("invalid_attribute_allowlist")
+    try:
+        attribute_allowlist = tuple(attribute_allowlist)
+    except TypeError:
+        raise ContractError("invalid_attribute_allowlist") from None
+    if not all(isinstance(key, str) for key in attribute_allowlist):
         raise ContractError("invalid_attribute_allowlist")
     groups, rejected, warnings = defaultdict(list), [], set()
     input_rows = 0
@@ -156,7 +169,9 @@ def normalize_events(rows: Iterable[Mapping], *, column_mapping: Optional[Mappin
             duplicates.append(DuplicateObservation(
                 key[1], key[0], tuple(number for number, _ in group),
                 tuple(sorted({event.to_dict()["observed_time"] for _, event in group})),
-                tuple(sorted({event.provenance_id for _, event in group}))))
+                tuple(sorted({event.provenance_id for _, event in group})),
+                tuple(sorted({event.to_dict()["imported_time"] for _, event in group if event.imported_time is not None})),
+                tuple((number, event.to_dict()["observed_time"], event.to_dict()["imported_time"], event.provenance_id) for number, event in group)))
     events.sort(key=lambda event: (event.namespace, event.event_time or datetime.max.replace(tzinfo=timezone.utc), event.event_id))
     if rejected:
         warnings.add("rejected_rows")
@@ -198,7 +213,7 @@ def read_csv(path, *, max_bytes=64 * 1024 * 1024, **kwargs) -> IngestResult:
     def rows():
         try:
             for row in reader:
-                if None in row:
+                if None in row or None in row.values():
                     yield RowDiagnostic(0, "csv_column_count_mismatch")
                 else:
                     yield row
@@ -237,8 +252,12 @@ def from_pandas(frame, *, observed_time, namespace="local") -> IngestResult:
     import pandas as pd
     if not isinstance(frame, pd.DataFrame) or not isinstance(frame.index, pd.DatetimeIndex):
         raise ContractError("expected_datetime_dataframe")
-    if frame.index.tz is None or not frame.index.is_unique or not frame.columns.is_unique:
+    if frame.index.tz is None or not frame.index.is_unique or not frame.columns.is_unique or frame.index.hasnans:
         raise ContractError("adapter_requires_aware_unique_axes")
+    if any(pd.api.types.is_complex_dtype(dtype) for dtype in frame.dtypes):
+        raise ContractError("adapter_rejects_complex_values")
+    if any(timestamp.nanosecond != 0 for timestamp in frame.index):
+        raise ContractError("adapter_requires_microsecond_precision")
     if any(not isinstance(label, str) or not label for label in frame.columns):
         raise ContractError("adapter_requires_string_labels")
     try:
