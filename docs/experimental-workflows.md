@@ -36,18 +36,17 @@ common management.
 
 ## Late observations
 
-`coactivity.stream.EventLedger` holds normalized events in bounded memory,
-records explicit revisions, and rebuilds the same batch analysis for each
-snapshot. Event and revision counts have separate limits. Late events are
-identified relative to a declared watermark. A corrected event may weaken or
-reverse a result; unchanged duplicate observations do not add support.
+`coactivity.stream.EventLedger` updates exact-object window matches and
+earliest-event order counts when normalized records arrive or change.
+`progress()` and `pair_support()` expose provisional counts without a full
+snapshot. A snapshot refreshes global rarity, multiple-testing adjustment
+and evidence receipts. See the [incremental ledger](stream.md) for limits,
+migration, late revisions and batch comparisons.
 
 The ledger starts provisional. `seal()` requires a complete occurrence-time
-boundary and rejects further updates. Final refers to that sealed operational
-snapshot, not a sequential statistical guarantee. Inspecting p-values after
-every update and stopping when they are small is not supported inference.
-The reference implementation recomputes batches; incremental sufficient
-statistics and persistence are future performance work, not claimed here.
+boundary and rejects further updates. Final describes that sealed operational
+snapshot. Inspecting p-values after every update and stopping when they are
+small is outside the statistical assumptions.
 
 Every interface can be removed without changing existing time-series methods.
 These are general process analytics over supplied records; no data collection,
