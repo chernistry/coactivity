@@ -6,6 +6,7 @@ import re
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+_MISSING = object()
 PACKAGE = "https://api.github.com/users/chernistry/packages/container/coactivity"
 
 
@@ -33,7 +34,12 @@ def read(url):
         ) as response:
             if response.status != 200 or response.geturl() != url:
                 raise SystemExit("Unexpected package response")
-            return json.load(response, object_pairs_hook=unique)
+            if response.headers.get_content_type() != "application/json":
+                raise SystemExit("Unexpected content type")
+            result = json.load(response, object_pairs_hook=unique)
+            if not isinstance(result, dict if url == PACKAGE else list):
+                raise SystemExit("Unexpected package payload")
+            return result
     except HTTPError as exc:
         # Missing version pages, proxies and generic 404s cannot authorize a push.
         if (
@@ -44,13 +50,13 @@ def read(url):
         ):
             detail = json.load(exc, object_pairs_hook=unique)
             if (
-                detail.get("message") == "Package not found."
+                isinstance(detail, dict)
+                and detail.get("message") == "Package not found."
                 and detail.get("status") == "404"
-                and detail.get("documentation_url", "").startswith(
-                    "https://docs.github.com/rest/packages/packages#"
-                )
+                and detail.get("documentation_url")
+                == "https://docs.github.com/rest/packages/packages#get-a-package-for-a-user"
             ):
-                return None
+                return _MISSING
         raise SystemExit(f"Package metadata unavailable (HTTP {exc.code})") from None
 
 
@@ -58,11 +64,12 @@ def require_absent(version, fetch=read):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise SystemExit("Invalid image version")
     package = fetch(PACKAGE)
-    if package is None:
+    if package is _MISSING:
         print("Package has not yet been created")
         return
     if (
-        package.get("package_type") != "container"
+        not isinstance(package, dict)
+        or package.get("package_type") != "container"
         or package.get("name") != "coactivity"
         or (package.get("repository") or {}).get("full_name") != "chernistry/coactivity"
     ):

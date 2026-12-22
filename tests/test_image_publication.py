@@ -76,8 +76,32 @@ def test_only_specific_registry_response_confirms_new_package(monkeypatch):
     guard.require_absent("0.4.0")
     for target, code, detail in (
         (url, 403, data),
+        (url, 404, dict(data, documentation_url=data["documentation_url"] + "-wrong")),
         (url, 404, {"message": "Not Found"}),
         (url + "/versions", 404, data),
     ):
         with pytest.raises(SystemExit):
             guard.require_absent("0.4.0")
+
+
+@pytest.mark.parametrize(
+    "payload,kind",
+    [(None, "application/json"), ([], "application/json"), ({}, "text/html")],
+)
+def test_ambiguous_success_cannot_confirm_absence(monkeypatch, payload, kind):
+    monkeypatch.setenv("GH_TOKEN", "synthetic")
+
+    class Registry:
+        def open(self, req, timeout):
+            value = BytesIO(json.dumps(payload).encode())
+            value.geturl = lambda: guard.PACKAGE
+            value.status = 200
+            value.headers = Message()
+            value.headers["Content-Type"] = kind
+            return value
+
+    monkeypatch.setattr(guard, "build_opener", lambda *a: Registry())
+    with pytest.raises(SystemExit):
+        guard.require_absent("0.4.0")
+    with pytest.raises(SystemExit):
+        guard.require_absent("0.4.0", lambda url: None)
