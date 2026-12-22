@@ -29,16 +29,20 @@ class LocalSimilarity(Plugin, Protocol):
     def score(self, left: str, right: str) -> float: ...
 
 
+def _tokens(text):
+    if not isinstance(text, str):
+        raise ContractError("invalid_content_text")
+    return set(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
+
+
+def _jaccard(a, b):
+    overlap = len(a & b)
+    return overlap / (len(a) + len(b) - overlap) if overlap else 0.0
+
+
 def token_jaccard(left: str, right: str) -> float:
     """Set overlap on normalized, case-folded words. Empty input supplies no match."""
-
-    def tokens(text):
-        if not isinstance(text, str):
-            raise ContractError("invalid_content_text")
-        return set(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
-
-    a, b = tokens(left), tokens(right)
-    return len(a & b) / len(a | b) if a and b else 0.0
+    return _jaccard(_tokens(left), _tokens(right))
 
 
 @dataclass(frozen=True)
@@ -74,6 +78,34 @@ class ContentRun(Record):
     excluded_clock_ids: tuple[str, ...]
     min_similarity: float
     plugin: Optional[PluginSpec]
+
+
+def _prepare_content(events, source_ids, texts):
+    rows = list(events)
+    if any(not isinstance(e, Event) for e in rows):
+        raise ContractError("content_requires_normalized_events")
+    rows.sort(key=lambda e: e.event_id)
+    if len({e.event_id for e in rows}) != len(rows):
+        raise ContractError("duplicate_content_event_id")
+    if len({(e.namespace, e.layer, e.access_tier) for e in rows}) > 1:
+        raise ContractError("mixed_content_scope")
+    tier = rows[0].access_tier if rows else AccessTier.PUBLIC
+    if tier == AccessTier.AUTHORIZED_FIRST_PARTY or (
+        rows and rows[0].namespace == "first_party"
+    ):
+        raise ContractError("unsupported_content_tier")
+    if not isinstance(source_ids, Mapping) or any(
+        not isinstance(source_ids.get(e.event_id), str)
+        or not source_ids[e.event_id].strip()
+        for e in rows
+    ):
+        raise ContractError("missing_content_origin")
+    if texts is not None and (
+        not isinstance(texts, Mapping)
+        or any(not isinstance(t, str) for t in texts.values())
+    ):
+        raise ContractError("invalid_content_text")
+    return rows, tier
 
 
 def _groups(events, sources):
@@ -158,30 +190,7 @@ def content_candidates(
         ):
             raise ContractError("invalid_similarity_plugin")
 
-    rows = list(events)
-    if any(not isinstance(e, Event) for e in rows):
-        raise ContractError("content_requires_normalized_events")
-    rows.sort(key=lambda e: e.event_id)
-    if len({e.event_id for e in rows}) != len(rows):
-        raise ContractError("duplicate_content_event_id")
-    if len({(e.namespace, e.layer, e.access_tier) for e in rows}) > 1:
-        raise ContractError("mixed_content_scope")
-    tier = rows[0].access_tier if rows else AccessTier.PUBLIC
-    if tier == AccessTier.AUTHORIZED_FIRST_PARTY or (
-        rows and rows[0].namespace == "first_party"
-    ):
-        raise ContractError("unsupported_content_tier")
-    if not isinstance(source_ids, Mapping) or any(
-        not isinstance(source_ids.get(e.event_id), str)
-        or not source_ids[e.event_id].strip()
-        for e in rows
-    ):
-        raise ContractError("missing_content_origin")
-    if texts is not None and (
-        not isinstance(texts, Mapping)
-        or any(not isinstance(t, str) for t in texts.values())
-    ):
-        raise ContractError("invalid_content_text")
+    rows, tier = _prepare_content(events, source_ids, texts)
     count, fingerprints = _groups(rows, source_ids)
     timed = sorted(
         (e for e in rows if e.time_quality.kind == TimeKind.EVENT),
