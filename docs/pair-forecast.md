@@ -1,0 +1,123 @@
+# Joint presence in the next window
+
+This local experiment estimates the probability of both process signals occurring
+at least once in the next equal-duration window. A positive may be an ordinary
+consequence of a shared clock. It cannot establish causality, coordination,
+identity or intent. Use synthetic or authorized non-personal process signals.
+There is no decision threshold or automatic action. Do not use these experimental
+scores for decisions about people or as evidence about historical events.
+
+## Run a forecast
+
+From the source root, install the package in an isolated Python environment.
+The small linear estimator and the neural network trained from scratch work
+with the ordinary Coactivity dependencies. The research folder contains
+the training code. Supply the fitted JSON coefficients separately.
+
+```sh
+python -m pip install .
+python benchmarks/pair_forecast/predict.py benchmarks/pair_forecast/example.json weights/linear.json
+python benchmarks/pair_forecast/predict.py benchmarks/pair_forecast/example.json weights/scratch.json
+```
+
+```python
+from pathlib import Path
+import json
+from coactivity.forecast import forecast_next, read_model
+
+payload = json.loads(Path("benchmarks/pair_forecast/example.json").read_text())
+result = forecast_next(model=read_model("weights/linear.json"), **payload)
+print(result.probability, result.reason, result.reference_rate)
+```
+
+Supply 64 contiguous, nonoverlapping half-open intervals ending exactly at
+`as_of`. Each episode has a unique `episode_id`, a `window` and channels
+`a` and `b`, with lists of `covered` and `events` spans in the same interval.
+Use explicit UTC offsets. Include quiet windows and outages. The caller is
+responsible for freezing an as-of snapshot, including corrections available at
+the time. Later revisions cannot be detected from event intervals alone.
+
+The coverage audit assigns one if both channels are seen, zero if at least
+one is definitely absent, and unknown otherwise. A known absence is sufficient
+even if the other channel has a gap. Fewer than 32 resolved outcomes or no
+resolved outcome in the latest eight causes abstention. `observed` counts
+resolved joint outcomes. The reference rate is (positives + 0.5) / (observed + 1).
+It differs from the exponentially weighted benchmark. The receipt binds the
+input audit, horizon, model content and output. Verify artifact digests before
+loading coefficients. A valid shape alone says nothing about model quality.
+
+## Reproduce the experiments
+
+The optional training environment used Python 3.12 and CPU inference. Direct
+dependency versions are in the benchmark folder. Use a separate environment.
+A run without `--bolt` trains both small models and the reference methods.
+A full run also needs the two files `config.json` and `model.safetensors` from
+[Chronos-Bolt Tiny at the pinned revision](https://huggingface.co/amazon/chronos-bolt-tiny/tree/b2a474ce261ca45f27a2113e01fc731cf34f9095)
+in the same local directory. Hashes are checked by `bolt.py`. The loader uses
+local files, safe tensors and no remote code. Never load untrusted adapters.
+
+```sh
+B=benchmarks/pair_forecast
+python -m pip install -r "$B/requirements.txt"
+export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+python "$B/train.py" --out replay --bolt bolt
+python "$B/missingness.py" --weights replay --bolt bolt --out replay/missingness.json
+python "$B/external.py" --weights replay --noaa climate --bolt bolt --out replay/public.json
+python "$B/local_fit.py" --noaa climate --bolt bolt --out replay/local.json
+```
+
+For the last two commands place the public daily files
+[USW00094728](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00094728.dly)
+and [USW00024233](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00024233.dly)
+under `climate/` with their original filenames. These retrospective
+[NOAA NCEI GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
+archives can be revised. Compare label digests in the output before comparing
+scores. A reporting day may differ from a UTC day. We compare temperature
+and precipitation on the same station reporting date. We cannot infer the
+ordering or precise overlap of those measurements.
+
+## Protocol and limitations
+
+* The simulator creates six families of binary outcome histories with two
+  channels. In the independent family the joint outcome has no temporal
+  dependence conditional on its stream parameters. The channels can still
+  share an event. Other families use a clock, bursts, switching, refractory
+  intervals or echoes. Outcomes are scored against simulator truth, including
+  outcomes hidden when they enter a later context. Streams and seeds are
+  disjoint across training, validation, test and shift. Windows in one stream
+  are correlated. Training uses 480 streams and validation uses 144.
+* There are 46 rates, supports and lag contrasts. The linear model has 47
+  coefficients. The small network has one 24-unit tanh layer. The other
+  two models append the final Chronos encoder embedding, one with frozen
+  weights and one with the final encoder block updated. Both include the
+  same handcrafted inputs. AdamW minimizes binary cross entropy. Validation
+  Brier score selects checkpoints and the best of nine reference formulas.
+  The models never see actor IDs, absolute timestamps or future bins.
+* A separate shift test changes periods, reverses some transition rules
+  and selectively hides positives. It cannot isolate any single effect.
+  The matched removal test uses one origin per independent stream. It hides
+  extra positives or an equal count of randomly selected observations and
+  compares all methods on common eligible histories.
+* The first external exercise tests untouched synthetic estimators for joint
+  daily maximum temperature of at least 20 °C and precipitation of at least
+  1 mm. A station/month reference uses 2000–2009, with scoring in 2010–2019.
+  The exploratory follow-up trains on 2000–2017 and selects ridge penalties
+  on 2018–2019. Both windows reuse dates from the exploratory analysis.
+  The 2020–2024 comparison is held apart. Prior observations update as time
+  passes. Seasonal harmonics by station, observed fractions and lagged rates
+  with or without a frozen embedding are compared at the same origins.
+  Pretraining data overlap is unknown. These are retrospective checks,
+  with no evidence of operational availability or generalization to new sites.
+* Report Brier score, log loss and ten-bin calibration error, with coverage.
+  Lower values are preferable. The paired 95% intervals use 2,000 bootstrap
+  draws by stream or calendar month with both stations grouped together.
+  These intervals are descriptive. Adjacent months can still be correlated.
+  They omit training variability and adjustments for multiple comparisons.
+  Numerically close models should be treated as tied. Serialized weight files
+  can differ across systems even when forecasts match.
+
+The fine-tuned checkpoint stores a modified final encoder block from
+[Amazon Chronos-Bolt Tiny](https://huggingface.co/amazon/chronos-bolt-tiny)
+and a new binary head. Its upstream terms are Apache-2.0.
+The base checkpoint is obtained separately. Adapters only run in the benchmark
+environment and never replace descriptive statistics or drive the public CLI.
