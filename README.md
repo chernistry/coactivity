@@ -9,11 +9,11 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Try the offline event workflow
 
-The event interface is available in this source checkout. The published
-0.2.0 package contains the time-series interface shown below.
+Install the base package and run a synthetic example. Analysis and replay
+work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install .
+python -m pip install coactivity==0.3.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -29,18 +29,39 @@ binned API, [schedule controls](docs/windows.md) to test a fixed set of
 windows, or the [retail exercise](docs/discovery-validation.md) to see how
 missing observations can fill a review list with false candidates.
 
+## Working with your own events
+
+Run `coactivity analyze incidents.csv --output review` for unsorted CSV or
+use a JSONL file. Inspect rejected rows and missing clocks before interpreting
+the evidence. The report and replay manifest contain the accepted records.
+Keep them within the original access boundary.
+
+| Question | Guide |
+|---|---|
+| Are shared objects or episodes unusual given their popularity? | [Exact binary margins and candidate blocks](docs/incidence.md) |
+| Do repeated groups change across periods? | [Membership stability and role trajectories](docs/evolution.md) |
+| Are repeated sequences explained by required workflow stages? | [Slot-constrained motif tests](docs/motifs.md) |
+| Where could a change have occurred? | [Seasonal confidence sets](docs/temporal-location.md) |
+| Could a publication be a repeat of an earlier source? | [Indexed content review](docs/content-index.md) |
+| How do corrections affect earlier results? | [Incremental event ledger](docs/stream.md) |
+
+Use `coactivity[arrow]` for optional Arrow and Parquet support on Python 3.10
+or newer. See [interchange](docs/interchange.md) for transport limits.
+The [native extension](docs/native.md) is an optional source build.
+The base distribution works without a Rust toolchain.
+
 ## Install
 
-Coactivity 0.2.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.3.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.2.0
+python -m pip install coactivity==0.3.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.2.0'
+python -m pip install 'coactivity[community]==0.3.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.
