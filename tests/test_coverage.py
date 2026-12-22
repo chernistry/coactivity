@@ -153,3 +153,11 @@ def test_cli_works_from_a_public_document(tmp_path, capsys):
         assert main(["coverage", str(bad)]) == 2
         stream = capsys.readouterr()
         assert not stream.out and "private" not in stream.err
+
+
+def test_stdin(monkeypatch, capsys):
+    import io
+    path = Path(__file__).resolve().parents[1] / "examples/coverage.json"
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(path.read_bytes())))
+    assert main(["coverage", "-"]) == 0
+    assert json.loads(capsys.readouterr().out)["upper"] == 2

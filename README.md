@@ -38,7 +38,7 @@ Try the [observation coverage audit](docs/coverage.md) without installing
 Python. From a checkout, run the Linux amd64 CLI with a fictional input.
 
 ```sh
-docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.4.0 coverage /dev/stdin < examples/coverage.json
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.4.0 coverage - < examples/coverage.json
 ```
 
 One drill has both events, one rules out a shared event and a third has a

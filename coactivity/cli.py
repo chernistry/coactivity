@@ -24,8 +24,11 @@ def demo_rows():
 
 def _coverage(path):
     from coactivity.coverage import coverage_run
-    with open(path, "rb") as stream:
-        data = stream.read(8 * 1024 * 1024 + 1)
+    if path == "-":
+        data = sys.stdin.buffer.read(8 * 1024 * 1024 + 1)
+    else:
+        with open(path, "rb") as stream:
+            data = stream.read(8 * 1024 * 1024 + 1)
     if len(data) > 8 * 1024 * 1024:
         raise ContractError("coverage_document_too_large")
     try:

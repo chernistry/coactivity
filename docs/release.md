@@ -101,6 +101,8 @@ and wheel digest as labels.
 First publication defaults to private. Confirm repository linkage and set
 the package public only with explicit owner approval. Check a pull without
 credentials. If the job stops, inspect that exact tag before retrying.
-An existing tag is never replaced by the workflow. A failed image job does
+Only the exact missing-manifest diagnostic permits a push. Keep this
+workflow the sole package writer. Registry inspection and push are separate
+operations and cannot exclude a concurrent writer outside this workflow. A failed image job does
 not invalidate verified Python files. Recovery of historical PyPI assets
 does not publish containers.

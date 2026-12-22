@@ -274,7 +274,7 @@ jobs:
             --label "io.coactivity.wheel.sha256=$WHEEL_SHA256" \
             -t "$IMAGE:$VERSION" "$RUNNER_TEMP/image"
           docker run --rm --read-only --network=none --tmpfs /tmp:mode=1777 "$IMAGE:$VERSION" demo --output /tmp/review
-          docker run --rm --read-only --network=none -i "$IMAGE:$VERSION" coverage /dev/stdin < examples/coverage.json |
+          docker run --rm --read-only --network=none -i "$IMAGE:$VERSION" coverage - < examples/coverage.json |
             python3 -c 'import json,sys; j=json.load(sys.stdin); assert (j["lower"],j["upper"])==(1,2)'
       - name: Publish the version tag once and check its registry digest
         env:
@@ -289,7 +289,7 @@ jobs:
             echo 'Existing tag. Refusing to replace it.' >&2
             exit 1
           fi
-          grep -Eiq 'manifest unknown|no such manifest|name unknown|not found' "$RUNNER_TEMP/inspect-error"
+          python3 -I scripts/require_absent_image.py "$IMAGE:$VERSION" "$RUNNER_TEMP/inspect-error"
           docker push "$IMAGE:$VERSION" | tee "$RUNNER_TEMP/push-result"
           digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) .*/\1/p' "$RUNNER_TEMP/push-result")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
