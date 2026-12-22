@@ -80,7 +80,9 @@ Authorized Python callers must pass the appropriate `max_access` to both
   `held_out_review`. It requires one held-out partition and a matching
   capability for each confirmed candidate. It counts each declared candidate
   once, including absent tests at probability one for BY adjustment, retains
-  null values for missing tests, and never reduces an existing adjusted value.
+  null values for missing tests, and uses the larger of the original p and
+  any existing adjusted probability as the **input** to BY. Filtering the
+  final BY rejections by a separate test can inflate false discovery rates.
   Inspect `adjusted` for this family and `reviews` for the original tests.
   The holdout must be independent of selection. This check cannot infer
   independence from labels or turn similar layers into independent trials.

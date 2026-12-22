@@ -142,7 +142,8 @@ reason to revisit the model.
 
 If an external calendar divides the interval into consecutive stationary
 regimes, pass `regime_lengths=(32, 32)` for two blocks of 32 periods.
-Each block rotates independently. Enumerating the product of the orbits
+The conditional law must be jointly invariant under independent rotations
+of all blocks. Marginal stationarity in each regime alone is insufficient. Enumerating the product of the orbits
 retains activity inside each block while scoring matches on the original
 linear timeline. Both blocks must be declared in advance. Choosing boundaries
 from observed coincidences requires fresh evaluation. At most 16 blocks

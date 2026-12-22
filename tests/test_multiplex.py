@@ -122,3 +122,24 @@ def test_all_candidates_count_including_absent_holdout_and_repeated_discovery():
             [confirm(source, capability_id="another")],
             independence_assumption="new panel",
         )
+
+
+def test_previous_adjustments_applied_before_family_ranking():
+    from coactivity.multiplex import confirmation_family
+
+    original = pair()
+    declared = [
+        replace(original, candidate_id=f"c{i}", result_id=f"d{i}") for i in range(100)
+    ]
+    tests = [
+        confirm(
+            d,
+            result_id=f"h{i}",
+            p_value=0.001 if i < 50 else 0.0048 if i == 50 else 1.0,
+            q_value=0.1 if i < 50 else None,
+        )
+        for i, d in enumerate(declared)
+    ]
+    run = confirmation_family(declared, tests, independence_assumption="later panels")
+    assert min(q for _, q in run.adjusted) > 0.05
+    assert run.reviews[0].p_value == 0.001 and run.reviews[0].q_value == 0.1

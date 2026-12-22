@@ -274,3 +274,8 @@ def test_stable_around_known_delay_and_scale_dependence():
         windows.sensitivity(_run(rows, **opts, windows_seconds=[1, 2, 3]))[0].conclusion
         == "scale_dependent"
     )
+
+
+def test_regimes_are_an_ordered_partition():
+    with pytest.raises(ContractError, match="ordered_regimes"):
+        _run([], stop=START + timedelta(seconds=50), regime_lengths={2, 3})
