@@ -69,6 +69,11 @@ each pair once. Distinct fingerprints with no text need no pair comparison.
 Partition larger studies explicitly and document how the partition changes
 prevalence.
 
+For indexed text joins, supplied perceptual media hashes, source-level
+controls and undirected matches with uncertain clocks, see
+[Indexed content comparisons](content-index.md). This is an opt-in API.
+The original helper retains its event-pair budget and local plugin interface.
+
 ## Process evidence
 
 `ProcessLog` holds one namespace and access tier. Its package-specific
