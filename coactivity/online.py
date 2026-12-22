@@ -24,8 +24,18 @@ _PRIOR = (0.15, 0.10, 0.10, 0.10, 0.10, 0.10, 0.15) + (0.20 / (_LAGS - 1),) * (
 
 
 def _descriptor(method):
-    if not isinstance(method, str) or method not in ("mixture", "changepoint"):
+    if not isinstance(method, str) or method not in (
+        "mixture",
+        "changepoint",
+        "history",
+    ):
         raise ContractError("unknown_online_method")
+    if method == "history":
+        return dict(
+            format="pair-presence-history-v1",
+            history_length=LENGTH,
+            beta_per_outcome=_BETA,
+        )
     spec = dict(
         format=f"pair-presence-{method}-v1",
         history_length=LENGTH,
@@ -156,16 +166,25 @@ def forecast_online(
 ):
     """Forecast the next joint outcome from 64 contiguous past windows.
 
-    Choose "mixture" or "changepoint". Gaps advance time without contributing
-    outcomes. Neither estimator corrects for outcome-dependent missingness.
+    Choose "mixture", "changepoint" or the smoothed "history" reference.
+    Gaps carry no label. None corrects for outcome-dependent missingness.
     """
+    descriptor = _descriptor(method)
+
+    def predict(x):
+        if method == "history":
+            return (np.nansum(x, axis=1) + _BETA) / (
+                np.isfinite(x).sum(axis=1) + 2 * _BETA
+            )
+        return online_predictions(x)[method]
+
     return _forecast(
         episodes,
         actors=actors,
         as_of=as_of,
         namespace=namespace,
         access_tier=access_tier,
-        descriptor=_descriptor(method),
-        predict=lambda x: online_predictions(x)[method],
+        descriptor=descriptor,
+        predict=predict,
         operation="forecast_online",
     )

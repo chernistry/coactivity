@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "coactivity"
-version = "0.4.0"
+version = "0.5.0"
 description = "Recurring patterns in event data, temporal networks and reproducible statistical tests"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -44,7 +44,7 @@ Issues = "https://github.com/chernistry/coactivity/issues"
 packages = ["coactivity"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml", "benchmarks", "scripts", "CHANGELOG.md", "rust/coactivity-core/Cargo.toml", "rust/coactivity-core/Cargo.lock", "rust/coactivity-core/src", "native/Cargo.toml", "native/Cargo.lock", "native/pyproject.toml", "native/src", "native/LICENSE", "native/NOTICE"]
+only-include = ["coactivity", "docs", "examples", "tests", "LICENSE", "NOTICE", "README.md", "pyproject.toml", "benchmarks", "research", "scripts", "CHANGELOG.md", "rust/coactivity-core/Cargo.toml", "rust/coactivity-core/Cargo.lock", "rust/coactivity-core/src", "native/Cargo.toml", "native/Cargo.lock", "native/pyproject.toml", "native/src", "native/LICENSE", "native/NOTICE"]
 
 [tool.ruff]
 target-version = "py39"

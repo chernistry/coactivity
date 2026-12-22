@@ -9,6 +9,14 @@ weather measurements.
 [Reproduction guide](../docs/pair-forecast.md) · [Aggregate results](metrics.json) ·
 [Experiments](../benchmarks/pair_forecast/)
 
+## Latest experiment
+
+[Four joint outcomes, two neural networks and a new stress test](joint-outcomes.md)
+reports a Brier score of .09201 for a validation-selected blend on six further
+weather stations. A simple average was close. The packaged synthetic trees
+overpredicted rare pairs. See the [joint results](joint.json) and
+[stress controls](stress.json) before choosing an estimator.
+
 ## What worked on synthetic streams
 
 Lower Brier score is better. We selected the tree model and iteration count by
@@ -28,8 +36,8 @@ are represented in training. These are simulations of known kinds of change.
 The strongest mean came from 96 rounds of histogram gradient boosting with
 two additional features computed from the observed prefix. The equal-budget
 tree baselines scored .21191 with ordinary training and .20993 with varied
-training alone. These trees are research estimators. The online mixture
-runs directly in the package without training or downloaded weights.
+training alone. The selected synthetic trees ship as numeric data. Both these trees and
+the online mixture run without training or downloaded weights.
 
 The gain over the mixture depends on the scenario. Paired 95% intervals for
 the Brier difference (trees minus mixture) were [−.02906, −.01866] on changed
@@ -87,8 +95,8 @@ the next outcome, not a changepoint label. The mixture adapts the
 with a nonuniform restart prior. Gaps advance time without inventing a label.
 The family of pretrained baselines builds on [Chronos](https://arxiv.org/abs/2403.07815).
 
-The next comparison should test whether nonlinear models improve on the same
-information at fresh sites and preserve calibration under drift. Event-time
+The [follow-up](joint-outcomes.md) tests nonlinear estimates on additional
+sites. Calibration under further changes remains an open question. Event-time
 models such as [EventFM](https://arxiv.org/abs/2612.08454) and
 [dynamic graph models](https://arxiv.org/abs/2611.03246) are related research.
 Their targets differ from a binary joint outcome in a fixed window. We have

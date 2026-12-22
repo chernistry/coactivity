@@ -138,3 +138,68 @@ def test_read_local(tmp_path):
         p.write_bytes(sample)
         with pytest.raises(ContractError):
             read_model(p)
+
+
+def test_boosted_matches_numeric_reference_and_abstains(monkeypatch):
+    from coactivity import boost
+
+    def call(bits):
+        return boost.forecast_boosted(history(bits), actors=("a", "b"), as_of=END)
+
+    for bits, expected in [
+        ("01?1" * 16, 0.13272027),
+        ("1" * 64, 0.83177093),
+        ("0" * 64, 0.10875843),
+        ("01" * 32, 0.09651879),
+    ]:
+        result = call(bits)
+        assert result.probability == pytest.approx(expected, abs=1e-8)
+        assert result == call(bits)
+    monkeypatch.setattr(boost, "_DIGEST", "0" * 64)
+    with pytest.raises(ContractError, match="forecast_asset_mismatch"):
+        call("0" * 64)
+    assert call("?" * 64).reason == "insufficient_observation"
+    assert call("0" * 56 + "?" * 8).reason == "stale_history"
+
+
+def test_split_ties_and_leaf_contributions():
+    import numpy as np
+    from coactivity.boost import _evaluate
+
+    m = {"bias": 0.5, "trees": [[[0, 0.5, 1, 2], -1, 1], [0.5]]}
+    out = _evaluate(m, np.array([[0.5], [0.50001]]))
+    np.testing.assert_allclose(out, [0.5, 1 / (1 + math.exp(-2))])
+
+
+def test_forecast_cli(tmp_path, capsys):
+    from coactivity.cli import main
+    from coactivity.online import forecast_online
+    from coactivity.boost import forecast_boosted
+
+    path = tmp_path / "example.json"
+    payload = dict(actors=["clock", "light"], episodes=history("01?1" * 16), as_of=END)
+    path.write_text(json.dumps(payload, default=lambda d: d.isoformat()))
+    for method in ("mixture", "changepoint", "history", "boosted"):
+        args = ["forecast", str(path)]
+        if method != "mixture":
+            args += ["--method", method]
+        assert main(args) == 0
+        record = json.loads(capsys.readouterr().out)
+        expected = (
+            forecast_boosted(**payload)
+            if method == "boosted"
+            else forecast_online(**payload, method=method)
+        )
+        assert record == expected.to_dict()
+        if method == "history":
+            assert record["probability"] == record["reference_rate"] == 32.5 / 49
+    for data in (
+        "{}",
+        '{"actors":[],"actors":[]}',
+        '{"as_of":1}',
+        '{"access_tier":"private"}',
+        "{",
+    ):
+        path.write_text(data)
+        assert main(["forecast", str(path)]) == 2
+        assert json.loads(capsys.readouterr().err)["error"]

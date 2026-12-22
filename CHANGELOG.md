@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- Forecast joint presence in the next window with `coactivity forecast`.
+  Select an online mixture, a reset filter, a smoothed history reference
+  or a bundled model trained on synthetic data. Each method can abstain.
+- Use `forecast_online`, `forecast_boosted` or `forecast_next` in Python.
+  Receipts bind the model and observation history to the forecast.
+- Reproduce the [research comparisons](research/README.md), including
+  neural networks, Chronos-Bolt, boosted trees and rare-event stress tests.
+  Synthetic models can overpredict rare events. Research training packages
+  are optional and excluded from the runtime dependencies.
+
 ## 0.4.0
 
 - Count one vote per declared incident across repeated exports. Inspect
