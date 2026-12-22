@@ -5,7 +5,7 @@ sequences and explore graphs while accounting for shared schedules and missing
 observations. Each test states which schedules or other alternatives it
 actually accounts for; a small p-value is not evidence of intent.
 
-With Coactivity 0.5.0 installed, run the entirely offline service example:
+With Coactivity 0.6.0 installed, run the entirely offline service example:
 
 ```sh
 coactivity demo --output service-review

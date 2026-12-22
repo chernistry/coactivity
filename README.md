@@ -14,17 +14,17 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
-[Joint event forecasting](research/README.md) compares online estimates,
-Chronos-Bolt, neural networks and trees. Boosted trees had the best mean
-Brier score on four simulated scenarios (.1955) but substantially
-overpredicted rare pairs. In a separate [six-station study](research/joint-outcomes.md),
-a blend of trees and neural networks scored .0920 versus .0933 for logistic
-regression. We are testing calibration under changing event rates.
+[Joint forecasting](research/README.md) compares online estimates, Chronos-Bolt,
+boosted trees and neural networks. Earlier trees overpredicted rare events.
+The [rare-event study](research/rare-events.md) tests a small network trained
+from scratch. On 17,535 held-out station days, local calibration reduced its
+calibration error by 61%. A simple seasonal rate achieved a slightly lower
+Brier score. We are testing how much local history is needed.
 
-[Run an offline forecast](docs/pair-forecast.md) with
-`coactivity forecast benchmarks/pair_forecast/example.json` from a checkout.
-The default online mixture and the optional synthetic model require no
-training or downloads. The weather models are research experiments.
+[Run an offline forecast](docs/pair-forecast.md) from a checkout with
+`coactivity forecast --method rare examples/rare.json`. Use this option only
+for low-incidence processes. The default online mixture and bundled models
+require no training or downloads.
 
 ## Try the offline event workflow
 
@@ -32,7 +32,7 @@ Install the base package and run a synthetic example. Analysis and replay
 work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install coactivity==0.5.0
+python -m pip install coactivity==0.6.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -52,7 +52,7 @@ Try the [observation coverage audit](docs/coverage.md) without installing
 Python. From a checkout, run the Linux amd64 CLI with a fictional input.
 
 ```sh
-docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.5.0 coverage - < examples/coverage.json
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.6.0 coverage - < examples/coverage.json
 ```
 
 One drill has both events, one rules out a shared event and a third has a
@@ -86,16 +86,16 @@ The base distribution works without a Rust toolchain.
 
 ## Install
 
-Coactivity 0.5.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.6.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.5.0
+python -m pip install coactivity==0.6.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.5.0'
+python -m pip install 'coactivity[community]==0.6.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.

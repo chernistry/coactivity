@@ -20,7 +20,7 @@ coactivity forecast --method history benchmarks/pair_forecast/example.json
 coactivity forecast --method boosted - < benchmarks/pair_forecast/example.json
 ```
 
-Use `mixture` (default), `changepoint`, `history` or `boosted`. History gives
+Use `mixture` (default), `changepoint`, `history`, `boosted` or `rare`. History gives
 the smoothed reference rate below. The boosted option reads a fixed numeric
 asset trained on synthetic streams. It overpredicted in the
 [rare-pair test](../research/joint-outcomes.md). No threshold is implied.
@@ -79,6 +79,63 @@ It differs from the exponentially weighted benchmark. The receipt binds the
 input audit, horizon, model content and output. Verify artifact digests before
 loading coefficients. The scope states the intended use. It does not authenticate
 training data. A valid shape alone says nothing about model quality.
+
+## Rare pairs and local calibration
+
+Select `rare` only if independent knowledge suggests a low underlying rate.
+It averaged 6.50% on a 25% control. Read the [rare-event study](../research/rare-events.md)
+for the training population and failures. This method uses bundled numeric
+parameters. Neither PyTorch nor a network connection is needed.
+
+```sh
+coactivity forecast --method rare examples/rare.json
+```
+
+The example has one positive in 62 resolved windows and two gaps. The
+unadjusted local call below uses the network with its built-in synthetic
+calibration. Local calibration is optional. Use previous out-of-sample
+probabilities from this same frozen model and corresponding resolved labels.
+The example below uses invented values to exercise the API.
+
+```python
+import json
+from pathlib import Path
+from coactivity.rare import fit_rare_calibration, fit_rare_rate, forecast_rare
+
+sample = json.loads(Path("examples/rare.json").read_text())
+print(forecast_rare(**sample).probability)
+
+past = [.003, .006, .009, .015] * 25
+observed = [0] * 99 + [1]
+cutoff = "1999-12-31T00:00:00Z"
+mapping = fit_rare_calibration(past, observed, as_of=cutoff, prior_rate=.01)
+reference = fit_rare_rate(observed, as_of=cutoff, prior_rate=.01)
+for adjustment in (mapping, reference):
+    result = forecast_rare(**sample, calibration=adjustment)
+    print(result.probability, result.reason)
+Path("local-rate.json").write_text(json.dumps(reference.to_dict()))
+```
+
+Use either fitted object with the Python API or its numeric JSON with the CLI.
+
+```sh
+coactivity forecast --method rare --calibration local-rate.json examples/rare.json
+```
+
+A fit needs 32 or more resolved examples. `fit_rare_calibration` estimates a
+nondecreasing logistic adjustment. Supply finite probabilities strictly
+between zero and one. `fit_rare_rate` gives a constant smoothed probability
+for one prespecified group. With `prior_rate`, both methods add 30
+pseudo-observations at that historical rate. Without it, the reference adds
+half a positive and half a negative. Zero observed events remain valid.
+
+Use only labels and prior estimates that were available by the calibration
+cutoff. Apply a map only to its intended group, for example one station
+and calendar month. Do not use model outputs already adjusted by another
+local map. A future cutoff or mismatched model digest fails validation.
+The caller must verify the dates, source, group and provenance of any
+calibration records. The supplied timestamp and parameter hash alone cannot
+establish this. Keep calibration files local and protect aggregate counts.
 
 ## Reproduce the experiments
 
