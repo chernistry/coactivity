@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from coactivity.ingest import read_csv, read_jsonl
+from coactivity.ingest import _unique_object, read_csv, read_jsonl
 from coactivity.pipeline import analyze_events, load_manifest, replay_manifest
 from coactivity.schema import ContractError
 
@@ -53,7 +53,7 @@ def main(argv=None):
             else:
                 raise ContractError("expected_csv_or_jsonl")
             try:
-                mapping = json.loads(args.mapping)
+                mapping = json.loads(args.mapping, object_pairs_hook=_unique_object)
             except (ValueError, RecursionError):
                 raise ContractError("invalid_column_mapping_json") from None
             ingestion = reader(args.input, column_mapping=mapping, max_rows=args.max_rows)

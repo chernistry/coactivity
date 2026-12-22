@@ -113,3 +113,12 @@ def test_direct_ingestion_does_not_bypass_limits():
         analyze_events(IngestResult(ingest.events*2, (), (), (), 12))
     with pytest.raises(ValueError, match="comparison"):
         analyze_events(ingest, window_seconds=0, max_comparisons=1)
+
+
+def test_rehashed_malformed_manifest_is_typed_error():
+    from coactivity.provenance import content_hash
+    manifest = analyze_events(demo_rows()).manifest()
+    manifest.pop("events")
+    manifest["content_hash"] = content_hash({k: v for k, v in manifest.items() if k != "content_hash"})
+    with pytest.raises(ContractError, match="invalid_manifest_fields"):
+        replay_manifest(manifest)

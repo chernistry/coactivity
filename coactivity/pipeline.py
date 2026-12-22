@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 import csv
 import io
 import json
+import hashlib
+from importlib import resources
+import platform
 from pathlib import Path
 from types import MappingProxyType
 
@@ -19,6 +22,19 @@ from coactivity.provenance import canonical_json, content_hash, make_record, sta
 from coactivity.schema import AccessTier, ContractError, Event, EvidenceResult, NullModel, SearchContext, Support
 
 RUN_SCHEMA = "coactivity.run/v1"
+
+
+def _implementation_hash():
+    package = resources.files("coactivity")
+    sources = {name: hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest()
+               for name in ("pipeline.py", "candidates.py", "order.py", "schema.py", "provenance.py", "ingest.py")}
+    return content_hash(sources)
+
+
+def _runtime():
+    import numpy
+    import scipy
+    return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__}
 
 
 @dataclass(frozen=True)
@@ -66,6 +82,7 @@ class AnalysisBundle:
         for record in (*self.ingestion.events, *self.results):
             _check_access(record, max_access)
         body = dict(schema_version=RUN_SCHEMA, software_version=__version__,
+                    implementation_hash=_implementation_hash(), runtime=_runtime(),
                     parameters=dict(self.parameters), events=[event.to_dict() for event in self.ingestion.events],
                     results=[result.to_dict() for result in self.results],
                     edges=[dict(source=edge.source, target=edge.target, result_id=edge.result.result_id) for edge in self.edges],
@@ -199,8 +216,14 @@ def replay_manifest(manifest: dict) -> AnalysisBundle:
     """Replay an accepted-event snapshot, never execute code from a manifest."""
     if not isinstance(manifest, dict) or manifest.get("schema_version") != RUN_SCHEMA:
         raise ContractError("unsupported_run_schema")
+    if set(manifest) != {"schema_version", "software_version", "implementation_hash", "runtime", "parameters", "events", "results", "edges", "provenance", "content_hash"}:
+        raise ContractError("invalid_manifest_fields")
+    if not isinstance(manifest["events"], list):
+        raise ContractError("invalid_manifest_events")
     if manifest.get("software_version") != __version__:
         raise ContractError("replay_requires_recorded_software_version")
+    if manifest["implementation_hash"] != _implementation_hash() or manifest["runtime"] != _runtime():
+        raise ContractError("replay_requires_recorded_code_and_runtime")
     body = {key: value for key, value in manifest.items() if key != "content_hash"}
     if content_hash(body) != manifest.get("content_hash"):
         raise ContractError("manifest_hash_mismatch")
