@@ -10,9 +10,10 @@ from typing import Optional
 
 import numpy as np
 
+from coactivity._reference import sampling_parameters
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import _adjust, _field, _key, _scope
-from coactivity.schema import ContractError, Record
+from coactivity.schema import ContractError, NullModel, Record, SearchContext
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,8 @@ class RecurrenceResult(Record):
     qvalue: Optional[float] = None
     family_size: int = 0
     exceedances: Optional[int] = None
+    null_model: Optional[NullModel] = None
+    search_context: Optional[SearchContext] = None
 
     @property
     def event_ids(self) -> tuple[str, ...]:
@@ -245,10 +248,45 @@ def group_recurrence(
         else:
             results, family = _adjust(results, fdr)
     warnings = tuple(sorted(warnings))
+    null_id = "uniform_simple_incidence" if method != "not_tested" else "not_tested"
+    context = SearchContext(
+        discovery_or_confirmation="confirmation" if family else "discovery",
+        features_tested=("group_episode_recurrence",),
+        candidates_tested=family,
+        held_out_partition=held_out_partition,
+        correction=fdr if family else "none",
+    )
+    annotated = []
+    for result in results:
+        parameters = sampling_parameters(method, accepted, result.exceedances, seed)
+        parameters.update(
+            design=design,
+            attempts=attempts,
+            accepted=accepted,
+            min_support=minimum,
+            family="all_declared_groups",
+            experimental=True,
+        )
+        model = NullModel(
+            null_id,
+            parameters,
+            ("actor_episode_counts", "episode_sizes", "binary_actor_episode_incidence"),
+            (
+                "uniform_simple_tables_given_margins",
+                "groups_fixed_before_evaluation",
+                "eligibility_unrestricted_within_margins",
+            ),
+        )
+        annotated.append(
+            replace(
+                result,
+                warnings=result.warnings + warnings,
+                null_model=model,
+                search_context=context,
+            )
+        )
     return RecurrenceRun(
-        tuple(
-            replace(result, warnings=result.warnings + warnings) for result in results
-        ),
+        tuple(annotated),
         design,
         held_out_partition,
         minimum,
@@ -257,7 +295,7 @@ def group_recurrence(
         count,
         missing,
         duplicates,
-        "uniform_simple_incidence" if method != "not_tested" else "not_tested",
+        null_id,
         method,
         fdr if family else "none",
         family,

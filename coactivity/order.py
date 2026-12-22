@@ -12,6 +12,7 @@ from typing import Optional
 import numpy as np
 from scipy.stats import binom
 
+from coactivity._reference import PairTestRecord
 from coactivity.core.stats_utils import (
     adjust_fdr,
     validate_fdr_method,
@@ -35,7 +36,7 @@ class OrderEvidence(Record):
 
 
 @dataclass(frozen=True)
-class OrderResult(Record):
+class OrderResult(PairTestRecord):
     """One unordered pair. x counts episodes in which actor_a was first."""
 
     actor_a: str
@@ -55,6 +56,25 @@ class OrderResult(Record):
     fdr_method: str
     min_support: int
     null: str = "independent_fair_order"
+
+    def __post_init__(self):
+        self._record_test(
+            feature="first_event_order",
+            parameters=dict(
+                method="exact_two_sided_binomial",
+                x=self.x,
+                n=self.support,
+                probability_a_first=0.5,
+                n_ties=self.n_ties,
+                min_support=self.min_support,
+                family="all_pairs_reaching_untied_minimum",
+            ),
+            preserves=("pair_episode_membership", "untied_support"),
+            assumptions=(
+                "episodes_defined_before_order_inspection",
+                "independent_fair_signs_given_eligibility",
+            ),
+        )
 
     @property
     def event_ids(self) -> tuple[str, ...]:

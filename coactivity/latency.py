@@ -11,6 +11,7 @@ from typing import Optional
 
 import numpy as np
 
+from coactivity._reference import PairTestRecord, sampling_parameters
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import (
     OrderEvidence,
@@ -24,7 +25,7 @@ from coactivity.schema import ContractError, Record, utc_timestamp
 
 
 @dataclass(frozen=True)
-class LatencyResult(Record):
+class LatencyResult(PairTestRecord):
     actor_a: str
     actor_b: str
     x: int
@@ -46,7 +47,33 @@ class LatencyResult(Record):
     exceedances: Optional[int]
     random_state: Optional[int]
     stratum_sizes: tuple[tuple[str, int], ...]
+    design_hash: str
     null: str = "exchangeable_within_stratum_delays"
+
+    def __post_init__(self):
+        self._record_test(
+            feature="absolute_untied_order_imbalance",
+            parameters=dict(
+                **sampling_parameters(
+                    self.method, self.permutations, self.exceedances, self.random_state
+                ),
+                design_hash=self.design_hash,
+                stratum_sizes=self.stratum_sizes,
+                min_support=self.min_support,
+                family="all_pairs_reaching_shared_minimum_before_ties",
+                experimental=True,
+            ),
+            preserves=(
+                "pair_episode_membership",
+                "episode_starts",
+                "actor_a_delays",
+                "stratified_actor_b_delay_and_precision_multisets",
+            ),
+            assumptions=(
+                "external_starts_and_strata",
+                "actor_b_assignments_exchangeable_within_strata_given_actor_a_and_membership",
+            ),
+        )
 
     @property
     def event_ids(self) -> tuple[str, ...]:
@@ -148,7 +175,9 @@ def _score(left, right, assignment):
     return _imbalance(x, n)
 
 
-def _analyze(panel, actors, evidence, design, budget, seed, limit, minimum, fdr):
+def _analyze(
+    panel, actors, evidence, design, budget, seed, limit, minimum, fdr, design_hash
+):
     blocks = _blocks((item.episode_id for item in evidence), design)
     x, n, ties, duplicates, warnings = _pair_details(panel, actors, evidence)
     observed = _imbalance(x, n)
@@ -199,6 +228,7 @@ def _analyze(panel, actors, evidence, design, budget, seed, limit, minimum, fdr)
         hits,
         used_seed,
         tuple((key, len(block)) for key, block in blocks),
+        design_hash,
     )
 
 
@@ -227,6 +257,7 @@ def conditional_latency_run(
     fdr = validate_fdr_method(fdr_method)
     panel = _prepare(events)
     design = _design(panel, episode_starts, strata)
+    design_hash = content_hash(design)
     evidence = _pair_evidence(panel, max_comparisons)
     pairs, family = _adjust(
         [
@@ -240,6 +271,7 @@ def conditional_latency_run(
                 limit,
                 minimum,
                 fdr,
+                design_hash,
             )
             for actors in sorted(evidence)
         ],
@@ -254,7 +286,7 @@ def conditional_latency_run(
         len(pairs),
         family,
         panel.warnings,
-        content_hash(design),
+        design_hash,
         seed,
         budget,
         limit,

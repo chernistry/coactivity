@@ -10,6 +10,7 @@ from typing import Optional
 
 import numpy as np
 
+from coactivity._reference import PairTestRecord, sampling_parameters
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import _adjust, _field, _key, _scope
 from coactivity.schema import ContractError, Record
@@ -23,7 +24,7 @@ class MarginEvidence(Record):
 
 
 @dataclass(frozen=True)
-class MarginResult(Record):
+class MarginResult(PairTestRecord):
     actor_a: str
     actor_b: str
     support: int
@@ -44,6 +45,27 @@ class MarginResult(Record):
     status: str
     warnings: tuple[str, ...]
     null: str = "uniform_labeled_count_margins"
+
+    def __post_init__(self):
+        self._record_test(
+            feature=self.metric,
+            parameters=dict(
+                **sampling_parameters(
+                    self.method, self.permutations, self.exceedances, self.random_state
+                ),
+                family="all_positive_total_actor_pairs",
+                count_a=self.count_a,
+                count_b=self.count_b,
+                tie_tolerance=1e-12,
+                experimental=True,
+            ),
+            preserves=("actor_event_totals", "object_event_totals", "actor_universe"),
+            assumptions=(
+                "uniform_object_labels_on_actor_event_slots",
+                "repeat_links_allowed",
+                "no_unmodeled_restrictions_on_slot_assignments",
+            ),
+        )
 
     @property
     def event_ids(self) -> tuple[str, ...]:
