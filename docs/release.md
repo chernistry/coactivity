@@ -94,7 +94,7 @@ access downloads the sealed wheel by artifact ID and verifies its SHA-256.
 The Linux amd64 image uses a pinned Python base and wheel-only dependencies
 with hashes exported from the release lockfile. Both smoke tests run
 offline as a non-root user before registry login. The version tag is
-published without a moving alias. Compare the registry digest and image ID
+published without a moving alias. Compare the registry digest
 with the job summary. The image carries the repository, revision, version
 and wheel digest as labels.
 
