@@ -77,7 +77,8 @@ def test_no_first_party_default_export(tmp_path):
     rows[0]["access_tier"] = "authorized_first_party"
     bundle = analyze_events(rows)
     assert all(result.access_tier == "authorized_first_party" for result in bundle.results)
-    for operation in (bundle.to_graph, bundle.manifest, lambda: bundle.write(tmp_path/"export")):
+    for operation in (bundle.to_graph, bundle.manifest, bundle.evidence_table,
+                      lambda: bundle.explain(bundle.results[0].result_id), lambda: bundle.write(tmp_path/"export")):
         with pytest.raises(ContractError, match="export_access_denied"):
             operation()
     assert not (tmp_path/"export").exists()
@@ -101,3 +102,14 @@ def test_wider_candidate_window_does_not_select_order_family():
     ao = [result for result in a.results if result.capability_id == "CAP-ORDER"]
     bo = [result for result in b.results if result.capability_id == "CAP-ORDER"]
     assert ao == bo
+
+
+def test_direct_ingestion_does_not_bypass_limits():
+    from coactivity.ingest import IngestResult, InputLimitError, normalize_events
+    ingest = normalize_events(demo_rows())
+    with pytest.raises(InputLimitError):
+        analyze_events(ingest, max_rows=1)
+    with pytest.raises(ContractError, match="unique_event_ids"):
+        analyze_events(IngestResult(ingest.events*2, (), (), (), 12))
+    with pytest.raises(ValueError, match="comparison"):
+        analyze_events(ingest, window_seconds=0, max_comparisons=1)
