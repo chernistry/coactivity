@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Set
 from dataclasses import dataclass, field
+from fractions import Fraction
 from itertools import islice, permutations, product
 from typing import Iterable, Optional
 
@@ -18,6 +19,7 @@ from coactivity.schema import (
     NullModel,
     Record,
     SearchContext,
+    _label,
 )
 
 _MAX_BINS = 4096
@@ -261,6 +263,189 @@ def seasonal_change_point(
         seed=None if exact else seed,
         rng=None if exact else "PCG64",
         claim_ceiling=ClaimCeiling.NONE if degenerate else ClaimCeiling.ALIGNMENT,
+        warnings=tuple(warnings),
+        **common,
+    )
+
+
+@dataclass(frozen=True)
+class LocationTest(Record):
+    """The no-change hypothesis has split=None. Each scan uses all cuts."""
+
+    split: Optional[int]
+    p_value: float
+    retained: bool
+    seed: Optional[int]
+    null_model: NullModel
+
+
+@dataclass(frozen=True)
+class ChangeLocationSet(Record):
+    """Unconditional confidence set under the stated single-boundary model."""
+
+    status: str
+    confidence_level: float
+    n_bins: int
+    min_segment: int
+    locations: tuple[int, ...]
+    includes_no_change: Optional[bool]
+    tests: tuple[LocationTest, ...]
+    design_hash: str
+    counts_hash: str
+    search_context: SearchContext
+    warnings: tuple[str, ...]
+    claim_ceiling: ClaimCeiling = ClaimCeiling.NONE
+    capability_id: str = "CAP-POINT"
+
+    @property
+    def interval_hull(self) -> Optional[tuple[int, int]]:
+        """Envelope of retained integer locations, potentially including rejected cuts."""
+        if self.locations:
+            return self.locations[0], self.locations[-1]
+        return None
+
+
+def _location_groups(labels, cut):
+    groups = {}
+    for i, label in enumerate(labels):
+        groups.setdefault((label, cut is not None and i >= cut), []).append(i)
+    return list(groups.values())
+
+
+def seasonal_location_set(
+    counts: Iterable[int],
+    strata: Iterable[str],
+    *,
+    min_segment: int = 2,
+    confidence_level: float = 0.95,
+    method: str = "auto",
+    draws: int = 999,
+    seed: int = 0,
+    max_work: int = _MAX_VISITS,
+) -> ChangeLocationSet:
+    """Invert full-scan tests of no change and every prespecified boundary.
+
+    For each hypothesis independently, permute positions within season and
+    side of the proposed cut. Coverage needs invariance under that group at
+    the true parameter. Report the set even when no change is retained.
+    See docs/temporal-location.md for the model and coverage experiment.
+    """
+    if not isinstance(method, str) or method not in ("auto", "exact", "monte_carlo"):
+        raise ContractError("invalid_change_point_method")
+    if type(confidence_level) is not float or not 0 < confidence_level < 1:
+        raise ContractError("invalid_confidence_level")
+    alpha = 1 - Fraction(str(confidence_level))
+    minimum = _integer(min_segment, "min_segment", 2, _MAX_BINS)
+    draws = _integer(draws, "draws", 1, _MAX_DRAWS)
+    seed = _integer(seed, "seed", 0, 2**64 - 1)
+    budget = _integer(max_work, "max_work", 1, _MAX_VISITS)
+    values = [_integer(x, "count", 0, 2**63 - 1) for x in _bounded(counts)]
+    labels = [_label(label, "stratum") for label in _bounded(strata)]
+    n = len(values)
+    if n != len(labels):
+        raise ContractError("misaligned_strata")
+    cuts = tuple(range(minimum, n - minimum + 1))
+    design = content_hash(
+        dict(
+            strata=labels,
+            min_segment=minimum,
+            confidence_level=confidence_level,
+            method=method,
+            draws=draws,
+            seed=seed,
+        )
+    )
+    context = SearchContext(
+        features_tested=("absolute_before_after_rate_difference",),
+        candidates_tested=len(cuts),
+        correction="max_statistic" if cuts else "none",
+    )
+    common = dict(
+        n_bins=n,
+        confidence_level=confidence_level,
+        min_segment=minimum,
+        design_hash=design,
+        counts_hash=content_hash(values),
+        search_context=context,
+    )
+    if not cuts:
+        return ChangeLocationSet(
+            status="insufficient_support",
+            locations=(),
+            includes_no_change=None,
+            tests=(),
+            warnings=("no_eligible_cut",),
+            **common,
+        )
+    # Budget the entire inversion before computing any reference statistic.
+    work = 0
+    plan = []
+    for cut in (None,) + cuts:
+        groups = _location_groups(labels, cut)
+        size = None if method == "monte_carlo" else _enumeration_size(groups, n)
+        if size is None and method == "exact":
+            raise ContractError("change_point_exact_limit")
+        work += n * (size or draws)
+        if work > budget:
+            raise ContractError("location_set_work_limit")
+        plan.append((cut, size))
+
+    total = sum(values)
+    num, den, *_ = _scan(values, total, minimum)
+    tests = []
+    for cut, size in plan:
+        groups = _location_groups(labels, cut)
+        exact = size is not None
+        local_seed = None if exact else (seed + (cut or 0)) % 2**64
+        hits = 0
+        for trial in _reference(values, groups, exact, draws, local_seed):
+            other_num, other_den, *_ = _scan(trial, total, minimum)
+            hits += other_num * den >= num * other_den
+        top, bottom = (hits, size) if exact else (hits + 1, draws + 1)
+        retained = top * alpha.denominator > bottom * alpha.numerator
+        params = sampling_parameters(
+            "exact" if exact else "monte_carlo", size or draws, hits, local_seed
+        )
+        params.update(
+            hypothesized_split=cut,
+            design_hash=design,
+            counts_hash=common["counts_hash"],
+            min_segment=minimum,
+            confidence_level=confidence_level,
+            scanned_cuts=len(cuts),
+            experimental=True,
+        )
+        model = NullModel(
+            "uniform_season_and_segment_permutations",
+            params,
+            (
+                "season_at_each_bin",
+                "counts_within_each_season_and_segment",
+                "all_admissible_cuts",
+            ),
+            (
+                "fully_observed_equally_exposed_bins",
+                "prespecified_strata_and_minimum",
+                "at_most_one_admissible_change",
+                "joint_exchangeability_within_season_and_segment",
+            ),
+        )
+        tests.append(LocationTest(cut, top / bottom, retained, local_seed, model))
+    locations = tuple(t.split for t in tests[1:] if t.retained)
+    warnings = ["unconditional_location_coverage"]
+    if tests[0].retained:
+        warnings.append("no_change_retained")
+    if len(locations) == len(cuts):
+        warnings.append("all_locations_retained")
+    if locations and len(locations) != locations[-1] - locations[0] + 1:
+        warnings.append("disconnected_location_set")
+    if any(t.seed is not None for t in tests):
+        warnings.append("sampled_coverage_includes_randomization")
+    return ChangeLocationSet(
+        status="inverted",
+        locations=locations,
+        includes_no_change=tests[0].retained,
+        tests=tuple(tests),
         warnings=tuple(warnings),
         **common,
     )
