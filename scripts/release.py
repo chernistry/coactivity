@@ -209,7 +209,7 @@ def publish_github():
             check=True,
         )
     verify.verify_source(release)
-    verify.verify_release_assets(release, manifest=True)
+    verify.verify_release_assets(release)
     verify.summarize(f"Verified all three GitHub assets for {release.tag}.")
 
 

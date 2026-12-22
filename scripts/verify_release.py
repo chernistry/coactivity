@@ -250,7 +250,7 @@ def checksum_manifest(release):
     ).encode("ascii")
 
 
-def verify_release_assets(release, *, manifest=False):
+def verify_release_assets(release):
     published = get_json(f"{REPOSITORY_API}/releases/tags/{release.tag}")
     require(
         published.get("tag_name") == release.tag
@@ -260,9 +260,8 @@ def verify_release_assets(release, *, manifest=False):
     )
     urls = {}
     expected = release.digests
-    if manifest:
-        expected["SHA256SUMS"] = hashlib.sha256(checksum_manifest(release)).hexdigest()
-        require(len(published["assets"]) == len(expected), "Unexpected release assets.")
+    expected["SHA256SUMS"] = hashlib.sha256(checksum_manifest(release)).hexdigest()
+    require(len(published["assets"]) == len(expected), "Unexpected release assets.")
     for name, digest in expected.items():
         matches = [asset for asset in published["assets"] if asset.get("name") == name]
         url = f"{RELEASE_DOWNLOAD}/{release.tag}/{name}"
@@ -455,9 +454,7 @@ def run_phase(phase):
     verify_source(release)
     if os.environ.get("RELEASE_BUILD") == "true":
         require(current_main() == release.source_sha, "Main advanced before upload.")
-        urls = verify_release_assets(release, manifest=True)
-    else:
-        urls = verify_release_assets(release)
+    urls = verify_release_assets(release)
     if phase == "prepare":
         download_distributions(urls, DIST)
     verify_files(DIST, release)

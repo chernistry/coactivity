@@ -334,7 +334,11 @@ def test_fail_before_create(monkeypatch, publication, sealed, problem):
 
 
 @pytest.mark.parametrize("problem", ["manifest", "digest", "extra", "draft", "missing"])
-def test_existing_conflict_never_overwrites_or_stages(publication, problem):
+@pytest.mark.parametrize("build", ["true", "false"])
+def test_existing_conflict_never_overwrites_or_stages(
+    publication, problem, build, monkeypatch
+):
+    monkeypatch.setenv("RELEASE_BUILD", build)
     records, calls, _, release = publication
     flow.publish_github()
     data = records[release]
@@ -352,6 +356,9 @@ def test_existing_conflict_never_overwrites_or_stages(publication, problem):
         flow.publish_github()
     with pytest.raises(verify.VerificationError):
         verify.run_phase("stage")
+    if build == "false":
+        with pytest.raises(verify.VerificationError):
+            verify.run_phase("prepare")
     assert len(calls) == 1 and not verify.UPLOAD.exists()
 
 
