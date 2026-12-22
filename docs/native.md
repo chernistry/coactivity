@@ -47,8 +47,55 @@ a result. Existing `TemporalAnalyzer` calls retain their implementation.
   Exclude ties before forming the trial count.
 
 The dependency-free Rust crate accepts already normalized event projections.
-Its index groups identical projections by namespace, source and event ID and
-retains all contributing row numbers. The caller handles full-record validation,
+Its index groups projections by namespace and event ID. It
+retains all contributing row numbers across repeated observation and import
+clocks, and rejects conflicting projections. The caller handles full-record validation,
 time-zone parsing, provenance and access checks. Only event and inferred clocks
 can contribute occurrence times. Neither an observation clock nor an import
 clock fills missing event times.
+
+## Packed time series
+
+`native.binary_counts(values)` takes a time-by-series array. Finite nonzero
+bins are active and NaNs are unavailable. A second packed mask ensures
+unavailable bins contribute to neither the overlap nor either margin.
+
+```python
+import numpy as np
+from coactivity import native
+from coactivity.core.stats_utils import sample_circular_shifts
+
+data = np.array([[1., 0., 1.], [0., 1., np.nan], [1., 0., 0.]])
+shifts, weights, seed = sample_circular_shifts(len(data), 99, random_state=7)
+counts, eligible = native.jaccard_permutation_counts(
+    data, shifts, weights, n_jobs=2, backend="auto"
+)
+assert eligible.tolist() == [True, False, False]
+```
+
+Only pairs of complete columns with a nonempty activity union are eligible.
+The first column of each pair is rolled forward, exactly as in the NumPy
+reference. The output is in upper-triangle order. Integer exceedances include
+ties and account for every draw's multiplicity. The core owns no random state.
+Rows are independently assigned to workers, capped by available parallelism,
+and the reference path is serial.
+
+Both backends of these two optional panel functions accept at most 2,048
+columns and 67,108,864 cells. Permutation calls accept up to 1,000,000 shift
+entries, 1 to 64 requested workers and 1,000,000,000 work units, measured as
+pairs × ceiling(time bins / 64) × shift entries. Large inputs fail before
+allocating the pairwise result. The original NumPy API keeps its own contract.
+
+## Measurement
+
+From an editable installation with the compiled extension, run
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmark_native.py
+```
+
+The benchmark compares medians across three runs and checks the p- and
+q-value bytes before reporting. It times the entire Jaccard analysis including
+resampling, shift generation, bit packing and output conversion. It also
+measures packing and the unshifted binary counts separately. Small panels
+can cost more to convert and dispatch than to process in NumPy.

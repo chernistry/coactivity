@@ -65,7 +65,7 @@ impl Event<'_> {
     }
 }
 
-/// One row per source-scoped event identifier, with all corresponding input
+/// One row per namespace-scoped event identifier, with all corresponding input
 /// positions for lineage. Conflicting projections fail closed. Callers must
 /// also check any full-record fields omitted from this projection.
 #[derive(Debug, Eq, PartialEq)]
@@ -77,13 +77,20 @@ pub fn event_index(events: &[Event<'_>]) -> Result<Vec<IndexedEvent>, Error> {
     let mut index = BTreeMap::new();
     for (row, event) in events.iter().enumerate() {
         event.validate()?;
-        let key = (event.namespace, event.source_system, event.event_id);
+        let key = (event.namespace, event.event_id);
         match index.entry(key) {
             Entry::Vacant(slot) => {
                 slot.insert(IndexedEvent { rows: vec![row] });
             }
             Entry::Occupied(mut slot) => {
-                if events[slot.get().rows[0]] != *event {
+                let representative = &events[slot.get().rows[0]];
+                // Observation/import times describe an individual receipt.
+                let same_clocks = Event {
+                    observed_us: representative.observed_us,
+                    imported_us: representative.imported_us,
+                    ..event.clone()
+                };
+                if representative != &same_clocks {
                     return Err(Error::Invalid("conflicting event identifier"));
                 }
                 slot.get_mut().rows.push(row);
@@ -117,7 +124,10 @@ mod tests {
         let a = sample();
         let mut b = sample();
         b.event_id = "e0";
-        let labels = event_index(&[a.clone(), b, a.clone()]).unwrap();
+        let mut copy = sample();
+        copy.observed_us += 1;
+        copy.imported_us = None;
+        let labels = event_index(&[a.clone(), b, copy]).unwrap();
         assert_eq!(labels[0].rows, [1]);
         assert_eq!(labels[1].rows, [0, 2]);
         let mut conflict = sample();

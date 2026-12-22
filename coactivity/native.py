@@ -12,6 +12,7 @@ from typing import Sequence
 
 import numpy as np
 
+from .core import overlap
 from .core.stats_utils import validate_integer
 
 
@@ -34,7 +35,7 @@ def _extension(backend: str):
         raise NativeUnavailableError(
             "install the optional coactivity-native wheel"
         ) from exc
-    if getattr(module, "API_VERSION", None) != 1:
+    if getattr(module, "API_VERSION", None) != 2:
         raise NativeUnavailableError("incompatible coactivity-native API")
     return module
 
@@ -143,3 +144,71 @@ def sign_tail(successes: int, trials: int, *, backend: str = "auto") -> tuple[in
     if ext is not None:
         return ext.sign_tail(successes, trials)
     return sum(comb(trials, k) for k in range(successes, trials + 1)), 1 << trials
+
+
+def _panel(values):
+    values = np.asarray(values)
+    if values.ndim != 2:
+        raise ValueError("values must be a two-dimensional time-by-series array")
+    if values.shape[1] > 2048 or values.size > 67_108_864:
+        raise ValueError("panel exceeds the bounded kernel shape")
+    return values
+
+
+def _packed(values):
+    values = overlap._validated_values(values)
+    usable = ~np.isnan(values)
+    active = (values != 0) & usable
+    return (
+        np.packbits(active.T, axis=1, bitorder="little").tobytes(),
+        np.packbits(usable.T, axis=1, bitorder="little").tobytes(),
+        values.shape,
+    )
+
+
+def binary_counts(values: np.ndarray, *, backend: str = "auto") -> overlap.BinaryCounts:
+    """Pairwise overlap and margins on jointly usable time bins."""
+    values = _panel(values)
+    ext = _extension(backend)
+    if ext is None:
+        return overlap.binary_counts(values)
+    n = values.shape[1]
+    intersection, row, support = (
+        np.asarray(array, dtype=np.float64).reshape(n, n)
+        for array in ext.binary_counts(*_packed(values))
+    )
+    return overlap.BinaryCounts(intersection, row, row.T, support)
+
+
+def jaccard_permutation_counts(
+    values: np.ndarray,
+    shifts: np.ndarray,
+    multiplicities: np.ndarray,
+    *,
+    n_jobs: int = 1,
+    backend: str = "auto",
+) -> tuple[np.ndarray, np.ndarray]:
+    """Weighted upper-triangle exceedances and eligibility for explicit shifts.
+
+    Draw shifts once with core.stats_utils.sample_circular_shifts and replay
+    their multiplicities with either backend. The Python reference runs serially.
+    """
+    values = _panel(values)
+    length, width = values.shape
+    n_jobs = validate_integer(n_jobs, "n_jobs", minimum=1)
+    if n_jobs > 64:
+        raise ValueError("n_jobs must be in [1, 64]")
+    shifts = np.asarray(shifts)
+    multiplicities = np.asarray(multiplicities)
+    words = (length + 63) // 64
+    steps = width * (width - 1) // 2 * words * shifts.size
+    if shifts.size > 1_000_000 or steps > 1_000_000_000:
+        raise ValueError("permutation work limit exceeded")
+    ext = _extension(backend)
+    if ext is None:
+        return overlap.jaccard_permutation_counts(values, shifts, multiplicities)
+    shifts, weights, _ = overlap._validated_shifts(length, shifts, multiplicities)
+    counts, eligible = ext.jaccard_permutation_counts(
+        *_packed(values), shifts.tolist(), weights.tolist(), n_jobs
+    )
+    return np.asarray(counts, dtype=np.int64), np.asarray(eligible, dtype=bool)
