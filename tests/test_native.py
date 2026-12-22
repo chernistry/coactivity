@@ -1,0 +1,105 @@
+"""Run each oracle against Python and, if installed, the separate ABI3 wheel."""
+
+from itertools import combinations_with_replacement, product
+from math import comb
+
+import numpy as np
+import pytest
+
+from coactivity import native
+
+
+@pytest.fixture(params=["python", "rust"] if native.available() else ["python"])
+def backend(request):
+    return request.param
+
+
+def test_dispatch(monkeypatch):
+    def missing(name):
+        raise ModuleNotFoundError(name=name)
+
+    monkeypatch.setattr(native, "import_module", missing)
+    assert native.resolve_backend() == "python"
+    assert native.resolve_backend("python") == "python"
+    with pytest.raises(native.NativeUnavailableError):
+        native.resolve_backend("rust")
+    with pytest.raises(ValueError):
+        native.resolve_backend("bogus")
+
+    # Never hide a broken extension dependency or protocol mismatch.
+    monkeypatch.setattr(native, "import_module", lambda name: missing("dependency"))
+    with pytest.raises(ModuleNotFoundError):
+        native.resolve_backend()
+    monkeypatch.setattr(native, "import_module", lambda name: object())
+    with pytest.raises(native.NativeUnavailableError):
+        native.resolve_backend()
+
+
+def test_order_extreme_range_and_ties(backend):
+    ticks = [-(2**63), -1, 0, 1, 2**63 - 1]
+    pairs = list(product(ticks, repeat=2))
+    for tol in (0, 1, 2, 2**63, 2**64 - 1):
+        expected = tuple(
+            sum(((b - a > tol) - (a - b > tol)) == sign for a, b in pairs)
+            for sign in (1, 0, -1)
+        )
+        left, right = zip(*pairs)
+        assert (
+            native.order_counts(
+                np.array(left), right, tolerance_us=tol, backend=backend
+            )
+            == expected
+        )
+    assert native.order_counts([], [], backend=backend) == (0, 0, 0)
+
+
+def _max_matching(a, b, tol):
+    if not a or not b:
+        return 0
+    # Brute force all legal match assignments, including leaving a[0] out.
+    best = _max_matching(a[1:], b, tol)
+    for j, stamp in enumerate(b):
+        if abs(a[0] - stamp) <= tol:
+            best = max(best, 1 + _max_matching(a[1:], b[:j] + b[j + 1 :], tol))
+    return best
+
+
+def test_coincidences_against_exhaustive_matchings(backend):
+    series = [
+        seq for n in range(4) for seq in combinations_with_replacement((-2, 0, 1), n)
+    ]
+    for a, b, tol in product(series, series, (0, 1, 2)):
+        assert native.coincidence_counts(
+            a, b, tolerance_us=tol, backend=backend
+        ) == _max_matching(a, b, tol)
+
+
+def test_all_supported_coin_tails(backend):
+    for n in range(64):
+        for k in range(n + 1):
+            assert native.sign_tail(k, n, backend=backend) == (
+                sum(comb(n, i) for i in range(k, n + 1)),
+                2**n,
+            )
+
+
+def test_contract_errors(backend):
+    with pytest.raises(ValueError, match="aligned"):
+        native.order_counts([1], [], backend=backend)
+    with pytest.raises(ValueError, match="sorted"):
+        native.coincidence_counts([], [1, 0], backend=backend)
+    with pytest.raises(ValueError):
+        native.sign_tail(1, 64, backend=backend)
+    for invalid in (True, 1.0, None, np.timedelta64(10, "ms")):
+        with pytest.raises(TypeError):
+            native.order_counts([0], [invalid], backend=backend)
+    with pytest.raises(ValueError):
+        native.order_counts([], [], tolerance_us=-1, backend=backend)
+    with pytest.raises(OverflowError):
+        native.order_counts([], [], tolerance_us=2**64, backend=backend)
+    with pytest.raises(OverflowError):
+        native.order_counts([2**63], [0], backend=backend)
+    with pytest.raises(OverflowError):
+        native.order_counts(np.array([2**63], dtype=np.uint64), [0], backend=backend)
+    with pytest.raises(ValueError):
+        native.order_counts(np.zeros((1, 2)), [], backend=backend)
