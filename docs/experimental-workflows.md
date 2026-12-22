@@ -23,7 +23,7 @@ roles. `source_concentration` describes source-label concentration without
 asserting independent origins. `sequence_motifs` counts contiguous event-type
 patterns once per external episode, skips ambiguous tied episodes and exposes
 supporting event IDs. Common workflow templates are an explicit alternative;
-selection-adjusted motif significance is not implemented.
+this scan does not test selected motifs.
 
 `coactivity.multiplex.held_out_review` requires an explicit confirmation
 partition, disjoint recorded evidence and the caller's independence
@@ -66,3 +66,23 @@ only. A revision is late if either the old or new occurrence falls on or
 before the watermark. The public CLI cannot replay protected bundles.
 Authorized Python callers must pass the appropriate `max_access` to both
 `replay_manifest` and subsequent exports.
+
+## Bounded tests and alternatives
+
+* Use the [binary margin test and dense block search](incidence.md) to
+  distinguish repeat support from high participation under fixed margins.
+* [Track repeated memberships](evolution.md) to see deletion sensitivity,
+  role changes and the exact global permutation scan in small panels.
+* For predeclared sequences use [workflow slots](motifs.md).
+* [Conditional location sets](temporal-location.md) include no change and
+  every admissible split before any selection.
+* `coactivity.multiplex.confirmation_family` takes the same input as
+  `held_out_review`. It requires one held-out partition and a matching
+  capability for each confirmed candidate. It counts each declared candidate
+  once, including absent tests at probability one for BY adjustment, retains
+  null values for missing tests, and uses the larger of the original p and
+  any existing adjusted probability as the **input** to BY. Filtering the
+  final BY rejections by a separate test can inflate false discovery rates.
+  Inspect `adjusted` for this family and `reviews` for the original tests.
+  The holdout must be independent of selection. This check cannot infer
+  independence from labels or turn similar layers into independent trials.

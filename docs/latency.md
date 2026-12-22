@@ -86,3 +86,18 @@ For delays, sum the shared episode counts times exact or requested draws
 over all eligible pairs. Exact within-stratum assignments stream through
 one reusable index buffer. The [count](margins.md) and
 [incidence](recurrence.md) designs use different work units.
+
+## Balanced observation intervals
+
+Use `complete_latency_run(events, episode_starts, episode_stops=stops,
+actors=("dispatch", "queue"))` with normalized events for a predeclared
+balanced panel. Every listed actor needs an observed response in every
+episode. Clocks and precision must be explicit. Episodes cannot overlap.
+The occurrence must fall inside the half-open episode and be observed by
+the endpoint. Only equal-duration episodes in the same external stratum
+can exchange delays. Read the resulting `run.pairs` and retain the design
+receipt. Unequal windows can leave only the identity assignment.
+
+Rejecting a censored panel does not make an outcome-selected sample valid.
+Establish completeness independently of response times. The original
+less restrictive interface remains experimental when exposure can differ.

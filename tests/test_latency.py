@@ -124,3 +124,43 @@ def test_invalid_or_missing_controls_rejected():
 def test_controlled_reference_has_the_same_comparison_bound():
     with pytest.raises(ContractError, match="comparison_limit"):
         conditional_latency_run(*panel([0, 1], [1, 2]), max_comparisons=1)
+
+
+def test_fully_observed_response_panel_and_variable_horizon():
+    from coactivity.latency import complete_latency_run
+    from coactivity.schema import Event
+    from datetime import datetime, timedelta, timezone
+
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    starts = {str(i): start + timedelta(days=i) for i in range(6)}
+    stops = {k: t + timedelta(seconds=10 + int(k) % 2) for k, t in starts.items()}
+    rows = []
+    for k, t in starts.items():
+        for a, d in [("a", 1), ("b", 5)]:
+            clock = t + timedelta(seconds=d)
+            rows.append(
+                Event(
+                    k + a,
+                    a,
+                    clock,
+                    clock,
+                    "response",
+                    episode_id=k,
+                    time_quality={"kind": "event", "precision_ms": 0},
+                )
+            )
+
+    def run(events):
+        return complete_latency_run(
+            events, starts, episode_stops=stops, actors=["a", "b"]
+        )
+
+    result = run(rows)
+    assert result == run(reversed(rows))
+    (item,) = result.run.pairs
+    assert item.pvalue == 1 and item.permutations == 36
+    with pytest.raises(ValueError, match="incomplete_response"):
+        run(rows[:-1])
+    stops["0"] = starts["0"] + timedelta(seconds=3)
+    with pytest.raises(ValueError, match="outside_observation"):
+        run(rows)

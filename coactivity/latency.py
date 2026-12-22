@@ -1,4 +1,4 @@
-"""Experimental conditional order test with external episode starts and strata."""
+"""Conditional order test with external episode starts and strata."""
 
 from __future__ import annotations
 
@@ -316,3 +316,98 @@ def conditional_latency_run(
         panel.namespace,
         panel.access_tier,
     )
+
+
+def complete_latency_run(
+    events, episode_starts, *, episode_stops, actors, strata=None, **options
+):
+    """Condition on a complete, balanced, externally scheduled observation panel."""
+    from coactivity.schema import Event, _label
+    from itertools import islice
+
+    if (
+        not isinstance(episode_starts, Mapping)
+        or not isinstance(episode_stops, Mapping)
+        or not episode_starts
+    ):
+        raise ContractError("declared_exposure_required")
+    if set(episode_starts) != set(episode_stops) or len(episode_starts) > 100_000:
+        raise ContractError("incomplete_exposure_schedule")
+    if isinstance(actors, (str, bytes)):
+        raise ContractError("invalid_latency_actors")
+    labels = tuple(_label(a, "actor") for a in islice(actors, 1001))
+    if not 2 <= len(labels) <= 1000 or len(set(labels)) != len(labels):
+        raise ContractError("invalid_latency_actors")
+    schedule = {
+        _label(k, "episode"): (utc_timestamp(start), utc_timestamp(episode_stops[k]))
+        for k, start in episode_starts.items()
+    }
+    spans = sorted(schedule.values())
+    if any(stop <= start for start, stop in spans) or any(
+        a[1] > b[0] for a, b in zip(spans, spans[1:])
+    ):
+        raise ContractError("invalid_exposure_intervals")
+    if strata is not None and (
+        not isinstance(strata, Mapping) or set(strata) != set(schedule)
+    ):
+        raise ContractError("incomplete_exposure_strata")
+    conditions = {}
+    for key, (start, stop) in schedule.items():
+        label = "all" if strata is None else _label(strata[key], "stratum")
+        conditions[key] = content_hash(
+            [label, (stop - start) // timedelta(microseconds=1)]
+        )
+    rows = tuple(islice(events, 100_001))
+    if len(rows) > 100_000:
+        raise ContractError("latency_event_limit")
+    members = set(labels)
+    observed = set()
+    seen = set()
+    clocks = []
+    for row in rows:
+        if (
+            not isinstance(row, Event)
+            or row.actor_id not in members
+            or row.episode_id not in schedule
+            or row.event_id in seen
+            or row.time_quality.kind != "event"
+            or row.time_quality.precision_ms is None
+        ):
+            raise ContractError("invalid_exposure_observation")
+        start, stop = schedule[row.episode_id]
+        if (
+            not start <= row.event_time < stop
+            or not row.event_time <= row.observed_time <= stop
+        ):
+            raise ContractError("event_outside_observation_interval")
+        observed.add((row.episode_id, row.actor_id))
+        seen.add(row.event_id)
+        clocks.append(
+            (
+                row.event_id,
+                row.episode_id,
+                row.actor_id,
+                row.event_time,
+                row.observed_time,
+                row.time_quality,
+            )
+        )
+    if len(observed) != len(labels) * len(schedule):
+        raise ContractError("incomplete_response_panel")
+    run = conditional_latency_run(rows, episode_starts, strata=conditions, **options)
+    return CompleteLatency(
+        run,
+        tuple(sorted(labels)),
+        content_hash([sorted(clocks), schedule, conditions]),
+        run.namespace,
+        run.access_tier,
+    )
+
+
+@dataclass(frozen=True)
+class CompleteLatency(Record):
+    run: LatencyRun
+    actors: tuple[str, ...]
+    design_and_events_hash: str
+    namespace: str
+    access_tier: AccessTier

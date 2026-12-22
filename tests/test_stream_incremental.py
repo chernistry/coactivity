@@ -281,3 +281,15 @@ def test_receipt_revision_skips_both_joins_and_preserves_future_retraction(monke
     current["a"] = sample("a", "d", 800, "other", ("new",), tier=HIGH)
     ledger.revise(current["a"], reason="new route")
     compare(ledger, current, {})
+
+
+def test_attribute_type_change_is_a_revision_even_when_python_values_compare_equal():
+    from dataclasses import replace
+
+    ledger = EventLedger()
+    original = replace(sample("one", "a"), attributes={"v": 1})
+    ledger.add(original)
+    changed = replace(original, attributes={"v": True})
+    assert ledger.revise(changed, reason="correct type")
+    assert ledger.revisions[-1].old_hash != ledger.revisions[-1].new_hash
+    assert not ledger.revise(changed, reason="unchanged")

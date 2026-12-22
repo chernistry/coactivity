@@ -73,3 +73,10 @@ def test_missing_clock_reuse_and_work_budget_fail_closed():
             track_groups(dict(a=a, b=bad))
     with pytest.raises(InputLimitError):
         track_groups(dict(a=a, b=b), max_work=1)
+
+
+def test_scan_counts_against_budget():
+    panels = {str(i): period(i, "a", "b") for i in range(8)}
+    assert track_groups(panels, max_work=5000).pvalue is None
+    with pytest.raises(InputLimitError):
+        track_groups(panels, max_work=5000, exchangeable_periods=True)

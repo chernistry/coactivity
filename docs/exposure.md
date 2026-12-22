@@ -113,3 +113,22 @@ The [synthetic tests](../tests/test_exposure.py) also plant a fixed seven-second
 delay from relay to response. The gain changes to +1.2 seconds. In a separate
 control with independent jitter and 80 evaluation episodes, the relay always
 arrives first relative to the response and still loses by 2.9 seconds.
+
+## Conditional forecast check
+
+For one predeclared comparison, `relay_timing_test` takes the same inputs
+plus an external `strata` mapping for exactly the held-out episodes. It
+keeps the two fitted training delays fixed. Under the null, observed relay
+offsets from the broadcast are exchangeable within each stratum conditional
+on the held-out response times. Every proposed assignment must preserve
+the measured order and availability of observations. Otherwise the comparison
+is rejected. Incomplete panels retain the original abstention.
+
+The upper tail of gain equals the lower tail of total absolute relay error.
+The test enumerates small assignment sets with multiplicities, otherwise
+uses seeded permutations with replacement and an add-one probability.
+Five distinct test offsets give p = 1 for the fixed broadcast response
+and 1/120 for a constant response delay after the relay. Fixing each
+offset in its own stratum instead gives 1. The result is a conditional
+forecast diagnostic. A shared unrecorded queue could drive both times.
+The interpretation as diffusion remains experimental.

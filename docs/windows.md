@@ -2,7 +2,7 @@
 
 Use `coactivity.windows.window_run` to compare two event streams over a fixed
 observation interval. It tests each predeclared pair at each predeclared
-window width. This experimental CAP-TIME test includes the CAP-WINDOW family
+window width. This exact CAP-TIME test includes the CAP-WINDOW family
 in its search record. It uses occurrence times alone. It neither searches
 for candidate pairs nor requires a shared object.
 
@@ -137,3 +137,25 @@ the planted pair. Intervals describe variation under those generators only.
 The final counterexample deliberately violates rotation invariance with a
 common activity shift. Treat a significant result under such a shift as a
 reason to revisit the model.
+
+## Known regime boundaries and sensitivity
+
+If an external calendar divides the interval into consecutive stationary
+regimes, pass `regime_lengths=(32, 32)` for two blocks of 32 periods.
+The conditional law must be jointly invariant under independent rotations
+of all blocks. Marginal stationarity in each regime alone is insufficient. Enumerating the product of the orbits
+retains activity inside each block while scoring matches on the original
+linear timeline. Both blocks must be declared in advance. Choosing boundaries
+from observed coincidences requires fresh evaluation. At most 16 blocks
+with at least two periods each and at most 100,000 joint assignments are
+supported. The work budget includes the extra block visits.
+
+In a synthetic example both streams turn on only in the second half.
+The naive 64-period p-value is 1/64. Conditioning on the two operating
+regimes gives 1. A wrong schedule can invalidate the entire curve.
+
+`coactivity.windows.sensitivity(run, alpha=0.05)` returns the signed effect
+and adjusted probability at every prespecified width for each pair.
+Stable requires a positive excess and BY-adjusted support at every width.
+A single width or missing cell is insufficient. The curve does not validate
+the schedule or correct an unrecorded search for pairs or boundaries.

@@ -1,13 +1,14 @@
-"""Experimental elapsed-time matching for predeclared pairs and windows."""
+"""Exact elapsed-time matching for predeclared pairs and windows."""
 
 from __future__ import annotations
 
 from bisect import bisect_left
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from fractions import Fraction
-from itertools import islice
+from itertools import islice, product
+from math import prod
 
 from coactivity._reference import bounded_integer, check_work
 from coactivity._version import __version__
@@ -117,6 +118,94 @@ def _orbit(left, right, width, period, periods):
     return observed, total, hits
 
 
+def _stratified_orbit(left, right, width, period, lengths):
+    # A rotation never carries activity across an external regime boundary.
+    # Match on the original linear axis, including pairs near a boundary.
+    blocks = []
+    origin = 0
+    for size in lengths:
+        stop = origin + size * period
+        block = right[bisect_left(right, origin) : bisect_left(right, stop)]
+        blocks.append((origin, size * period, block))
+        origin = stop
+    observed = _matches(left, right, width)
+    hits = total = 0
+    for shifts in product(*(range(size) for size in lengths)):
+        rotated = []
+        for shift, (origin, span, block) in zip(shifts, blocks):
+            offset = shift * period
+            cut = bisect_left(block, origin + span - offset)
+            rotated.extend(x + offset - span for x in block[cut:])
+            rotated.extend(x + offset for x in block[:cut])
+        score = _matches(left, rotated, width)
+        hits += int(score >= observed)
+        total += score
+    return observed, total, hits
+
+
+@dataclass(frozen=True)
+class Sensitivity(Record):
+    candidate_id: str
+    widths_seconds: tuple[float, ...]
+    effect_curve: tuple
+    adjusted_curve: tuple
+    result_ids: tuple[str, ...]
+    conclusion: str
+    alpha: float
+    namespace: str
+    access_tier: AccessTier
+
+
+def sensitivity(run, *, alpha=0.05):
+    """Require positive effect and adjusted support at every declared scale."""
+    if (
+        not isinstance(run, WindowRun)
+        or type(alpha) not in (int, float)
+        or not 0 < alpha < 1
+    ):
+        raise ContractError("invalid_sensitivity_design")
+    by_pair = {}
+    for result in run.results:
+        by_pair.setdefault(result.candidate_id, []).append(result)
+    out = []
+    for key, cells in sorted(by_pair.items()):
+        widths = tuple(c.null_model.parameters["window_us"] / 1_000_000 for c in cells)
+        if (
+            widths != cells[0].search_context.windows_tested
+            or len(run.results) != run.family_size
+        ):
+            raise ContractError("incomplete_window_family")
+        effects = tuple(c.effect_size for c in cells)
+        adjusted = tuple(c.q_value for c in cells)
+        supported = [
+            q is not None and q <= alpha and effect > 0
+            for q, effect in zip(adjusted, effects)
+        ]
+        status = (
+            "insufficient"
+            if len(cells) < 2 or None in adjusted
+            else "stable"
+            if all(supported)
+            else "scale_dependent"
+            if any(supported)
+            else "unsupported"
+        )
+        out.append(
+            Sensitivity(
+                key,
+                widths,
+                effects,
+                adjusted,
+                tuple(c.result_id for c in cells),
+                status,
+                alpha,
+                cells[0].namespace,
+                run.access_tier,
+            )
+        )
+    return tuple(out)
+
+
 def _panel(events, actors, start, stop, max_access):
     events = _bounded(events, "events", 100_000)
     try:
@@ -168,6 +257,7 @@ def window_run(
     period_seconds: int,
     windows_seconds: Iterable[float],
     coverage_complete: bool,
+    regime_lengths=None,
     max_access: AccessTier = AccessTier.PUBLIC,
     max_null_work: int = 20_000_000,
 ) -> WindowRun:
@@ -191,8 +281,23 @@ def window_run(
     events, tier, eligible, omissions, incomplete = _panel(
         events, actors, start, stop, max_access
     )
+    if isinstance(regime_lengths, Set):
+        raise ContractError("ordered_regimes_required")
+    lengths = (
+        (periods,)
+        if regime_lengths is None
+        else _bounded(regime_lengths, "regimes", 16)
+    )
+    if (
+        any(type(k) is not int or k < 2 for k in lengths)
+        or sum(lengths) != periods
+        or prod(lengths) > 100_000
+    ):
+        raise ContractError("invalid_rotation_regimes")
+    orbit_size = prod(lengths)
     visits = sum(len(eligible[a]) + len(eligible[b]) for a, b in pairs)
-    check_work(visits * periods * len(widths), maximum)
+    overhead = len(pairs) * len(lengths) if len(lengths) > 1 else 0
+    check_work((visits + overhead) * orbit_size * len(widths), maximum)
     times = {
         actor: sorted((e.event_time - start) // _US for e in rows)
         for actor, rows in eligible.items()
@@ -206,6 +311,7 @@ def window_run(
         period_seconds=period // 1_000_000,
         periods=periods,
         coverage_complete=coverage_complete,
+        regime_lengths=lengths,
     )
     digest = content_hash([design, pairs, widths])
     context = SearchContext(
@@ -244,21 +350,37 @@ def window_run(
                 max_precision_ms=precision,
                 window_us=width,
                 design_hash=digest,
-                experimental=True,
+                experimental=False,
             )
             if tested:
-                estimate, total, hits = _orbit(left, right, width, period, periods)
-                effect = (estimate * periods - total) / periods
-                probability = hits / periods
+                estimate, total, hits = (
+                    _orbit(left, right, width, period, periods)
+                    if len(lengths) == 1
+                    else _stratified_orbit(left, right, width, period, lengths)
+                )
+                effect = (estimate * orbit_size - total) / orbit_size
+                probability = hits / orbit_size
                 parameters.update(
-                    enumeration_size=periods,
+                    enumeration_size=orbit_size,
                     exceedances=hits,
-                    expected_matches=total / periods,
+                    expected_matches=total / orbit_size,
                 )
             model = NullModel(
-                "whole_period_rotation" if tested else "not_tested",
+                (
+                    "whole_period_rotation"
+                    if len(lengths) == 1
+                    else "within_regime_rotation"
+                )
+                if tested
+                else "not_tested",
                 parameters,
-                ("actor_counts", "phase_within_period", "cyclic_inter_event_gaps"),
+                (
+                    "actor_counts",
+                    "phase_within_period",
+                    "cyclic_inter_event_gaps"
+                    if len(lengths) == 1
+                    else "within_regime_cyclic_gaps",
+                ),
                 (
                     "pairs_windows_and_schedule_prespecified",
                     "complete_uniform_exposure",
