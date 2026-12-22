@@ -38,6 +38,7 @@ Keep them within the original access boundary.
 
 | Question | Guide |
 |---|---|
+| Do repeated exports inflate support? | [Count once per declared incident in the source API](docs/order.md#several-exports-of-one-incident) |
 | Are shared objects or episodes unusual given their popularity? | [Exact binary margins and candidate blocks](docs/incidence.md) |
 | Do repeated groups change across periods? | [Membership stability and role trajectories](docs/evolution.md) |
 | Are repeated sequences explained by required workflow stages? | [Slot-constrained motif tests](docs/motifs.md) |
