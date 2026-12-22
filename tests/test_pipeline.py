@@ -195,3 +195,17 @@ def test_invalid_dotted_clocks_are_quarantined(kind):
     row = dict(demo_rows()[0], **{"time_quality.kind": kind, "time_quality.precision_ms": 0})
     bundle = analyze_events([row])
     assert len(bundle.ingestion.rejected) == 1 and not bundle.ingestion.events
+
+
+def test_order_note_is_escaped_and_does_not_cherry_pick(tmp_path):
+    rows = demo_rows()
+    for row in rows:
+        if row["actor_id"] == "dispatch":
+            row["actor_id"] = "<dispatch>"
+    analyze_events(rows).write(tmp_path / "one")
+    report = (tmp_path / "one" / "report.html").read_text()
+    assert "&lt;dispatch&gt; preceded queue in 3 of 3" in report
+    assert "<dispatch>" not in report and "p = 0.25" in report
+    rows += [dict(row, actor_id="monitor", event_id="extra-" + row["event_id"]) for row in rows[::2]]
+    analyze_events(rows).write(tmp_path / "many")
+    assert '<aside class="finding">' not in (tmp_path / "many" / "report.html").read_text()

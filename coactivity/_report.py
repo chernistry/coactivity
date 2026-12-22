@@ -20,6 +20,9 @@ HEADER = """<!doctype html>
 <style>
 *{box-sizing:border-box}
 body{max-width:72rem;margin:3vw auto;padding:0 1.2rem;font:1rem/1.5 system-ui;color:#173548}
+.finding{border-left:.28rem solid #14736e;padding:.85rem 1.1rem;background:#eef7f6;margin:1rem 0;overflow-wrap:anywhere}
+.finding p:last-child{margin:0}
+.finding strong{color:#154c51}
 h1,h2,h3,p,figure{margin:0 0 .6rem}h1{font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.04em}
 h2{margin-top:1.6rem;font-size:1.22rem}h3{font-size:1rem}
 header{border-bottom:2px solid #143a50;padding-bottom:.7rem}
@@ -177,6 +180,30 @@ def event_table(events):
     return "".join(parts) + "</tbody></table></div>"
 
 
+def _order_note(edges):
+    """Interpret a single fair-order result without selecting a winning pair."""
+    tests = [edge for edge in edges if edge.result.capability_id == "CAP-ORDER"]
+    if len(tests) != 1:
+        return ""
+    edge, = tests
+    result = edge.result
+    params = result.null_model.parameters
+    first = params.get("first_count")
+    n = result.support.episodes
+    if result.null_model.id != "independent_fair_order" or type(first) is not int or not 0 <= first <= n:
+        return ""
+    if n < 2 or result.p_value is None:
+        return '<aside class="finding">Too few strictly ordered episodes for an order inference.</aside>'
+    a, b = escape(edge.source), escape(edge.target)
+    return (
+        '<aside class="finding">'
+        f"<p><strong>{a} preceded {b} in {first} of {n} untied episodes.</strong></p>"
+        f"<p>Under independent, equally likely orders, the two-sided probability of "
+        f"consistency at least this high is <strong>p = {result.p_value:.5g}</strong>. "
+        "Different response speeds or a shared schedule could also explain the order.</p></aside>"
+    )
+
+
 def overview(edges, events):
     actors = sorted(
         {e.actor_id for e in events}
@@ -191,7 +218,8 @@ def overview(edges, events):
     )
     return (
         f"<p>{len(actors)} actors · {len(edges)} edge results · {len(events)} events</p></header>"
-        '<section class="views"><figure><h2>Inferred associations</h2>'
+        + _order_note(edges)
+        + '<section class="views"><figure><h2>Inferred associations</h2>'
         + _network(actors, edges)
         + "</figure><figure><h2>Event timeline</h2>"
         + _timeline(timed)
