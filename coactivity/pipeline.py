@@ -14,7 +14,7 @@ from types import MappingProxyType
 
 from coactivity._version import __version__
 from coactivity.candidates import discover_candidates
-from coactivity.exports import EvidenceEdge, _cell, evidence_graph, offline_html, write_graph
+from coactivity.exports import EvidenceEdge, _cell, evidence_graph, offline_html
 from coactivity.ingest import IngestResult, InputLimitError, normalize_events
 from coactivity.interchange import _check_access, _private_output
 from coactivity.order import order_run
@@ -27,7 +27,7 @@ RUN_SCHEMA = "coactivity.run/v1"
 def _implementation_hash():
     package = resources.files("coactivity")
     sources = {name: hashlib.sha256(package.joinpath(name).read_bytes()).hexdigest()
-               for name in ("pipeline.py", "candidates.py", "order.py", "schema.py", "provenance.py", "ingest.py")}
+               for name in ("pipeline.py", "candidates.py", "order.py", "schema.py", "provenance.py", "ingest.py", "_reference.py", "core/stats_utils.py")}
     return content_hash(sources)
 
 
@@ -115,7 +115,9 @@ class AnalysisBundle:
         for name, payload in outputs.items():
             with _private_output(directory/name) as destination:
                 destination.write(payload.encode("utf-8"))
-        write_graph(self.edges, directory/"graph.graphml", max_access=max_access)
+        import networkx as nx
+        with _private_output(directory/"graph.graphml") as destination:
+            nx.write_graphml(self.to_graph(max_access=max_access), destination)
         return {"files": sorted([*outputs, "graph.graphml"]), "content_hash": manifest["content_hash"]}
 
 
@@ -130,6 +132,11 @@ def analyze_events(rows, *, window_seconds=300, min_support=2, seed=7,
     """
     if type(seed) is not int or seed < 0:
         raise ContractError("invalid_seed")
+    from coactivity.core.stats_utils import validate_integer
+    try:
+        min_support = validate_integer(min_support, "min_support", minimum=1)
+    except (TypeError, ValueError):
+        raise ContractError("invalid_min_support") from None
     if type(max_rows) is not int or max_rows < 1:
         raise ContractError("invalid_max_rows")
     ingestion = rows if isinstance(rows, IngestResult) else normalize_events(
@@ -212,7 +219,7 @@ def analyze_events(rows, *, window_seconds=300, min_support=2, seed=7,
     return AnalysisBundle(ingestion, candidates, ordering, tuple(results), tuple(edges), (snapshot, analysis), parameters)
 
 
-def replay_manifest(manifest: dict) -> AnalysisBundle:
+def replay_manifest(manifest: dict, *, max_rows=1_000_000, max_comparisons=500_000) -> AnalysisBundle:
     """Replay an accepted-event snapshot, never execute code from a manifest."""
     if not isinstance(manifest, dict) or manifest.get("schema_version") != RUN_SCHEMA:
         raise ContractError("unsupported_run_schema")
@@ -220,6 +227,10 @@ def replay_manifest(manifest: dict) -> AnalysisBundle:
         raise ContractError("invalid_manifest_fields")
     if not isinstance(manifest["events"], list):
         raise ContractError("invalid_manifest_events")
+    if type(max_rows) is not int or max_rows < 1 or type(max_comparisons) is not int or max_comparisons < 1:
+        raise ContractError("invalid_replay_limits")
+    if len(manifest["events"]) > max_rows:
+        raise InputLimitError("replay_row_limit_exceeded")
     if manifest.get("software_version") != __version__:
         raise ContractError("replay_requires_recorded_software_version")
     if manifest["implementation_hash"] != _implementation_hash() or manifest["runtime"] != _runtime():
@@ -230,9 +241,11 @@ def replay_manifest(manifest: dict) -> AnalysisBundle:
     parameters = manifest.get("parameters")
     if not isinstance(parameters, dict) or set(parameters) != {"window_seconds", "min_support", "seed", "max_comparisons"}:
         raise ContractError("invalid_replay_parameters")
+    if type(parameters["max_comparisons"]) is not int or parameters["max_comparisons"] < 1 or parameters["max_comparisons"] > max_comparisons:
+        raise InputLimitError("replay_comparison_limit_exceeded")
     events = tuple(Event.from_dict(row) for row in manifest["events"])
     ingestion = IngestResult(events, (), (), (), len(events))
-    result = analyze_events(ingestion, **parameters)
+    result = analyze_events(ingestion, max_rows=max_rows, **parameters)
     # Access is kept at the original maximum; replay does not grant export.
     if result.manifest(max_access=AccessTier.AUTHORIZED_FIRST_PARTY) != manifest:
         raise ContractError("replayed_result_mismatch")

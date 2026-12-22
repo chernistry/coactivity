@@ -58,7 +58,7 @@ def main(argv=None):
                 raise ContractError("invalid_column_mapping_json") from None
             ingestion = reader(args.input, column_mapping=mapping, max_rows=args.max_rows)
             bundle = analyze_events(ingestion, window_seconds=args.window_seconds,
-                                    min_support=args.min_support, seed=args.seed)
+                                    min_support=args.min_support, seed=args.seed, max_rows=args.max_rows)
         receipt = bundle.write(args.output)
         receipt.update(accepted_events=len(bundle.ingestion.events), rejected_rows=len(bundle.ingestion.rejected),
                        candidate_pairs=len(bundle.candidates.pairs), results=len(bundle.results), warnings=bundle.ingestion.warnings)

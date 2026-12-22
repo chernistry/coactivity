@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from enum import Enum
 import math
+import re
 from types import MappingProxyType
 from typing import Any, Optional
 
@@ -42,11 +43,18 @@ class ClaimCeiling(str, Enum):
     COMMON_MANAGEMENT_CANDIDATE = "common_management_candidate"
 
 
+def _unicode_scalar(value: str) -> str:
+    if any(0xD800 <= ord(char) <= 0xDFFF or 0xFDD0 <= ord(char) <= 0xFDEF or ord(char) & 0xFFFF in (0xFFFE, 0xFFFF) for char in value):
+        raise ContractError("invalid_unicode_scalar")
+    return value
+
+
 def _label(value: Any, field_name: str, optional: bool = False) -> Optional[str]:
     if optional and value is None:
         return None
-    if not isinstance(value, str) or not value or len(value) > 4096:
+    if not isinstance(value, str) or not value.strip() or len(value) > 4096:
         raise ContractError(f"invalid_{field_name}")
+    _unicode_scalar(value)
     if any(ord(char) < 32 for char in value):
         raise ContractError(f"invalid_{field_name}")
     return value
@@ -69,12 +77,16 @@ def utc_timestamp(value: Any, *, nullable: bool = False) -> Optional[datetime]:
             return None
         raise ContractError("missing_timestamp")
     if isinstance(value, str):
+        if any(len(part) > 6 and any(char != "0" for char in part[6:]) for part in re.findall(r"[.,](\d+)", value)):
+            raise ContractError("timestamp_requires_microsecond_precision")
         try:
             value = datetime.fromisoformat(value.replace("Z", "+00:00"))
         except (ValueError, OverflowError):
             raise ContractError("invalid_timestamp") from None
     if not isinstance(value, datetime) or value.tzinfo is None:
         raise ContractError("timestamp_requires_offset")
+    if getattr(value, "nanosecond", 0):
+        raise ContractError("timestamp_requires_microsecond_precision")
     try:
         if value.utcoffset() is None:
             raise ContractError("timestamp_requires_offset")
@@ -90,10 +102,12 @@ def _freeze(value: Any) -> Any:
     if isinstance(value, Mapping):
         if not all(isinstance(key, str) for key in value):
             raise ContractError("mapping_keys_must_be_strings")
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+        return MappingProxyType({_unicode_scalar(key): _freeze(item) for key, item in value.items()})
     if isinstance(value, (tuple, list)):
         return tuple(_freeze(item) for item in value)
-    if value is None or type(value) in (str, bool, int):
+    if type(value) is str:
+        return _unicode_scalar(value)
+    if value is None or type(value) in (bool, int):
         return value
     if type(value) is float and math.isfinite(value):
         return value
@@ -106,12 +120,16 @@ def json_value(value: Any) -> Any:
     if isinstance(value, datetime):
         return utc_timestamp(value).isoformat().replace("+00:00", "Z")
     if isinstance(value, Mapping):
-        return {key: json_value(item) for key, item in value.items()}
+        if not all(isinstance(key, str) for key in value):
+            raise ContractError("mapping_keys_must_be_strings")
+        return {_unicode_scalar(key): json_value(item) for key, item in value.items()}
     if isinstance(value, (tuple, list)):
         return [json_value(item) for item in value]
     if hasattr(value, "__dataclass_fields__"):
         return {item.name: json_value(getattr(value, item.name)) for item in fields(value)}
-    if value is None or type(value) in (str, bool, int):
+    if type(value) is str:
+        return _unicode_scalar(value)
+    if value is None or type(value) in (bool, int):
         return value
     if type(value) is float and math.isfinite(value):
         return value

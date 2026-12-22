@@ -122,3 +122,33 @@ def test_rehashed_malformed_manifest_is_typed_error():
     manifest["content_hash"] = content_hash({k: v for k, v in manifest.items() if k != "content_hash"})
     with pytest.raises(ContractError, match="invalid_manifest_fields"):
         replay_manifest(manifest)
+
+
+def test_pipeline_minimum_is_validated_without_raw_errors():
+    import numpy as np
+    for value in (0, True, "private-value"):
+        with pytest.raises(ContractError, match="invalid_min_support"):
+            analyze_events(demo_rows(), min_support=value)
+    assert analyze_events(demo_rows(), min_support=np.int64(2)).manifest()
+
+
+def test_untrusted_replay_cannot_expand_resource_limits():
+    from coactivity.provenance import content_hash
+    manifest = analyze_events(demo_rows()).manifest()
+    manifest["parameters"]["max_comparisons"] = 10**1000
+    manifest["content_hash"] = content_hash({k: v for k, v in manifest.items() if k != "content_hash"})
+    with pytest.raises(ContractError, match="comparison_limit"):
+        replay_manifest(manifest)
+    with pytest.raises(ContractError, match="invalid_window"):
+        analyze_events(demo_rows(), window_seconds=10**1000)
+
+
+def test_graph_file_keeps_isolated_actors(tmp_path):
+    rows = demo_rows()
+    for row in rows:
+        row["event_time"] = None
+        row["time_quality"] = {"kind": "batch"}
+    bundle = analyze_events(rows)
+    bundle.write(tmp_path/"isolates")
+    graph = nx.read_graphml(tmp_path/"isolates"/"graph.graphml")
+    assert set(graph.nodes) == {"dispatch", "queue"} and not graph.edges

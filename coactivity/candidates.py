@@ -45,6 +45,7 @@ class CandidateRun(Record):
     comparisons: int
     object_actor_prevalence: tuple[tuple[str, int], ...]
     warnings: tuple[str, ...]
+    namespace: str = "local"
 
 
 def _scope(events):
@@ -82,7 +83,11 @@ def discover_candidates(events: Iterable[Event], *, window_seconds: float = 300,
     explicitly, never silently filter a searched family. Actor/source/episode
     independence is not inferred by this discovery operation.
     """
-    if type(window_seconds) not in (int, float) or not math.isfinite(window_seconds) or window_seconds < 0:
+    try:
+        valid_window = type(window_seconds) in (int, float) and math.isfinite(window_seconds) and window_seconds >= 0
+    except OverflowError:
+        valid_window = False
+    if not valid_window:
         raise ContractError("invalid_window_seconds")
     if any(type(value) is not int or value < 1 for value in (max_comparisons, max_candidates)):
         raise ContractError("invalid_candidate_limits")
@@ -134,7 +139,7 @@ def discover_candidates(events: Iterable[Event], *, window_seconds: float = 300,
     if any(event.time_quality.kind == "inferred" for event in events):
         warnings.add("inferred_event_times")
     return CandidateRun(tuple(pairs), actors, float(window_seconds), len(events), excluded,
-                        comparisons, tuple((obj, len(users)) for obj, users in sorted(prevalence.items())), tuple(sorted(warnings)))
+                        comparisons, tuple((obj, len(users)) for obj, users in sorted(prevalence.items())), tuple(sorted(warnings)), events[0].namespace if events else "local")
 
 
 def window_sensitivity(events: Iterable[Event], windows=(30, 60, 300), **kwargs) -> tuple[CandidateRun, ...]:
