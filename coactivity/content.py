@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
 from itertools import combinations
-import math
+from math import comb
 import re
 from typing import Optional, Protocol
 import unicodedata
@@ -101,6 +101,34 @@ def _groups(events, sources):
     return len(universe), tuple(groups)
 
 
+def _comparable_pairs(timed, texts, max_pairs):
+    """Check the union of exact and textual pair families before scoring."""
+    by_fingerprint = defaultdict(list)
+    with_text = []
+    overlap = Counter()
+    for event in timed:
+        key = event.payload_fingerprint
+        if key is not None:
+            by_fingerprint[key].append(event)
+        if texts is not None and event.event_id in texts:
+            with_text.append(event)
+            if key is not None:
+                overlap[key] += 1
+    pairs = comb(len(with_text), 2)
+    for key, members in by_fingerprint.items():
+        pairs += comb(len(members), 2) - comb(overlap[key], 2)
+    if pairs > max_pairs:
+        raise ContractError("content_pair_limit_exceeded")
+    for members in by_fingerprint.values():
+        yield from combinations(members, 2)
+    for a, b in combinations(with_text, 2):
+        if (
+            a.payload_fingerprint is None
+            or a.payload_fingerprint != b.payload_fingerprint
+        ):
+            yield a, b
+
+
 def content_candidates(
     events: Iterable[Event],
     *,
@@ -130,7 +158,10 @@ def content_candidates(
         ):
             raise ContractError("invalid_similarity_plugin")
 
-    rows = sorted(events, key=lambda e: e.event_id)
+    rows = list(events)
+    if any(not isinstance(e, Event) for e in rows):
+        raise ContractError("content_requires_normalized_events")
+    rows.sort(key=lambda e: e.event_id)
     if len({e.event_id for e in rows}) != len(rows):
         raise ContractError("duplicate_content_event_id")
     if len({(e.namespace, e.layer, e.access_tier) for e in rows}) > 1:
@@ -156,10 +187,8 @@ def content_candidates(
         (e for e in rows if e.time_quality.kind == TimeKind.EVENT),
         key=lambda e: (e.event_time, e.event_id),
     )
-    if len(timed) * (len(timed) - 1) // 2 > max_pairs:
-        raise ContractError("content_pair_limit_exceeded")
     edges = []
-    for a, b in combinations(timed, 2):
+    for a, b in _comparable_pairs(timed, texts, max_pairs):
         origin = (source_ids[a.event_id], source_ids[b.event_id])
         delta_us = (b.event_time - a.event_time) // timedelta(microseconds=1)
         precision = max(
@@ -178,11 +207,7 @@ def content_candidates(
                     score = similarity.score(left, right)
                 except Exception:
                     raise ContractError("local_similarity_failed") from None
-                if (
-                    type(score) not in (int, float)
-                    or not math.isfinite(score)
-                    or not 0 <= score <= 1
-                ):
+                if type(score) not in (int, float) or not 0 <= score <= 1:
                     raise ContractError("invalid_similarity_score")
                 method = "local_plugin"
             if score < min_similarity:

@@ -111,3 +111,24 @@ def test_content_rejects_missing_origins_and_unbounded_or_cross_scope_runs():
         content_candidates([a], source_ids={})
     with pytest.raises(ContractError, match="pair_limit"):
         content_candidates([a, b], source_ids=origins, max_pairs=0)
+
+
+def test_exact_groups_do_not_compare_unrelated_records_or_double_count_text_pairs():
+    rows = [sample(str(i), i, str(i)) for i in range(1000)]
+    sources = {e.event_id: e.event_id for e in rows}
+    unique = content_candidates(rows, source_ids=sources, max_pairs=0)
+    assert len(unique.fingerprints) == len(rows) and unique.lineage == ()
+    rows[0] = replace(rows[0], payload_fingerprint="1")
+    run = content_candidates(
+        rows, source_ids=sources, texts={"0": "x", "1": "x"}, max_pairs=1
+    )
+    assert len(run.lineage) == 1 and run.lineage[0].method == "exact_fingerprint"
+    with pytest.raises(ContractError, match="pair_limit"):
+        content_candidates(
+            rows, source_ids=sources, texts={"0": "x", "1": "x", "2": "x"}, max_pairs=2
+        )
+
+
+def test_content_requires_normalized_input():
+    with pytest.raises(ContractError, match="normalized_events"):
+        content_candidates([{}], source_ids={})

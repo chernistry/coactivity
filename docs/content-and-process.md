@@ -63,8 +63,11 @@ at a threshold of 0.8. Exact fingerprint matches take precedence. Near
 matches do not merge exact groups. A trusted local `LocalSimilarity`
 implementation may supply `score(left, right)` in [0, 1] and a `PluginSpec`.
 Input text stays out of the returned record. The default `max_pairs=100_000`
-limits all possible pairs of timed events before any scoring. Partition
-larger studies explicitly and document how the partition changes prevalence.
+limits the union of pairs sharing an exact fingerprint and pairs with text
+available for both events. The limit is checked before scoring and counts
+each pair once. Distinct fingerprints with no text need no pair comparison.
+Partition larger studies explicitly and document how the partition changes
+prevalence.
 
 ## Process evidence
 
