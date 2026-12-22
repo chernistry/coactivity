@@ -10,7 +10,14 @@ from typing import Optional
 
 import numpy as np
 
-from coactivity._reference import PairTestRecord, sampling_parameters
+from coactivity._reference import (
+    check_work,
+    exact_size,
+    reference_budget,
+    bounded_integer,
+    PairTestRecord,
+    sampling_parameters,
+)
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import _adjust, _field, _key, _scope
 from coactivity.schema import ContractError, Record
@@ -154,13 +161,8 @@ def _scores(rows, cols, shape, upper, metric):
     return np.clip(result, 0, 1)
 
 
-def _assignments(cols, limit, draws, seed):
-    size = 1
-    for factor in range(2, len(cols) + 1):
-        size *= factor
-        if size > limit:
-            break
-    if size <= limit:
+def _assignments(cols, size, draws, seed):
+    if size is not None:
         return (
             "exact",
             size,
@@ -179,6 +181,7 @@ def margin_run(
     random_state: int = 0,
     exact_limit: int = 40320,
     fdr_method: str = "by",
+    max_null_work: int = 20_000_000,
     max_pairs: int = 100_000,
     max_cells: int = 2_000_000,
 ) -> MarginRun:
@@ -191,11 +194,10 @@ def margin_run(
     if metric not in ("cosine", "tfidf_cosine"):
         raise ContractError("invalid_margin_metric")
     fdr = validate_fdr_method(fdr_method)
-    budget = validate_integer(permutations, "permutations", minimum=1)
+    budget, limit, maximum = reference_budget(permutations, exact_limit, max_null_work)
     seed = validate_integer(random_state, "random_state", minimum=0)
-    limit = validate_integer(exact_limit, "exact_limit", minimum=0)
-    max_pairs = validate_integer(max_pairs, "max_pairs", minimum=1)
-    max_cells = validate_integer(max_cells, "max_cells", minimum=1)
+    max_pairs = bounded_integer(max_pairs, "max_pairs", 100_000)
+    max_cells = bounded_integer(max_cells, "max_cells", 2_000_000)
     links, repeats, missing = _observations(events, actor_ids)
     actors = tuple(links)
     objects = sorted({obj for actor in actors for obj in links[actor]})
@@ -204,6 +206,12 @@ def margin_run(
         raise ContractError("margin_workspace_limit_exceeded")
     index = {obj: j for j, obj in enumerate(objects)}
     actor_totals = tuple((a, sum(map(len, links[a].values()))) for a in actors)
+    slots = sum(total for _, total in actor_totals)
+    size = exact_size((slots,), limit)
+    if sum(total > 0 for _, total in actor_totals) >= 2:
+        # Slot permutation, dense table and Gram contractions.
+        cost = slots + n * m + n * n * m
+        check_work(cost * (size if size is not None else budget), maximum)
     rows = np.repeat(np.arange(n, dtype=np.int64), [total for _, total in actor_totals])
     cols = np.fromiter(
         (
@@ -221,7 +229,7 @@ def margin_run(
     hits = np.zeros(observed.size, dtype=np.int64)
     total = np.zeros_like(observed)
     if np.isfinite(observed).any():
-        method, count, assignments = _assignments(cols, limit, budget, seed)
+        method, count, assignments = _assignments(cols, size, budget, seed)
         for assignment in assignments:
             values = _scores(rows, assignment, (n, m), upper, metric)
             total += values

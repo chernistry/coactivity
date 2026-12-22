@@ -78,3 +78,14 @@ members of one predicted and one reference group. `precision_at_budget`
 instead counts exact matches among the first distinct reviewed groups,
 dividing by the number actually reviewed. An empty review returns `None`.
 These functions do not select a matching or a review threshold.
+
+## Work limits
+
+`max_attempts` can be lowered from its maximum of 100,000. Before drawing,
+the run charges every allowed attempt for the number of occupied actor-episode
+slots. Each potentially accepted sample also costs the number of episodes
+times the sum of the declared group sizes. Exact enumeration charges both
+costs for each labeled assignment. See the
+[shared reference limits](latency.md#work-limits). A request exceeding the
+work limit raises `ContractError` before sampling. A run within the limit
+can still exhaust its acceptance budget and produce only descriptive counts.

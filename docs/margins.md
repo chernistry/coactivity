@@ -64,7 +64,9 @@ without Markov chain mixing assumptions.
 
 The implementation uses a dense table. Before allocating it, the default
 limits check 100,000 unordered pairs and 2,000,000 actor-by-object cells.
-Increasing `max_pairs`, `max_cells`, `exact_limit` or the draw budget can
-increase time and memory substantially. The [oracle tests](../tests/test_margins.py)
+The `max_pairs` and `max_cells` settings can lower these caps. For A actors,
+M objects and S retained event slots, each reference assignment costs
+`S + A*M + A*A*M` work units. See the [shared reference limits](latency.md#work-limits).
+The [oracle tests](../tests/test_margins.py)
 cover exhaustive small assignments, a universally popular object, seeded
 sampling, replayed IDs and the complete family including zero-overlap pairs.

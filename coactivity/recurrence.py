@@ -10,7 +10,13 @@ from typing import Optional
 
 import numpy as np
 
-from coactivity._reference import sampling_parameters
+from coactivity._reference import (
+    check_work,
+    exact_size,
+    reference_budget,
+    bounded_integer,
+    sampling_parameters,
+)
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import _adjust, _field, _key, _scope
 from coactivity.schema import ContractError, NullModel, Record, SearchContext
@@ -122,16 +128,10 @@ def _simple(assignment, sizes):
     return episodes
 
 
-def _reference(totals, sizes, groups, observed, minimum, budget, limit, seed, cap):
+def _reference(totals, sizes, groups, observed, minimum, budget, exact, seed, cap):
     index = {actor: i for i, (actor, _) in enumerate(totals)}
     labels = tuple(i for i, (_, n) in enumerate(totals) for _ in range(n))
     targets = [set(index.get(actor, -1) for actor in group) for group in groups]
-    size = 1
-    for i in range(2, len(labels) + 1):
-        size *= i
-        if size > limit:
-            break
-    exact = size <= limit
     if exact:
         stream = arrangements(labels)
     else:
@@ -182,6 +182,7 @@ def group_recurrence(
     exact_limit: int = 40320,
     max_attempts: int = 100_000,
     fdr_method: str = "by",
+    max_null_work: int = 20_000_000,
 ) -> RecurrenceRun:
     """Count external episodes containing all members of each supplied group.
 
@@ -196,16 +197,24 @@ def group_recurrence(
     elif held_out_partition is not None:
         raise ContractError("partition_requires_holdout")
     minimum = validate_integer(min_support, "min_support", minimum=2)
-    budget = validate_integer(permutations, "permutations", minimum=1)
-    cap = validate_integer(max_attempts, "max_attempts", minimum=1)
+    budget, limit, maximum = reference_budget(permutations, exact_limit, max_null_work)
+    cap = bounded_integer(max_attempts, "max_attempts", 100_000)
     seed = validate_integer(random_state, "random_state", minimum=0)
-    limit = validate_integer(exact_limit, "exact_limit", minimum=0)
     fdr = validate_fdr_method(fdr_method)
     groups = tuple(sorted(_group(group) for group in groups))
     if len(groups) != len(set(groups)):
         raise ContractError("duplicate_group")
     episodes, totals, count, missing, duplicates = _membership(events)
     sizes = tuple((key, len(values)) for key, values in episodes.items())
+    slots = sum(value for _, value in sizes)
+    size = exact_size((slots,), limit)
+    inspection = len(episodes) * sum(len(group) for group in groups)
+    if design != "discovery" and episodes and groups:
+        # Rejected proposals also inspect slots. Every accepted table must
+        # compare every episode against every member of all declared groups.
+        attempts = size if size is not None else cap
+        scored = size if size is not None else min(cap, budget)
+        check_work(attempts * slots + scored * inspection, maximum)
     warnings, results = set(), []
     if missing:
         warnings.add("missing_episode")
@@ -239,7 +248,7 @@ def group_recurrence(
             results,
             minimum,
             budget,
-            limit,
+            size is not None,
             seed,
             cap,
         )

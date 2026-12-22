@@ -73,3 +73,16 @@ and exact 95% binomial intervals from this fixture are
 The second law can arise from a common upstream process. The results measure
 only these two synthetic scenarios. They cannot establish general calibration
 or distinguish direct interaction from common external causes.
+
+## Work limits
+
+The conditional delay, count-margin and incidence tests accept 1–100,000
+sampled assignments, an `exact_limit` of 0–40,320 and a `max_null_work`
+of 1–50,000,000 (default 20,000,000). Work units are deterministic estimates
+of loop sizes. They do not predict wall time. Larger designs raise
+`ContractError` before starting a reference. No partial family is adjusted.
+
+For delays, sum the shared episode counts times exact or requested draws
+over all eligible pairs. Exact within-stratum assignments stream through
+one reusable index buffer. The [count](margins.md) and
+[incidence](recurrence.md) designs use different work units.

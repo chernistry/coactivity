@@ -6,12 +6,18 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
-from itertools import chain, permutations as arrangements, product
+from itertools import chain, permutations as arrangements
 from typing import Optional
 
 import numpy as np
 
-from coactivity._reference import PairTestRecord, sampling_parameters
+from coactivity._reference import (
+    check_work,
+    exact_size,
+    reference_budget,
+    PairTestRecord,
+    sampling_parameters,
+)
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
 from coactivity.order import (
     OrderEvidence,
@@ -122,17 +128,6 @@ def _blocks(episodes, design):
     return sorted(groups.items())
 
 
-def _small_group_size(blocks, limit):
-    """Cap the factorial product before allocating the exact reference."""
-    size = 1
-    for _, block in blocks:
-        for k in range(2, len(block) + 1):
-            size *= k
-            if size > limit:
-                return None
-    return size if size <= limit else None
-
-
 def _assignments(blocks, exact, draws, seed):
     offset = 0
     indices = []
@@ -140,8 +135,21 @@ def _assignments(blocks, exact, draws, seed):
         indices.append(range(offset, offset + len(block)))
         offset += len(block)
     if exact:
-        for chunks in product(*(arrangements(block) for block in indices)):
-            yield chain.from_iterable(chunks)
+        # Non-singleton blocks number at most floor(log2(exact_limit)).
+        # Stream assignments into a single buffer, including singleton slots.
+        order = list(range(offset))
+        variable = [block for block in indices if len(block) > 1]
+
+        def visit(depth):
+            if depth == len(variable):
+                yield order
+                return
+            block = variable[depth]
+            for assignment in arrangements(block):
+                order[block.start : block.stop] = assignment
+                yield from visit(depth + 1)
+
+        yield from visit(0)
     else:
         rng = np.random.Generator(np.random.PCG64(seed))
         for _ in range(draws):
@@ -186,11 +194,11 @@ def _analyze(
     # Selection on observed untied counts could change under reassignment.
     # Condition on the permutation-invariant set of shared episodes instead.
     if len(evidence) >= minimum:
-        exact_size = _small_group_size(blocks, limit)
-        exact = exact_size is not None
+        size = exact_size((len(block) for _, block in blocks), limit)
+        exact = size is not None
         method = "exact" if exact else "monte_carlo"
         used_seed = None if exact else seed
-        count = exact_size if exact else budget
+        count = size if exact else budget
         left, right = (_delays(panel, design, blocks, actor) for actor in actors)
         hits = total = 0
         varying = False
@@ -242,6 +250,7 @@ def conditional_latency_run(
     exact_limit: int = 40320,
     min_support: int = 2,
     fdr_method: str = "by",
+    max_null_work: int = 20_000_000,
     max_comparisons: int = 500_000,
 ) -> LatencyRun:
     """Permute B's first-event delays within prespecified shared-episode strata.
@@ -250,15 +259,23 @@ def conditional_latency_run(
     exchangeable within each stratum. Each permutation re-evaluates ties.
     min_support counts shared episodes BEFORE ties. See docs/latency.md.
     """
-    budget = validate_integer(permutations, "permutations", minimum=1)
+    budget, limit, maximum = reference_budget(permutations, exact_limit, max_null_work)
     seed = validate_integer(random_state, "random_state", minimum=0)
-    limit = validate_integer(exact_limit, "exact_limit", minimum=0)
     minimum = validate_integer(min_support, "min_support", minimum=1)
     fdr = validate_fdr_method(fdr_method)
     panel = _prepare(events)
     design = _design(panel, episode_starts, strata)
     design_hash = content_hash(design)
     evidence = _pair_evidence(panel, max_comparisons)
+    # Preflight every pair before starting the first reference. No partial
+    # family is returned when the requested joint experiment exceeds budget.
+    work = 0
+    for items in evidence.values():
+        if len(items) >= minimum:
+            blocks = _blocks((item.episode_id for item in items), design)
+            size = exact_size((len(block) for _, block in blocks), limit)
+            work += len(items) * (size if size is not None else budget)
+            check_work(work, maximum)
     pairs, family = _adjust(
         [
             _analyze(
