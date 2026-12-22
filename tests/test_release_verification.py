@@ -277,6 +277,10 @@ def github_source(monkeypatch, release):
             "total_count": 1,
             "workflow_runs": [success],
         },
+        "/actions/workflows/native.yml/runs": {
+            "total_count": 1,
+            "workflow_runs": [dict(success, path=".github/workflows/native.yml")],
+        },
     }
     visited = []
 
@@ -380,3 +384,81 @@ def test_stage_moves_only_missing_files(monkeypatch, tmp_path, count_on_pypi):
         assert (verify.UPLOAD / missing[0]).read_bytes() == sdist
     else:
         assert not verify.UPLOAD.exists()
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["missing", "truncated", "failed", "fork", "unrelated", "ambiguous", "stale"],
+)
+def test_both_ci_workflows_are_required(release, github_source, problem):
+    records, _, _ = github_source
+    result = records["/actions/workflows/native.yml/runs"]
+    run = result["workflow_runs"][0]
+    if problem == "missing":
+        result.update(total_count=0, workflow_runs=[])
+    elif problem == "truncated":
+        result["total_count"] = 2
+    elif problem == "failed":
+        run["conclusion"] = "failure"
+    elif problem == "fork":
+        run["head_repository"] = {"id": 0}
+    elif problem == "unrelated":
+        run["path"] = ".github/workflows/test.yml"
+    else:
+        other = dict(
+            run, run_attempt=2 if problem == "stale" else 1, conclusion="cancelled"
+        )
+        result.update(total_count=2, workflow_runs=[run, other])
+    with pytest.raises(verify.VerificationError, match="Native tests"):
+        verify.verify_source(release)
+
+
+def test_waits_for_both_checks_then_rechecks_latest(
+    monkeypatch, release, github_source
+):
+    records, _, visited = github_source
+    result = records["/actions/workflows/native.yml/runs"]
+    success = result["workflow_runs"][0]
+    result.update(total_count=0, workflow_runs=[])
+    sleeps = []
+
+    def wake(interval):
+        sleeps.append(interval)
+        if len(sleeps) == 1:
+            result.update(
+                total_count=1,
+                workflow_runs=[dict(success, status="queued", conclusion=None)],
+            )
+        else:
+            result.update(total_count=1, workflow_runs=[success])
+
+    monkeypatch.setattr(verify.time, "sleep", wake)
+    verify.verify_ci(release.source_sha, attempts=3)
+    assert sleeps == [30, 30]
+    assert visited.count("/actions/workflows/test.yml/runs") == 3
+    assert visited.count("/actions/workflows/native.yml/runs") == 3
+
+
+def test_token_is_scoped_to_github_without_redirects(monkeypatch, release):
+    monkeypatch.setenv("GH_TOKEN", "synthetic")
+
+    class Auth:
+        def open(self, request, *, timeout):
+            assert request.get_header("Authorization") == "Bearer synthetic"
+            return JSONResponse(request.full_url, b"[]")
+
+    monkeypatch.setattr(verify, "build_opener", lambda handler: Auth())
+    assert (
+        verify.get_json(verify.REPOSITORY_API + "/commits/x/pulls", expect_list=True)
+        == []
+    )
+    with pytest.raises(verify.VerificationError, match="redirect"):
+        verify.NoRedirects().redirect_request()
+
+    def public(request, *, timeout):
+        assert request.get_header("Authorization") is None
+        return JSONResponse(request.full_url, b"{}")
+
+    monkeypatch.setattr(verify.OPENER, "open", public)
+    assert verify.get_json(release.registry_url) == {}
+    assert verify.get_json(verify.REPOSITORY_API + "/environments/pypi") == {}
