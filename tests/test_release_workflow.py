@@ -379,12 +379,20 @@ def test_workflow_keeps_permissions_and_artifact_id_separate():
     )
     assert "cancel-in-progress: false" in text
     assert text.count("uv build --no-sources") == 1
-    assert text.count("artifact-ids: ${{ needs.prepare.outputs.artifact_id }}") == 2
+    assert text.count("artifact-ids: ${{ needs.prepare.outputs.artifact_id }}") == 3
     for action in re.findall(r"uses: (\S+)", text):
         assert re.fullmatch(r"[^@]+@[a-f0-9]{40}", action)
     prepare, others = text.split("\n  github_release:\n")
     github, pypi = others.split("\n  publish:\n")
-    for job in (prepare, github, pypi):
+    pypi, image = pypi.split("\n  container:\n")
+    assert "packages: write" in image and "id-token:" not in image and "contents: write" not in image
+    assert "packages: write" not in prepare + github + pypi
+    assert "needs.publish.result == 'success'" in image
+    assert "needs.github_release.result == 'success'" in image
+    assert "needs.prepare.outputs.build == 'true'" in image
+    assert "digest-mismatch: error" in image and "WHEEL_SHA256" in image
+    assert image.index("docker run") < image.index("docker login") < image.index("docker push")
+    for job in (prepare, github, pypi, image):
         assert "github.triggering_actor == 'chernistry'" in job
     assert "write" not in prepare
     assert "contents: write" in github and "id-token:" not in github

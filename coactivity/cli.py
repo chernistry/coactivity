@@ -22,9 +22,26 @@ def demo_rows():
             for day in (1, 2, 3) for actor, minute in (("dispatch", 0), ("queue", 4))]
 
 
+def _coverage(path):
+    from coactivity.coverage import coverage_run
+    with open(path, "rb") as stream:
+        data = stream.read(8 * 1024 * 1024 + 1)
+    if len(data) > 8 * 1024 * 1024:
+        raise ContractError("coverage_document_too_large")
+    try:
+        document = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError):
+        raise ContractError("invalid_coverage_json") from None
+    if not isinstance(document, dict) or set(document) != {"actors", "episodes"}:
+        raise ContractError("expected_public_coverage_document")
+    return coverage_run(**document).to_dict()
+
+
 def main(argv=None):
     parser = _Parser(prog="coactivity", description="Explore recurring event patterns with explicit statistical assumptions. Offline; no telemetry.")
     commands = parser.add_subparsers(dest="command", required=True)
+    coverage = commands.add_parser("coverage", help="bound pair presence and order from public JSON")
+    coverage.add_argument("input")
     analyze = commands.add_parser("analyze", help="analyze local CSV or JSONL")
     analyze.add_argument("input")
     analyze.add_argument("--output", required=True)
@@ -39,6 +56,9 @@ def main(argv=None):
     replay.add_argument("manifest")
     try:
         args = parser.parse_args(argv)
+        if args.command == "coverage":
+            print(json.dumps(_coverage(args.input), sort_keys=True))
+            return 0
         if args.command == "replay":
             bundle = replay_manifest(load_manifest(args.manifest))
             print(json.dumps({"verified": True, "results": len(bundle.results)}))

@@ -218,3 +218,82 @@ jobs:
       - name: Confirm both expected distributions on production PyPI
         if: ${{ !cancelled() && steps.payload.outcome == 'success' }}
         run: python3 -I scripts/verify_release.py confirm
+
+  container:
+    name: Publish the verified CLI to GitHub Packages
+    needs: [prepare, github_release, publish]
+    if: >-
+      github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
+      github.repository_id == '1495185620' && github.ref == 'refs/heads/main' &&
+      needs.prepare.outputs.build == 'true' && needs.publish.result == 'success' &&
+      needs.github_release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      WHEEL_SHA256: ${{ needs.prepare.outputs.wheel_sha256 }}
+      IMAGE: ghcr.io/chernistry/coactivity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: false
+      - name: Require the exact reviewed source and sealed wheel
+        env:
+          ARTIFACT_ID: ${{ needs.prepare.outputs.artifact_id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$WHEEL_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact_id }}
+          path: dist
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Build with locked dependencies and exercise the CLI offline
+        run: |
+          wheel="coactivity-$VERSION-py3-none-any.whl"
+          echo "$WHEEL_SHA256  dist/$wheel" | sha256sum --strict -c -
+          mkdir "$RUNNER_TEMP/image"
+          cp "dist/$wheel" container/Dockerfile "$RUNNER_TEMP/image/"
+          uv export --frozen --no-dev --no-emit-project --no-editable > "$RUNNER_TEMP/image/requirements.txt"
+          docker build --build-arg WHEEL_SHA256="$WHEEL_SHA256" \
+            --label "org.opencontainers.image.revision=$SOURCE_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "io.coactivity.wheel.sha256=$WHEEL_SHA256" \
+            -t "$IMAGE:$VERSION" "$RUNNER_TEMP/image"
+          docker run --rm --read-only --network=none --tmpfs /tmp:mode=1777 "$IMAGE:$VERSION" demo --output /tmp/review
+          docker run --rm --read-only --network=none -i "$IMAGE:$VERSION" coverage /dev/stdin < examples/coverage.json |
+            python3 -c 'import json,sys; j=json.load(sys.stdin); assert (j["lower"],j["upper"])==(1,2)'
+      - name: Publish the version tag once and check its registry digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/registry"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>"$RUNNER_TEMP/inspect-error"; then
+            echo 'Existing tag. Refusing to replace it.' >&2
+            exit 1
+          fi
+          grep -Eiq 'manifest unknown|no such manifest|name unknown|not found' "$RUNNER_TEMP/inspect-error"
+          docker push "$IMAGE:$VERSION" | tee "$RUNNER_TEMP/push-result"
+          digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) .*/\1/p' "$RUNNER_TEMP/push-result")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          test "$(docker buildx imagetools inspect "$IMAGE:$VERSION" | awk '/^Digest:/{print $2}')" = "$digest"
+          docker pull "$IMAGE@$digest"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE@$digest")" = "$(docker image inspect --format '{{.Id}}' "$IMAGE:$VERSION")"
+          echo "Verified $IMAGE:$VERSION at $digest from $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,10 @@
 # coactivity
 
+[![PyPI version](https://img.shields.io/pypi/v/coactivity)](https://pypi.org/project/coactivity/)
+[![PyPI downloads per month](https://img.shields.io/pypi/dm/coactivity?label=PyPI%20downloads)](https://pypistats.org/packages/coactivity)
+[![GitHub release asset downloads](https://img.shields.io/github/downloads/chernistry/coactivity/total?label=GitHub%20assets)](https://github.com/chernistry/coactivity/releases)
+[GitHub Packages · CLI image](https://github.com/users/chernistry/packages/container/package/coactivity)
+
 ![Two synthetic activity traces and a five-node co-activity graph](docs/coactivity.svg)
 
 Coactivity finds recurring patterns in event data. Compare timelines, trace
@@ -13,7 +18,7 @@ Install the base package and run a synthetic example. Analysis and replay
 work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install coactivity==0.3.0
+python -m pip install coactivity==0.4.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -29,6 +34,19 @@ binned API, [schedule controls](docs/windows.md) to test a fixed set of
 windows, or the [retail exercise](docs/discovery-validation.md) to see how
 missing observations can fill a review list with false candidates.
 
+Try the [observation coverage audit](docs/coverage.md) without installing
+Python. From a checkout, run the Linux amd64 CLI with a fictional input.
+
+```sh
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.4.0 coverage /dev/stdin < examples/coverage.json
+```
+
+One drill has both events, one rules out a shared event and a third has a
+recording gap. The bounds are one to two shared episodes. The PyPI badge
+counts monthly package downloads across versions. The GitHub badge counts
+all release file downloads, including checksum files. Image pulls have
+their own counter on the package page. These counts can include automation.
+
 ## Working with your own events
 
 Run `coactivity analyze incidents.csv --output review` for unsorted CSV or
@@ -38,7 +56,8 @@ Keep them within the original access boundary.
 
 | Question | Guide |
 |---|---|
-| Do repeated exports inflate support? | [Count once per declared incident in the source API](docs/order.md#several-exports-of-one-incident) |
+| Could recording gaps hide a shared episode? | [Bound presence and first-event order](docs/coverage.md) |
+| Do repeated exports inflate support? | [Count once per declared incident](docs/order.md#several-exports-of-one-incident) |
 | Are shared objects or episodes unusual given their popularity? | [Exact binary margins and candidate blocks](docs/incidence.md) |
 | Do repeated groups change across periods? | [Membership stability and role trajectories](docs/evolution.md) |
 | Are repeated sequences explained by required workflow stages? | [Slot-constrained motif tests](docs/motifs.md) |
@@ -53,16 +72,16 @@ The base distribution works without a Rust toolchain.
 
 ## Install
 
-Coactivity 0.3.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.4.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.3.0
+python -m pip install coactivity==0.4.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.3.0'
+python -m pip install 'coactivity[community]==0.4.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.
