@@ -26,7 +26,10 @@ Each matched slot can swap the two observations. Only the original
 arrangement and its reversal produce a maximum difference of seven.
 A regular pattern such as `[8, 0, 0]` repeated at the same three slots
 has p = 1, even when a split divides the schedule unevenly. In that case
-the reference has no within-slot variation.
+the reference has no within-slot variation. An exact reference whose
+maximum is constant is also marked degenerate, even if a stratum contains
+distinct counts. Equal sampled maxima alone cannot establish degeneracy, so
+the Monte Carlo output flags that observation separately.
 
 ## Inputs and interpretation
 

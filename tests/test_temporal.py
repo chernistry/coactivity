@@ -179,3 +179,15 @@ def test_bad_bins_and_bounded_work():
         seasonal_change_point(
             range(51), ["a"] * 51, method="monte_carlo", draws=100_000
         )
+
+
+def test_varying_bins_can_have_a_constant_split_statistic():
+    data = [1, 2, 3, 4]
+    strata = ["am", "am", "pm", "pm"]
+    exact = seasonal_change_point(data, strata)
+    assert exact.p_value == 1 and exact.status == "degenerate"
+    assert exact.claim_ceiling is ClaimCeiling.NONE
+    assert "constant_reference_maximum" in exact.warnings
+    sampled = seasonal_change_point(data, strata, method="monte_carlo", draws=17)
+    assert sampled.p_value == 1
+    assert "sampled_maxima_all_equal_observed" in sampled.warnings

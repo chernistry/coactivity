@@ -186,18 +186,28 @@ def seasonal_change_point(
     total = sum(values)
     num, den, cut, before, tied = _scan(values, total, minimum)
     hits = 0
+    distinct_score = False
     for trial in _reference(values, groups, exact, draws, seed):
         other_num, other_den, *_ = _scan(trial, total, minimum)
-        hits += other_num * den >= num * other_den
+        comparison = other_num * den - num * other_den
+        hits += comparison >= 0
+        distinct_score |= comparison != 0
     probability = hits / denominator if exact else (hits + 1) / (draws + 1)
     varied = any(len({values[i] for i in group}) > 1 for group in groups)
+    degenerate = not varied or (exact and not distinct_score)
     warnings = ["split_selected_in_sample"]
     if tied:
         warnings.append("tied_maximum_earliest_cut")
     if not varied:
         warnings.append("no_within_stratum_variation")
+    elif not distinct_score:
+        warnings.append(
+            "constant_reference_maximum"
+            if exact
+            else "sampled_maxima_all_equal_observed"
+        )
     return ChangePointResult(
-        status="tested" if varied else "degenerate",
+        status="degenerate" if degenerate else "tested",
         split=cut,
         before_total=before,
         after_total=total - before,
@@ -211,7 +221,7 @@ def seasonal_change_point(
         exceedances=hits,
         seed=None if exact else seed,
         rng=None if exact else "PCG64",
-        claim_ceiling=ClaimCeiling.ALIGNMENT if varied else ClaimCeiling.NONE,
+        claim_ceiling=ClaimCeiling.NONE if degenerate else ClaimCeiling.ALIGNMENT,
         warnings=tuple(warnings),
         **common,
     )
