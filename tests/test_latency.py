@@ -119,3 +119,8 @@ def test_invalid_or_missing_controls_rejected():
     with pytest.raises(TypeError, match="random_state"):
         conditional_latency_run(rows, starts, random_state=True)
     assert conditional_latency_run([], {}).pairs == ()
+
+
+def test_controlled_reference_has_the_same_comparison_bound():
+    with pytest.raises(ContractError, match="comparison_limit"):
+        conditional_latency_run(*panel([0, 1], [1, 2]), max_comparisons=1)

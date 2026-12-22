@@ -72,3 +72,9 @@ selecting a subset of favorable candidates requires a separate design.
 The [small-input tests](../tests/test_order.py) enumerate every fair sign
 assignment through nine episodes. They check the two-sided tails and null
 expectations without calling a binomial test as the oracle.
+
+Both order and conditional latency count one comparison per pair per shared
+episode before ties. Large episodes can create quadratically many pairs.
+The default `max_comparisons=500_000` rejects the entire run before allocating
+pair records if the total exceeds that limit. No candidate is silently dropped.
+The number of resampled comparisons also depends on the reference budget.

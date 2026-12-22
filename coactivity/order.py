@@ -181,7 +181,11 @@ def _ordering(delta: timedelta, precision_ms: int) -> str:
     return "a_first" if delta < timedelta(0) else "b_first"
 
 
-def _pair_evidence(panel: _Panel):
+def _pair_evidence(panel: _Panel, max_comparisons):
+    maximum = validate_integer(max_comparisons, "max_comparisons", minimum=1)
+    sizes = (len(participants) for participants in panel.episodes.values())
+    if sum(size * (size - 1) // 2 for size in sizes) > maximum:
+        raise ContractError("order_comparison_limit_exceeded")
     pairs = defaultdict(list)
     for episode, participants in sorted(panel.episodes.items()):
         for a, b in combinations(sorted(participants), 2):
@@ -263,7 +267,11 @@ def _adjust(pairs, method):
 
 
 def order_run(
-    events: Iterable, *, min_support: int = 2, fdr_method: str = "by"
+    events: Iterable,
+    *,
+    min_support: int = 2,
+    fdr_method: str = "by",
+    max_comparisons: int = 500_000,
 ) -> OrderRun:
     """Test independent fair signs conditional on untied episode membership.
 
@@ -274,7 +282,7 @@ def order_run(
     minimum = validate_integer(min_support, "min_support", minimum=1)
     method = validate_fdr_method(fdr_method)
     panel = _prepare(events)
-    evidence = _pair_evidence(panel)
+    evidence = _pair_evidence(panel, max_comparisons)
     pairs, family = _adjust(
         [
             _analyze(panel, actors, evidence[actors], minimum, method)
@@ -295,7 +303,16 @@ def order_run(
 
 
 def order_consistency(
-    events: Iterable, *, min_support: int = 2, fdr_method: str = "by"
+    events: Iterable,
+    *,
+    min_support: int = 2,
+    fdr_method: str = "by",
+    max_comparisons: int = 500_000,
 ) -> tuple[OrderResult, ...]:
     """Return the ordered pair records from :func:`order_run`."""
-    return order_run(events, min_support=min_support, fdr_method=fdr_method).pairs
+    return order_run(
+        events,
+        min_support=min_support,
+        fdr_method=fdr_method,
+        max_comparisons=max_comparisons,
+    ).pairs

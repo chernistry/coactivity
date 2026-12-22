@@ -212,6 +212,7 @@ def conditional_latency_run(
     exact_limit: int = 40320,
     min_support: int = 2,
     fdr_method: str = "by",
+    max_comparisons: int = 500_000,
 ) -> LatencyRun:
     """Permute B's first-event delays within prespecified shared-episode strata.
 
@@ -226,7 +227,7 @@ def conditional_latency_run(
     fdr = validate_fdr_method(fdr_method)
     panel = _prepare(events)
     design = _design(panel, episode_starts, strata)
-    evidence = _pair_evidence(panel)
+    evidence = _pair_evidence(panel, max_comparisons)
     pairs, family = _adjust(
         [
             _analyze(
