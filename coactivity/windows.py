@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from bisect import bisect_left
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from fractions import Fraction
@@ -281,6 +281,8 @@ def window_run(
     events, tier, eligible, omissions, incomplete = _panel(
         events, actors, start, stop, max_access
     )
+    if isinstance(regime_lengths, Set):
+        raise ContractError("ordered_regimes_required")
     lengths = (
         (periods,)
         if regime_lengths is None

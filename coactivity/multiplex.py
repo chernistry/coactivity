@@ -172,10 +172,13 @@ def confirmation_family(
         ):
             raise ContractError("incompatible_layer_estimands")
     p = [by_id[k].p_value if k in by_id else None for k in keys]
-    q = by_fdr([1.0 if x is None else x for x in p])
+    # Conservative inputs remain super-uniform under each null. Removing
+    # rejections after BY could remove only true positives and inflate FDR.
+    q = by_fdr(
+        [1.0 if x is None else max(x, by_id[k].q_value or 0.0) for k, x in zip(keys, p)]
+    )
     adjusted = tuple(
-        (k, None if x is None else max(float(y), by_id[k].q_value or 0.0))
-        for k, x, y in zip(keys, p, q)
+        (k, None if x is None else float(y)) for k, x, y in zip(keys, p, q)
     )
     return ConfirmationFamily(
         reviews,
