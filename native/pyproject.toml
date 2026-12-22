@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "coactivity-native"
+dynamic = ["version"]
+description = "Optional native kernels for coactivity"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Alex Chernysh (chernistry)" }]
+
+[tool.maturin]
+locked = true
+strip = true
+
+[tool.maturin.sbom]
+# CycloneDX dependency references include the host absolute build directory.
+# The source distribution contains the complete checksummed Cargo.lock.
+rust = false
