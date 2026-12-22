@@ -101,8 +101,21 @@ and wheel digest as labels.
 First publication defaults to private. Confirm repository linkage and set
 the package public only with explicit owner approval. Check a pull without
 credentials. If the job stops, inspect that exact tag before retrying.
-Only the exact missing-manifest diagnostic permits a push. Keep this
+The package check uses the GitHub Packages API. It requires an explicit
+missing-package response or a complete listing for the linked package
+with no matching tag. Auth errors and incomplete pages stop the run. Keep this
 workflow the sole package writer. Registry inspection and push are separate
 operations and cannot exclude a concurrent writer outside this workflow. A failed image job does
 not invalidate verified Python files. Recovery of historical PyPI assets
 does not publish containers.
+
+### Retry only the image
+
+Confirm the failed attempt and inspect the package first. For a missing
+image, dispatch the workflow from main with the exact released version,
+tagged source SHA and the two distribution digests. Select `publish`,
+`resume` and `image_only`. This rechecks the release, source CI, PyPI
+files and digests. Both Python publication jobs stay skipped. The image
+uses the Dockerfile, lockfile and example at the tagged commit. The
+current main workflow supplies the package guard. Verify the digest in
+the summary and check public visibility separately.
