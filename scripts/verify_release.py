@@ -88,10 +88,25 @@ def unique_json_object(pairs):
     return obj
 
 
-def get_json(url, *, allow_missing=False):
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise VerificationError("Refused an authenticated API redirect.")
+
+
+def get_json(url, *, allow_missing=False, expect_list=False):
     headers = {"Accept": "application/json", "Cache-Control": "no-cache"}
+    opener = OPENER
+    token = os.environ.get("GH_TOKEN")
+    # Keep the original public environment checks independent of token scopes.
+    if (
+        token
+        and url.startswith(REPOSITORY_API + "/")
+        and not url.startswith(REPOSITORY_API + "/environments/")
+    ):
+        headers["Authorization"] = "Bearer " + token
+        opener = build_opener(NoRedirects())
     try:
-        with OPENER.open(Request(url, headers=headers), timeout=20) as response:
+        with opener.open(Request(url, headers=headers), timeout=20) as response:
             require(
                 response.status == 200 and response.geturl() == url,
                 f"Unexpected response from {url}",
@@ -101,7 +116,10 @@ def get_json(url, *, allow_missing=False):
         if allow_missing and error.code == 404 and error.geturl() == url:
             return None
         raise VerificationError(f"HTTP {error.code} from {url}") from error
-    require(isinstance(payload, dict), f"Expected a JSON object from {url}")
+    require(
+        isinstance(payload, list if expect_list else dict),
+        f"Expected a JSON {'array' if expect_list else 'object'} from {url}",
+    )
     return payload
 
 
@@ -137,7 +155,7 @@ def verify_environment():
     )
 
 
-def verify_source(release):
+def verify_tag(release):
     tag = get_json(f"{REPOSITORY_API}/git/ref/tags/{release.tag}")
     require(
         tag.get("ref") == f"refs/tags/{release.tag}"
@@ -145,6 +163,9 @@ def verify_source(release):
         and tag["object"].get("sha") == release.source_sha,
         f"{release.tag} must be a lightweight tag at {release.source_sha}.",
     )
+
+
+def current_main():
     main = get_json(f"{REPOSITORY_API}/git/ref/heads/main")
     main_sha = main["object"]["sha"]
     require(
@@ -153,6 +174,12 @@ def verify_source(release):
         and re.fullmatch(COMMIT, main_sha),
         "Could not determine the current main commit.",
     )
+    return main_sha
+
+
+def verify_source(release):
+    verify_tag(release)
+    main_sha = current_main()
     if main_sha != release.source_sha:
         comparison = get_json(
             f"{REPOSITORY_API}/compare/{release.source_sha}...{main_sha}?per_page=1"
@@ -163,32 +190,64 @@ def verify_source(release):
             f"{release.source_sha} must be an ancestor of main.",
         )
 
+    verify_ci(release.source_sha)
+
+
+def latest_run(sha, workflow, name):
     query = urlencode(
-        {
-            "branch": "main",
-            "event": "push",
-            "head_sha": release.source_sha,
-            "per_page": 100,
-        }
+        {"branch": "main", "event": "push", "head_sha": sha, "per_page": 100}
     )
-    result = get_json(f"{REPOSITORY_API}/actions/workflows/test.yml/runs?{query}")
+    result = get_json(f"{REPOSITORY_API}/actions/workflows/{workflow}/runs?{query}")
     runs = result["workflow_runs"]
     require(
-        runs and len(runs) == result.get("total_count"),
-        "Could not establish the latest Tests run.",
+        isinstance(runs, list) and len(runs) == result.get("total_count"),
+        f"Could not establish the latest {name} run.",
     )
-    latest = max(runs, key=lambda run: (run["run_number"], run["run_attempt"]))
+    if not runs:
+        return False
+    keys = [(run["run_number"], run["run_attempt"]) for run in runs]
     require(
-        latest.get("path", "").partition("@")[0] == ".github/workflows/test.yml"
+        all(type(v) is int and v > 0 for pair in keys for v in pair)
+        and len(set(keys)) == len(keys),
+        f"Ambiguous latest {name} run.",
+    )
+    latest = runs[keys.index(max(keys))]
+    require(
+        latest.get("path", "").partition("@")[0] == f".github/workflows/{workflow}"
         and latest.get("head_branch") == "main"
         and latest.get("event") == "push"
-        and latest.get("head_sha") == release.source_sha
+        and latest.get("head_sha") == sha
         and latest["repository"].get("id") == REPOSITORY_ID
         and latest["head_repository"].get("id") == REPOSITORY_ID
-        and latest.get("status") == "completed"
-        and latest.get("conclusion") == "success",
-        f"The latest Tests run for the push of {release.source_sha} to main must succeed.",
+        and (
+            latest.get("status") != "completed" or latest.get("conclusion") == "success"
+        ),
+        f"The latest {name} run for the push of {sha} to main must succeed.",
     )
+    return latest.get("status") == "completed"
+
+
+def verify_ci(sha, *, attempts=1, interval=30):
+    for attempt in range(attempts):
+        pending = [
+            name
+            for workflow, name in (
+                ("test.yml", "Tests"),
+                ("native.yml", "Native tests"),
+            )
+            if not latest_run(sha, workflow, name)
+        ]
+        if not pending:
+            return
+        if attempt + 1 < attempts:
+            time.sleep(interval)
+    raise VerificationError(f"Missing or incomplete latest {pending[0]} run for {sha}.")
+
+
+def checksum_manifest(release):
+    return "".join(
+        f"{digest}  {name}\n" for name, digest in sorted(release.digests.items())
+    ).encode("ascii")
 
 
 def verify_release_assets(release):
@@ -200,7 +259,10 @@ def verify_release_assets(release):
         f"Expected a published stable GitHub release for {release.tag}.",
     )
     urls = {}
-    for name, digest in release.digests.items():
+    expected = release.digests
+    expected["SHA256SUMS"] = hashlib.sha256(checksum_manifest(release)).hexdigest()
+    require(len(published["assets"]) == len(expected), "Unexpected release assets.")
+    for name, digest in expected.items():
         matches = [asset for asset in published["assets"] if asset.get("name") == name]
         url = f"{RELEASE_DOWNLOAD}/{release.tag}/{name}"
         require(
@@ -210,7 +272,8 @@ def verify_release_assets(release):
             and matches[0].get("digest") == f"sha256:{digest}",
             f"GitHub release asset identity did not match the expected {name}.",
         )
-        urls[name] = url
+        if name != "SHA256SUMS":
+            urls[name] = url
     return urls
 
 
@@ -389,6 +452,8 @@ def run_phase(phase):
     require(resume in {"true", "false"}, "RELEASE_RESUME must be true or false.")
     verify_environment()
     verify_source(release)
+    if os.environ.get("RELEASE_BUILD") == "true":
+        require(current_main() == release.source_sha, "Main advanced before upload.")
     urls = verify_release_assets(release)
     if phase == "prepare":
         download_distributions(urls, DIST)

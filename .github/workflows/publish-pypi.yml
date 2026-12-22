@@ -1,6 +1,9 @@
 name: Publish Coactivity to PyPI
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/release-version]
   workflow_dispatch:
     inputs:
       version:
@@ -8,23 +11,21 @@ on:
         type: string
         required: true
       source_sha:
-        description: "Full commit SHA used to build the GitHub release distributions"
+        description: "Full main SHA to build, or tagged source SHA to recover"
         type: string
         required: true
       wheel_sha256:
-        description: "SHA-256 of the release wheel"
+        description: "Existing GitHub wheel SHA-256. Leave both hashes blank to build"
         type: string
-        required: true
       sdist_sha256:
-        description: "SHA-256 of the release sdist"
+        description: "Existing GitHub sdist SHA-256. Leave both hashes blank to build"
         type: string
-        required: true
       publish:
-        description: "Request approval to upload the verified distributions to production PyPI"
+        description: "Publish new builds to GitHub and request protected PyPI upload"
         type: boolean
         default: false
       resume:
-        description: "Allow recovery of a version with matching files already on PyPI"
+        description: "Recover matching PyPI files using both existing GitHub hashes"
         type: boolean
         default: false
 
@@ -35,46 +36,81 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_VERSION: ${{ inputs.version }}
-  RELEASE_SOURCE_SHA: ${{ inputs.source_sha }}
-  RELEASE_WHEEL_SHA256: ${{ inputs.wheel_sha256 }}
-  RELEASE_SDIST_SHA256: ${{ inputs.sdist_sha256 }}
-  RELEASE_RESUME: ${{ inputs.resume }}
+  RELEASE_BEFORE: ${{ github.event.before }}
+  RELEASE_RESUME: ${{ inputs.resume && 'true' || 'false' }}
 
 jobs:
   prepare:
-    name: Verify the Coactivity release distributions
+    name: Verify source and seal distributions
     if: >-
-      github.event_name == 'workflow_dispatch' &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') &&
       github.repository == 'chernistry/coactivity' &&
       github.repository_id == '1495185620' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'chernistry' &&
       github.triggering_actor == 'chernistry'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     permissions:
+      actions: read
       contents: read
+      pull-requests: read
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_SOURCE_SHA: ${{ inputs.source_sha }}
+      RELEASE_WHEEL_SHA256: ${{ inputs.wheel_sha256 }}
+      RELEASE_SDIST_SHA256: ${{ inputs.sdist_sha256 }}
     outputs:
       artifact_id: ${{ steps.distributions.outputs.artifact-id }}
+      build: ${{ steps.plan.outputs.build }}
+      version: ${{ steps.plan.outputs.version }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      wheel_sha256: ${{ steps.seal.outputs.wheel_sha256 }}
+      sdist_sha256: ${{ steps.seal.outputs.sdist_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
 
-      - name: Verify the environment, source, distributions, and PyPI state
-        run: python3 -I scripts/verify_release.py prepare
+      - name: Check release intent and both main CI runs, or recover existing assets
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/release.py plan
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        if: steps.plan.outputs.build == 'true'
+        with:
+          enable-cache: false
+
+      - name: Build the base distributions once
+        if: steps.plan.outputs.build == 'true'
+        run: |
+          uv build --no-sources --out-dir "$RUNNER_TEMP/base"
+          mkdir dist
+          cp "$RUNNER_TEMP"/base/*.whl "$RUNNER_TEMP"/base/*.tar.gz dist/
 
       - name: Check distribution metadata with Twine
-        shell: bash
+        if: steps.plan.outputs.version != ''
         run: |
           python3 -m venv "$RUNNER_TEMP/coactivity-twine"
           "$RUNNER_TEMP/coactivity-twine/bin/python" -m pip --isolated install \
             --disable-pip-version-check --index-url https://pypi.org/simple twine==7.0.0
           "$RUNNER_TEMP/coactivity-twine/bin/python" -m twine check --strict dist/*
 
+      - name: Verify metadata, file set and SHA-256 values
+        if: steps.plan.outputs.version != ''
+        id: seal
+        env:
+          RELEASE_BUILD: ${{ steps.plan.outputs.build }}
+          RELEASE_VERSION: ${{ steps.plan.outputs.version }}
+          RELEASE_SOURCE_SHA: ${{ steps.plan.outputs.source_sha }}
+        run: python3 -I scripts/release.py seal
+
       - name: Retain the verified distributions for this run
+        if: steps.plan.outputs.version != ''
         id: distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -83,18 +119,70 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+  github_release:
+    name: Create and verify the GitHub release
+    needs: prepare
+    if: >-
+      github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
+      needs.prepare.outputs.build == 'true' &&
+      (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Require the verified artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.prepare.outputs.artifact_id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact_id }}
+          path: dist
+          merge-multiple: true
+
+      - name: Recheck source and CI, create without replacement, verify all three assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          RELEASE_WHEEL_SHA256: ${{ needs.prepare.outputs.wheel_sha256 }}
+          RELEASE_SDIST_SHA256: ${{ needs.prepare.outputs.sdist_sha256 }}
+        run: python3 -I scripts/release.py github
+
   publish:
     name: Publish verified distributions to PyPI
-    if: inputs.publish
-    needs: prepare
+    needs: [prepare, github_release]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
+      (github.event_name == 'push' || inputs.publish) &&
+      ((needs.prepare.outputs.build == 'true' && needs.github_release.result == 'success') ||
+       (needs.prepare.outputs.build == 'false' && needs.github_release.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: pypi
-      url: https://pypi.org/project/coactivity/${{ inputs.version }}/
+      url: https://pypi.org/project/coactivity/${{ needs.prepare.outputs.version }}/
     permissions:
-      contents: read # Read the verifier from the dispatch commit.
-      id-token: write # PyPI Trusted Publishing uses this job's OIDC identity.
+      actions: read
+      contents: read
+      id-token: write # PyPI Trusted Publishing uses only this job's OIDC identity.
+    env:
+      RELEASE_BUILD: ${{ needs.prepare.outputs.build }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+      RELEASE_WHEEL_SHA256: ${{ needs.prepare.outputs.wheel_sha256 }}
+      RELEASE_SDIST_SHA256: ${{ needs.prepare.outputs.sdist_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -102,7 +190,6 @@ jobs:
           persist-credentials: false
 
       - name: Require the verified artifact ID
-        shell: bash
         env:
           ARTIFACT_ID: ${{ needs.prepare.outputs.artifact_id }}
         run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
@@ -116,6 +203,8 @@ jobs:
 
       - name: Reverify the release and stage missing files
         id: payload
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/verify_release.py stage
 
       - name: Upload missing distributions to production PyPI
