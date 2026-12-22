@@ -400,18 +400,9 @@ def test_workflow_keeps_permissions_and_artifact_id_separate():
     assert "name: pypi" in pypi and "skip-existing: false" in pypi
     assert "needs.github_release.result == 'success'" in pypi
     assert "needs.github_release.result == 'skipped'" in pypi
-
-
-def test_only_docker_missing_exact_tag_permits_first_push():
-    from scripts.require_absent_image import confirmed_missing
-    image = "ghcr.io/chernistry/coactivity:0.4.0"
-    missing = f"no such manifest: {image}".encode()
-    assert confirmed_missing(image, missing + b"\n")
-    assert confirmed_missing(image, missing)
-    for diagnostic in (
-        b"", b"404 page not found", b"denied", b"manifest unknown",
-        b"unexpected end of file", b"timeout\n" + missing, missing + b"\nunauthorized",
-        missing + b"0", missing + b"\n\n", missing.replace(b"0.4.0", b"0.3.0")
-    ):
-        assert not confirmed_missing(image, diagnostic)
-    assert not confirmed_missing(image + "0", missing)
+    assert "!inputs.image_only" in pypi and "!inputs.image_only" in github
+    assert "inputs.publish && inputs.image_only" in image
+    assert "needs.publish.result == 'skipped'" in image and "inputs.resume" in image
+    assert "scripts/verify_release.py confirm" in image
+    assert "git -C release-source rev-parse HEAD" in image
+    assert image.index("scripts/require_absent_image.py") < image.index("docker push")

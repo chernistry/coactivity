@@ -24,6 +24,10 @@ on:
         description: "Publish new builds to GitHub and request protected PyPI upload"
         type: boolean
         default: false
+      image_only:
+        description: Publish only the missing CLI image for verified GitHub and PyPI files. Requires publish, resume and both digests
+        type: boolean
+        default: false
       resume:
         description: "Recover matching PyPI files using both existing GitHub hashes"
         type: boolean
@@ -44,6 +48,7 @@ jobs:
     name: Verify source and seal distributions
     if: >-
       (github.event_name == 'workflow_dispatch' || github.event_name == 'push') &&
+      (!inputs.image_only || (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.resume && inputs.wheel_sha256 != '' && inputs.sdist_sha256 != '')) &&
       github.repository == 'chernistry/coactivity' &&
       github.repository_id == '1495185620' &&
       github.ref == 'refs/heads/main' &&
@@ -123,6 +128,7 @@ jobs:
     name: Create and verify the GitHub release
     needs: prepare
     if: >-
+      !cancelled() && !inputs.image_only && needs.prepare.result == 'success' &&
       github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
       needs.prepare.outputs.build == 'true' &&
       (github.event_name == 'push' || inputs.publish)
@@ -163,7 +169,7 @@ jobs:
     name: Publish verified distributions to PyPI
     needs: [prepare, github_release]
     if: >-
-      !cancelled() && needs.prepare.result == 'success' &&
+      !cancelled() && !inputs.image_only && needs.prepare.result == 'success' &&
       github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
       (github.event_name == 'push' || inputs.publish) &&
       ((needs.prepare.outputs.build == 'true' && needs.github_release.result == 'success') ||
@@ -223,10 +229,14 @@ jobs:
     name: Publish the verified CLI to GitHub Packages
     needs: [prepare, github_release, publish]
     if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
       github.actor == 'chernistry' && github.triggering_actor == 'chernistry' &&
       github.repository_id == '1495185620' && github.ref == 'refs/heads/main' &&
-      needs.prepare.outputs.build == 'true' && needs.publish.result == 'success' &&
-      needs.github_release.result == 'success'
+      ((needs.prepare.outputs.build == 'true' && needs.publish.result == 'success' &&
+        needs.github_release.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.image_only &&
+        inputs.resume && needs.prepare.outputs.build == 'false' &&
+        needs.publish.result == 'skipped' && needs.github_release.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -243,6 +253,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: release-source
+          persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           enable-cache: false
@@ -253,7 +268,7 @@ jobs:
           [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$WHEEL_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$(git -C release-source rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -261,21 +276,32 @@ jobs:
           path: dist
           merge-multiple: true
           digest-mismatch: error
+      - name: Confirm the exact distributions are already published
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          RELEASE_WHEEL_SHA256: ${{ needs.prepare.outputs.wheel_sha256 }}
+          RELEASE_SDIST_SHA256: ${{ needs.prepare.outputs.sdist_sha256 }}
+        run: python3 -I scripts/verify_release.py confirm
       - name: Build with locked dependencies and exercise the CLI offline
         run: |
           wheel="coactivity-$VERSION-py3-none-any.whl"
           echo "$WHEEL_SHA256  dist/$wheel" | sha256sum --strict -c -
           mkdir "$RUNNER_TEMP/image"
-          cp "dist/$wheel" container/Dockerfile "$RUNNER_TEMP/image/"
-          uv export --frozen --no-dev --no-emit-project --no-editable > "$RUNNER_TEMP/image/requirements.txt"
+          cp "dist/$wheel" release-source/container/Dockerfile "$RUNNER_TEMP/image/"
+          (cd release-source && uv export --frozen --no-dev --no-emit-project --no-editable) > "$RUNNER_TEMP/image/requirements.txt"
           docker build --build-arg WHEEL_SHA256="$WHEEL_SHA256" \
             --label "org.opencontainers.image.revision=$SOURCE_SHA" \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "io.coactivity.wheel.sha256=$WHEEL_SHA256" \
             -t "$IMAGE:$VERSION" "$RUNNER_TEMP/image"
           docker run --rm --read-only --network=none --tmpfs /tmp:mode=1777 "$IMAGE:$VERSION" demo --output /tmp/review
-          docker run --rm --read-only --network=none -i "$IMAGE:$VERSION" coverage - < examples/coverage.json |
+          docker run --rm --read-only --network=none -i "$IMAGE:$VERSION" coverage - < release-source/examples/coverage.json |
             python3 -c 'import json,sys; j=json.load(sys.stdin); assert (j["lower"],j["upper"])==(1,2)'
+      - name: Verify package ownership and absence of the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/require_absent_image.py
       - name: Publish the version tag once and check its registry digest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -285,15 +311,11 @@ jobs:
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           unset GH_TOKEN
-          if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>"$RUNNER_TEMP/inspect-error"; then
-            echo 'Existing tag. Refusing to replace it.' >&2
-            exit 1
-          fi
-          python3 -I scripts/require_absent_image.py "$IMAGE:$VERSION" "$RUNNER_TEMP/inspect-error"
+          local_id=$(docker image inspect --format '{{.Id}}' "$IMAGE:$VERSION")
           docker push "$IMAGE:$VERSION" | tee "$RUNNER_TEMP/push-result"
           digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) .*/\1/p' "$RUNNER_TEMP/push-result")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           test "$(docker buildx imagetools inspect "$IMAGE:$VERSION" | awk '/^Digest:/{print $2}')" = "$digest"
           docker pull "$IMAGE@$digest"
-          test "$(docker image inspect --format '{{.Id}}' "$IMAGE@$digest")" = "$(docker image inspect --format '{{.Id}}' "$IMAGE:$VERSION")"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE@$digest")" = "$local_id"
           echo "Verified $IMAGE:$VERSION at $digest from $SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
