@@ -169,7 +169,11 @@ class EventLedger:
         if self._scope is not None and scope != self._scope:
             raise ContractError("ledger_requires_one_scope")
         old = self._events.get(event.event_id)
-        if old == event:
+        if (
+            old is not None
+            and old == event
+            and content_hash(old) == content_hash(event)
+        ):
             return False
         if old is not None and not allow_revision:
             raise ContractError("conflicting_event_requires_revision")

@@ -237,3 +237,40 @@ def test_whole_family_work_bound_precedes_enumeration(monkeypatch):
     monkeypatch.setattr(windows, "_orbit", forbidden)
     with pytest.raises(ContractError, match="null_work"):
         _run(rows, windows_seconds=[1, 2], max_null_work=15)
+
+
+def test_regime_conditioning_and_full_sensitivity_curve():
+    # Two predeclared service epochs. Both services start only in epoch two.
+    rows = [_event(actor, i * 10) for actor in "ab" for i in range(32, 64)]
+    opts = dict(stop=START + timedelta(seconds=640), windows_seconds=[0, 1])
+    naive = _run(rows, **opts)
+    controlled = _run(rows, **opts, regime_lengths=(32, 32))
+    assert [r.p_value for r in naive.results] == [1 / 64] * 2
+    assert [r.p_value for r in controlled.results] == [1, 1]
+    assert windows.sensitivity(controlled)[0].conclusion == "unsupported"
+    assert windows.sensitivity(naive)[0].conclusion == "stable"
+    assert (
+        windows.sensitivity(_run(rows, **opts, coverage_complete=False))[0].conclusion
+        == "insufficient"
+    )
+    with pytest.raises(ContractError):
+        _run(rows, **opts, regime_lengths=(32, 31))
+    with pytest.raises(ContractError):
+        windows.sensitivity(replace(controlled, results=controlled.results[:1]))
+
+
+def test_stable_around_known_delay_and_scale_dependence():
+    rows = [
+        _event(actor, i * 10 + lag)
+        for actor, lag in [("a", 0), ("b", 2)]
+        for i in [0, 5, 28, 64, 123]
+    ]
+    opts = dict(stop=START + timedelta(seconds=2000))
+    assert (
+        windows.sensitivity(_run(rows, **opts, windows_seconds=[2, 3, 4]))[0].conclusion
+        == "stable"
+    )
+    assert (
+        windows.sensitivity(_run(rows, **opts, windows_seconds=[1, 2, 3]))[0].conclusion
+        == "scale_dependent"
+    )

@@ -227,3 +227,45 @@ def test_design_errors_before_reading_events(changes):
 
     with pytest.raises(ContractError):
         _run(forbidden(), **changes)
+
+
+def test_conditional_broadcast_assignment_and_fixed_relay_slots():
+    from coactivity.exposure import relay_timing_test
+
+    options = dict(
+        trigger_actor="broadcast",
+        relay_actor="relay",
+        response_actor="worker",
+        train_episodes=TRAIN,
+        holdout_episodes=TEST,
+        strata=dict.fromkeys(TEST, "day"),
+    )
+    assert relay_timing_test(_fixture(), **options).evidence.p_value == 1
+    planted = relay_timing_test(_fixture(True), **options)
+    assert planted.evidence.p_value == 1 / 120
+    assert planted.evidence.null_model.parameters["exceedances"] == 1
+    assert (
+        relay_timing_test(
+            _fixture(True), **dict(options, strata={k: k for k in TEST})
+        ).evidence.p_value
+        == 1
+    )
+    sampled = relay_timing_test(
+        _fixture(True), **options, exact_limit=0, permutations=99, random_state=37
+    )
+    assert (
+        sampled.evidence.p_value
+        == (1 + sampled.evidence.null_model.parameters["exceedances"]) / 100
+    )
+    assert sampled == relay_timing_test(
+        reversed(_fixture(True)),
+        **options,
+        exact_limit=0,
+        permutations=99,
+        random_state=37,
+    )
+    assert relay_timing_test(_fixture()[:-1], **options).evidence.p_value is None
+    with pytest.raises(ContractError, match="inadmissible"):
+        relay_timing_test(
+            _fixture()[:15] + _episode(5, 1, 3) + _fixture()[18:], **options
+        )

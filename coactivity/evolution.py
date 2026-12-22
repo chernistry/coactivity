@@ -187,8 +187,14 @@ def track_groups(
                 ),
             )
         )
+    n = len(graphs)
+    budget -= (2**n - 2) * (n + len(set().union(*graphs)))
+    if exchangeable_periods:
+        budget -= factorial(n) * (n - 1)
+    if budget < 1:
+        raise InputLimitError("evolution_work_limit")
     transitions = group_evolution(
-        memberships, min_jaccard=min_jaccard, max_comparisons=budget + 1
+        memberships, min_jaccard=min_jaccard, max_comparisons=budget
     )
     labels = tuple(panels)
     cuts, score, hits = _scan(graphs, exchangeable_periods)

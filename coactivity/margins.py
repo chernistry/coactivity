@@ -71,7 +71,7 @@ class MarginResult(PairTestRecord):
                 count_a=self.count_a,
                 count_b=self.count_b,
                 tie_tolerance=1e-12,
-                experimental=True,
+                experimental=False,
             ),
             preserves=("actor_event_totals", "object_event_totals", "actor_universe"),
             assumptions=(

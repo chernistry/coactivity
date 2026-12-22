@@ -2,7 +2,7 @@
 
 `coactivity.margins.margin_run` compares actors' vectors of event counts.
 In a retail example, terminals are actors, products are objects and a scan
-is an event. The experimental reference keeps each terminal's scan volume
+is an event. The count reference keeps each terminal's scan volume
 and each product's total number of scans.
 
 ```python

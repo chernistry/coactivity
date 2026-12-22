@@ -301,3 +301,124 @@ def compare_exposure(
     return ExposureRun(
         status, issues, len(training), len(evaluation), comparison, evidence, snapshot
     )
+
+
+def relay_timing_test(
+    events,
+    *,
+    strata,
+    permutations=999,
+    random_state=0,
+    exact_limit=40320,
+    max_null_work=20_000_000,
+    **options,
+):
+    """Test a frozen relay forecast on later episodes under conditional exchangeability.
+
+    Compare relay offsets only within prespecified broadcast strata. All
+    assignments must preserve observation before response and clock order.
+    No assumption of causation or estimates for unobserved recipients.
+    """
+    from dataclasses import replace
+    from coactivity._reference import (
+        reference_budget,
+        exact_size,
+        check_work,
+        sampling_parameters,
+    )
+    from coactivity.latency import _assignments, _blocks
+    from coactivity.core.stats_utils import validate_integer
+
+    draws, limit, maximum = reference_budget(permutations, exact_limit, max_null_work)
+    seed = validate_integer(random_state, "random_state", minimum=0)
+    events = _bounded(events, "events", 30_000)
+    run = compare_exposure(events, **options)
+    if run.comparison is None:
+        return run
+    comparison = run.comparison
+    holdout = {loss.episode_id for loss in comparison.losses}
+    if not isinstance(strata, Mapping) or set(strata) != holdout:
+        raise ContractError("holdout_strata_required")
+    design = {k: (None, _label(strata[k], "stratum")) for k in holdout}
+    blocks = _blocks(sorted(holdout), design)
+    size = exact_size((len(keys) for _, keys in blocks), limit)
+    count = size or draws
+    check_work(len(holdout) * count, maximum)
+    panel = {k: {} for k in holdout}
+    for row in events:
+        if row.episode_id in holdout:
+            panel[row.episode_id][row.actor_id] = row
+    offsets, responses = [], []
+    for _, keys in blocks:
+        bounds = []
+        for key in keys:
+            trigger, relay, response = [
+                panel[key][options[name + "_actor"]]
+                for name in ("trigger", "relay", "response")
+            ]
+            offset = (relay.event_time - trigger.event_time) // _US
+            observed = (relay.observed_time - trigger.event_time) // _US
+            gap = (response.event_time - trigger.event_time) // _US
+            bounds.append(
+                (
+                    offset,
+                    observed,
+                    gap,
+                    trigger.time_quality.precision_ms * 1000,
+                    relay.time_quality.precision_ms * 1000,
+                    response.time_quality.precision_ms * 1000,
+                )
+            )
+            offsets.append(offset)
+            responses.append(gap)
+        if (
+            min(b[0] for b in bounds) <= max(b[3] for b in bounds)
+            or max(b[1] for b in bounds) >= min(b[2] for b in bounds)
+            or max(b[0] + b[4] for b in bounds) >= min(b[2] for b in bounds)
+            or max(b[0] for b in bounds) >= min(b[2] - b[5] for b in bounds)
+        ):
+            raise ContractError("inadmissible_relay_reassignment")
+    # The broadcast loss is constant. Greater forecast improvement corresponds
+    # to smaller total relay loss, including ties on the integer microsecond grid.
+    observed = sum(loss.relay_error_us for loss in comparison.losses)
+    hits = 0
+    for indices in _assignments(blocks, size is not None, count, seed):
+        loss = sum(
+            abs(t - offsets[i] - comparison.relay_delay_us)
+            for t, i in zip(responses, indices)
+        )
+        hits += int(loss <= observed)
+    method = "exact" if size else "monte_carlo"
+    p = hits / count if size else (hits + 1) / (count + 1)
+    params = dict(run.evidence.null_model.parameters)
+    params.update(
+        sampling_parameters(method, count, hits, seed),
+        strata=tuple(sorted(strata.items())),
+    )
+    model = NullModel(
+        "exchangeable_holdout_relay_offsets",
+        params,
+        (
+            "training_forecasts",
+            "response_times",
+            "broadcast_times",
+            "stratified_relay_offsets",
+        ),
+        run.evidence.null_model.assumptions
+        + ("relay_offsets_exchangeable_given_responses_within_strata",),
+    )
+    search = replace(
+        run.evidence.search_context, discovery_or_confirmation="confirmation"
+    )
+    data = dict(
+        p_value=p,
+        deterministic_seed=None if size else seed,
+        null_model=model,
+        search_context=search,
+    )
+    evidence = replace(
+        run.evidence,
+        result_id=stable_id("result", [run.evidence.result_id, data]),
+        **data,
+    )
+    return replace(run, evidence=evidence)
