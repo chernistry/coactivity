@@ -182,3 +182,56 @@ def test_invalid_panel_jobs_and_resource_limits(backend):
         native.binary_counts(np.array([[np.inf]]), backend=backend)
     with pytest.raises(TypeError):
         native.binary_counts(np.array([["a"]]), backend=backend)
+
+
+@pytest.mark.parametrize("fdr_method", ["bh", "by"])
+@pytest.mark.parametrize("fill_missing", ["nan", "zero"])
+def test_public_jaccard_exact_backend_replay(backend, fdr_method, fill_missing):
+    import pandas as pd
+    from coactivity import TemporalAnalyzer
+
+    rng = np.random.default_rng(438)
+    frame = pd.DataFrame(
+        (rng.random((67, 8)) < 0.2).astype(float),
+        index=pd.date_range("2028-01-01", periods=67, freq="min"),
+    )
+    frame.iloc[::5, 2] = np.nan
+    frame.iloc[:, -2:] = 0
+    analyzer = TemporalAnalyzer(frame, fill_missing=fill_missing, max_lag_minutes=0)
+    options = dict(perms=319, random_state=10, fdr_method=fdr_method)
+    reference = analyzer.jaccard_perm_result(**options)
+    result = analyzer.jaccard_perm_result(**options, backend=backend)
+    for field in ["statistic", "pvalues", "qvalues", "support", "observed_support"]:
+        target = getattr(reference, field)
+        actual = getattr(result, field)
+        pd.testing.assert_frame_equal(actual, target, check_exact=True)
+        assert actual.to_numpy().tobytes() == target.to_numpy().tobytes()
+    metadata = dict(result.metadata)
+    if backend == "rust":
+        assert metadata.pop("native_version")
+        assert metadata["backend"] == "rust_packed"
+        metadata["backend"] = "serial_gemm"
+    assert metadata == dict(reference.metadata)
+
+
+def test_public_explicit_backend_contract(monkeypatch):
+    import pandas as pd
+    from coactivity import TemporalAnalyzer
+
+    frame = pd.DataFrame(
+        np.ones((5, 2)), index=pd.date_range("2028-01-01", periods=5, freq="min")
+    )
+    analyzer = TemporalAnalyzer(frame, max_lag_minutes=0)
+    with pytest.raises(ValueError, match="backend"):
+        analyzer.jaccard_perm_result(backend="unknown")
+    if native.available():
+        with pytest.raises(ValueError, match="draws"):
+            analyzer.jaccard_perm_result(perms=1_000_001, backend="rust")
+
+    def missing(name):
+        raise ModuleNotFoundError(name=name)
+
+    monkeypatch.setattr(native, "import_module", missing)
+    with pytest.raises(native.NativeUnavailableError):
+        analyzer.jaccard_perm_result(backend="rust")
+    assert analyzer.jaccard_perm_result().metadata["backend"] == "serial_gemm"

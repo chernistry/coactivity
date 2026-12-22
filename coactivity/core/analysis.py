@@ -1056,18 +1056,28 @@ class TemporalAnalyzer:
 
     def jaccard_perm_result(
         self, *, perms: int = 100, fdr_method: str = "by", random_state: Optional[int] = None,
+        backend: str = "python",
     ) -> PairwiseResult:
         """Jaccard circular-shift inference and owned, same-run graph evidence.
 
         Rotate the earlier input column. Repeated sampled shifts retain their
         full multiplicity. Missing columns are untested; complete idle/active
         pairs have p=1 and complete idle/idle pairs remain undefined.
+        Use backend="rust" to require the optional packed shift kernel. The
+        default Python path retains the original NumPy implementation.
         """
         self._validate_result_axes()
         perms = validate_integer(perms, "perms", minimum=1)
         fdr_method = validate_fdr_method(fdr_method)
         values = self.df_resampled.to_numpy(dtype=float)
         T, n = values.shape
+        if backend not in ("python", "rust"):
+            raise ValueError("backend must be 'python' or 'rust'")
+        execution = {}
+        if backend == "rust":
+            from coactivity import native
+
+            execution = {"native_version": native._prepare_jaccard(values, perms)}
         joint = binary_counts(values)
         statistic = overlap_score(joint, "jaccard")
         shifts, multiplicities, seed = sample_circular_shifts(max(T, 1), perms, random_state)
@@ -1077,16 +1087,22 @@ class TemporalAnalyzer:
         counts = np.zeros(pair_count, dtype=np.int64)
         eligible = np.zeros(pair_count, dtype=bool)
         if T >= _MIN_JACCARD_PERM_BINS and n >= 2:
-            counts, eligible = jaccard_permutation_counts(values, shifts, multiplicities)
+            if backend == "rust":
+                counts, eligible = native.jaccard_permutation_counts(
+                    values, shifts, multiplicities, backend="rust"
+                )
+            else:
+                counts, eligible = jaccard_permutation_counts(values, shifts, multiplicities)
         p, q = self._pq_from_counts(counts, eligible, perms, fdr_method)
+        implementation = "rust_packed" if backend == "rust" else "serial_gemm"
         metadata = self._run_metadata(
             statistic="jaccard", pvalues=p, draws=perms, shifts=shifts,
             multiplicities=multiplicities, effective_seed=seed, fdr_method=fdr_method,
             shifted_side="earlier_column_in_input_order", ewma_alpha=None,
             eligibility="complete_resampled_columns_and_positive_activity_union",
             minimum_time_bins=_MIN_JACCARD_PERM_BINS,
-            backend="serial_gemm" if eligible.any() else "not_run",
-            workers=1 if eligible.any() else 0)
+            backend=implementation if eligible.any() else "not_run",
+            workers=1 if eligible.any() else 0, **execution)
         return PairwiseResult(
             statistic=self._frame(statistic), pvalues=self._frame(p), qvalues=self._frame(q),
             support=self._frame(joint.support), observed_support=self.get_observation_counts(recorded=True),

@@ -200,10 +200,7 @@ def jaccard_permutation_counts(
         raise ValueError("n_jobs must be in [1, 64]")
     shifts = np.asarray(shifts)
     multiplicities = np.asarray(multiplicities)
-    words = (length + 63) // 64
-    steps = width * (width - 1) // 2 * words * shifts.size
-    if shifts.size > 1_000_000 or steps > 1_000_000_000:
-        raise ValueError("permutation work limit exceeded")
+    _check_shift_work(length, width, shifts.size)
     ext = _extension(backend)
     if ext is None:
         return overlap.jaccard_permutation_counts(values, shifts, multiplicities)
@@ -212,3 +209,20 @@ def jaccard_permutation_counts(
         *_packed(values), shifts.tolist(), weights.tolist(), n_jobs
     )
     return np.asarray(counts, dtype=np.int64), np.asarray(eligible, dtype=bool)
+
+
+def _check_shift_work(length: int, width: int, entries: int) -> None:
+    words = (length + 63) // 64
+    steps = width * (width - 1) // 2 * words * entries
+    if entries > 1_000_000 or steps > 1_000_000_000:
+        raise ValueError("permutation work limit exceeded")
+
+
+def _prepare_jaccard(values: np.ndarray, draws: int) -> str:
+    """Validate optional engine limits before allocating or drawing shifts."""
+    extension = _extension("rust")
+    length, width = _panel(values).shape
+    if draws > 1_000_000:
+        raise ValueError("Rust analysis accepts at most 1,000,000 draws")
+    _check_shift_work(length, width, min(length, draws))
+    return extension.__version__

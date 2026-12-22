@@ -1,0 +1,96 @@
+{
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "system": "Linux",
+  "native": "0.2.0",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "blas": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "repeats": 5,
+  "seeds": [
+    20261220,
+    19
+  ],
+  "cases": [
+    {
+      "shape": [
+        128,
+        4
+      ],
+      "draws": 10,
+      "pack_s": 1.4041000213182997e-05,
+      "pq_sha256": "5633f0a83b7ab756a00a9b143c4d59eff67670d90a96ce1a3b36f7fdabea98a9",
+      "runs": {
+        "python": {
+          "binary_s": 3.282000034232624e-05,
+          "end_to_end_s": 0.009907475000545674
+        },
+        "rust": {
+          "binary_s": 3.8037000194890425e-05,
+          "end_to_end_s": 0.008531161000064458
+        }
+      }
+    },
+    {
+      "shape": [
+        1440,
+        12
+      ],
+      "draws": 200,
+      "pack_s": 0.00019032700038223993,
+      "pq_sha256": "f2ebc368e9d180cd2760182d8be786f06681dc22c27181e2df8dba4c5e95cbe0",
+      "runs": {
+        "python": {
+          "binary_s": 0.00041953300024033524,
+          "end_to_end_s": 0.022154338000291318
+        },
+        "rust": {
+          "binary_s": 0.00029945100050099427,
+          "end_to_end_s": 0.012156336999396444
+        }
+      }
+    },
+    {
+      "shape": [
+        5760,
+        24
+      ],
+      "draws": 1000,
+      "pack_s": 0.0012431639997885213,
+      "pq_sha256": "dcb55a2b1d1be6b529b7c32bb883c3c9c249327b74fc29d42e6452c743ec1c42",
+      "runs": {
+        "python": {
+          "binary_s": 0.0008664059996590368,
+          "end_to_end_s": 0.5453792179996526
+        },
+        "rust": {
+          "binary_s": 0.0022691710000799503,
+          "end_to_end_s": 0.08775199699994118
+        }
+      }
+    },
+    {
+      "shape": [
+        2880,
+        48
+      ],
+      "draws": 4000,
+      "pack_s": 0.0023986860005607014,
+      "pq_sha256": "adb357b7d6bbb119e8205eafa26213beda19daef2ae1804364eb89b0b1a4e512",
+      "runs": {
+        "python": {
+          "binary_s": 0.0013723980000577285,
+          "end_to_end_s": 2.3350207579997004
+        },
+        "rust": {
+          "binary_s": 0.002088268999614229,
+          "end_to_end_s": 0.19748081199941225
+        }
+      }
+    }
+  ]
+}
