@@ -152,3 +152,22 @@ def test_graph_file_keeps_isolated_actors(tmp_path):
     bundle.write(tmp_path/"isolates")
     graph = nx.read_graphml(tmp_path/"isolates"/"graph.graphml")
     assert set(graph.nodes) == {"dispatch", "queue"} and not graph.edges
+
+
+def test_written_manifest_always_fits_replay_limit(tmp_path, monkeypatch):
+    from coactivity import pipeline
+    rows = demo_rows()
+    rows[0]["actor_id"] = "café"
+    bundle = analyze_events(rows)
+    size = len((canonical_json(bundle.manifest()) + "\n").encode("utf-8"))
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", size - 1)
+    with pytest.raises(pipeline.InputLimitError, match="manifest_byte_limit"):
+        bundle.write(tmp_path / "oversize")
+    assert not (tmp_path / "oversize").exists()
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", size)
+    bundle.write(tmp_path / "fits")
+    manifest = pipeline.load_manifest(tmp_path / "fits" / "manifest.json", max_bytes=size)
+    assert replay_manifest(manifest).manifest() == bundle.manifest()
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", 1)
+    with pytest.raises(pipeline.InputLimitError, match="manifest_byte_limit"):
+        analyze_events(rows)

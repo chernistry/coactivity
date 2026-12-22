@@ -153,3 +153,86 @@ def test_provenance_roundtrip_and_changed_fact():
         validate_dag((child,))
     with pytest.raises(ContractError):
         validate_dag((root, root))
+
+
+@pytest.mark.parametrize("tier", ["public", "enriched_public"])
+def test_first_party_namespace_requires_protected_tier_across_records(tier):
+    relation = ObjectRelation("r", "event", "e1", "uses", "object", "o1", "p1")
+    for record in (event(), relation, evidence()):
+        with pytest.raises(ContractError, match="first_party_namespace"):
+            replace(record, namespace="first_party", access_tier=tier)
+        protected = replace(record, namespace="first_party", access_tier="authorized_first_party")
+        assert replace(protected, namespace="lab").access_tier == "authorized_first_party"
+        if not isinstance(record, ObjectRelation):
+            data = protected.to_dict()
+            data["access_tier"] = tier
+            with pytest.raises(ContractError, match="first_party_namespace"):
+                type(record).from_dict(data)
+
+
+@pytest.mark.parametrize("field", ["object_ids", "parent_event_ids"])
+@pytest.mark.parametrize("mapping", [{}, {"label": "ignored"}])
+def test_mapping_keys_cannot_silently_become_event_links(field, mapping):
+    with pytest.raises(ContractError, match=f"invalid_{field}"):
+        event(**{field: mapping})
+    with pytest.raises(ContractError, match=f"invalid_{field}"):
+        Event.from_dict({**event().to_dict(), field: mapping})
+    assert getattr(event(**{field: ["b", "a", "a"]}), field) == ("a", "b")
+
+
+@pytest.mark.parametrize("model_id,parameters", [
+    ("monte_carlo", {}),
+    ("Monte Carlo", {"exceedances": 3}),
+    ("schedule_monte-carlo_shift", {"method": "exact"}),
+    ("permutation", {"method": "monte_carlo", "exceedances": 0}),
+    ("permutation", {"sampling": "MC"}),
+])
+def test_declared_monte_carlo_cannot_omit_draw_count(model_id, parameters):
+    data = evidence(deterministic_seed=17).to_dict()
+    data["null_model"].update(id=model_id, parameters=parameters)
+    with pytest.raises(ContractError, match="monte_carlo_metadata"):
+        EvidenceResult.from_dict(data)
+
+
+@pytest.mark.parametrize("changes", [
+    {"draws": 0}, {"draws": True}, {"draws": None},
+    {"exceedances": -1}, {"exceedances": True}, {"exceedances": 4},
+    {"exceedances": None}, {"deterministic_seed": 2}, {"deterministic_seed": True},
+])
+def test_monte_carlo_receipt_rejects_invalid_fields_and_seed_disagreement(changes):
+    params = dict(method="monte_carlo", draws=3, exceedances=0, deterministic_seed=1)
+    params.update(changes)
+    model = replace(evidence().null_model, parameters=params)
+    with pytest.raises(ContractError, match="monte_carlo"):
+        evidence(null_model=model, deterministic_seed=1)
+
+
+def test_monte_carlo_result_requires_seed_hits_and_positive_add_one_probability():
+    params = dict(method="monte_carlo", draws=3, exceedances=0, deterministic_seed=1)
+    model = replace(evidence().null_model, parameters=params)
+    result = evidence(null_model=model, deterministic_seed=1, p_value=0.25)
+    assert EvidenceResult.from_dict(result.to_dict()) == result
+    for change in (dict(p_value=None), dict(p_value=0), dict(p_value=1/3), dict(deterministic_seed=None)):
+        with pytest.raises(ContractError, match="monte_carlo"):
+            replace(result, **change)
+    with pytest.raises(ContractError, match="add_one"):
+        huge = replace(model, parameters=dict(params, draws=10**400))
+        replace(result, null_model=huge, p_value=0)
+    del params["exceedances"]
+    with pytest.raises(ContractError, match="monte_carlo"):
+        replace(result, null_model=replace(model, parameters=params))
+    exact = replace(model, parameters={"method": "exact", "enumeration_size": 4, "exceedances": 1})
+    assert evidence(null_model=exact, deterministic_seed=None).p_value == 0.25
+
+
+@pytest.mark.parametrize("p,q,correction,reason", [
+    (None, 0.5, "by", "q_value_requires_p_value"),
+    (0.5, 0.49, "bh", "q_value_below_p_value"),
+    (0.25, 0.5, "none", "q_value_requires_correction"),
+    (0.25, 0.5, "holdout", "q_value_requires_correction"),
+])
+def test_q_value_requires_raw_probability_and_adjustment(p, q, correction, reason):
+    with pytest.raises(ContractError, match=reason):
+        evidence(p_value=p, q_value=q, search_context=SearchContext(correction=correction))
+    assert evidence(p_value=0.25, q_value=0.25).q_value == 0.25
+    assert evidence(search_context=SearchContext()).q_value is None

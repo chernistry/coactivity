@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - if: matrix.community
-        run: uv sync --locked --extra test --extra community
+        run: uv sync --locked --extra test --extra community --extra arrow --extra duckdb
       - if: "!matrix.community"
         run: uv sync --locked --extra test
       - run: uv run --no-sync pytest -q

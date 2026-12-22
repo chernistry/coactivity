@@ -134,3 +134,101 @@ def test_pandas_submicrosecond_and_complex_rejected():
     frame.index = frame.index + pd.Timedelta(1, "ns")
     with pytest.raises(ContractError):
         from_pandas(frame, observed_time="2031-01-02T00:00:00Z")
+
+
+@pytest.mark.parametrize("mapping", [
+    {"access_teir": "level"}, {"time_quality.unit": "clock"}, {"actor_id": " "},
+    {"actor_id": None}, {3: "name"},
+])
+def test_invalid_mapping_fails_before_reading_rows(mapping):
+    with pytest.raises(ContractError, match="^invalid_column_mapping$"):
+        normalize_events([], column_mapping=mapping)
+
+
+def test_explicit_source_never_falls_back_to_a_canonical_field_or_default():
+    result = normalize_events(
+        [row(), row(access_tier="authorized_first_party"), row(level="authorized_first_party")],
+        column_mapping={"access_tier": "level"},
+    )
+    assert [(x.row_number, x.code) for x in result.rejected] == [
+        (1, "missing_mapped_source"), (2, "missing_mapped_source"),
+    ]
+    assert len(result.events) == 1
+    assert result.events[0].access_tier == "authorized_first_party"
+
+
+@pytest.mark.parametrize("canonical, alias", [
+    ("authorized_first_party", "public"),
+    ("public", "authorized_first_party"),
+    ("enriched_public", "public"),
+])
+def test_access_disagreement_is_quarantined_regardless_of_direction(canonical, alias):
+    result = normalize_events(
+        [row(access_tier=canonical, level=alias)], column_mapping={"access_tier": "level"}
+    )
+    assert not result.events
+    assert result.rejected[0].code == "conflicting_mapped_values"
+    assert "public" not in repr(result) and "authorized_first_party" not in repr(result)
+
+
+def test_matching_aliases_are_allowed_and_other_conflicts_are_redacted():
+    result = normalize_events(
+        [row(name="a"), row(event_id="e2", name="unreported-value")],
+        column_mapping={"actor_id": "name", "event_id": "event_id"},
+    )
+    assert [e.event_id for e in result.events] == ["e1"]
+    assert result.rejected[0].code == "conflicting_mapped_values"
+    assert "unreported-value" not in repr(result)
+
+
+def test_dotted_clock_mapping_cannot_override_nested_quality():
+    quality = {"kind": "batch", "precision_ms": 1000}
+    result = normalize_events(
+        [row(time_quality=quality, clock="batch", tick="1000"),
+         row(time_quality=quality, clock="event", tick="1000"),
+         row(time_quality=quality, clock="batch", tick="1"),
+         row(event_id="e2", clock="event", tick="2000")],
+        column_mapping={"time_quality.kind": "clock", "time_quality.precision_ms": "tick"},
+    )
+    assert [e.time_quality.precision_ms for e in result.events] == [1000, 2000]
+    assert not result.events[0].usable_event_time
+    assert result.events[1].usable_event_time
+    assert [d.code for d in result.rejected] == ["conflicting_mapped_values"] * 2
+
+
+@pytest.mark.parametrize("malformed", [
+    '"unreported-value"suffix,observed_time\n',
+    'actor_id,observed_time\na,2031-01-01T10:00:01Z\n"unreported-value"suffix,x\n',
+    'actor_id,observed_time\na,2031-01-01T10:00:01Z\n"unreported-value,x\n',
+])
+def test_csv_parser_errors_in_header_or_body_abort_the_entire_file(tmp_path, malformed):
+    path = tmp_path / "malformed.csv"
+    path.write_text(malformed + "b,2031-01-01T10:00:01Z\n", encoding="utf-8")
+    with pytest.raises(ContractError, match="^invalid_csv$") as caught:
+        read_csv(path)
+    assert caught.value.__suppress_context__
+
+
+def test_strict_csv_preserves_quoted_newlines_and_quarantines_width_errors(tmp_path):
+    path = tmp_path / "quoted.csv"
+    path.write_text(
+        'actor_id,observed_time,note\na,2031-01-01T10:00:01Z,"first\nsecond"\n'
+        'b,2031-01-01T10:00:01Z\nc,2031-01-01T10:00:01Z,ok\n', encoding="utf-8"
+    )
+    result = read_csv(path)
+    assert result.input_rows == 3
+    assert {e.actor_id for e in result.events} == {"a", "c"}
+    assert [(d.row_number, d.code) for d in result.rejected] == [(2, "csv_column_count_mismatch")]
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\u2029", "\u0085"])
+def test_jsonl_uses_lf_without_splitting_legal_unicode(tmp_path, separator):
+    path = tmp_path / "lines.jsonl"
+    actor = "one" + separator + "two"
+    first = json.dumps(row(actor_id=actor), ensure_ascii=False)
+    last = json.dumps(row(event_id="e2", actor_id="last"))
+    path.write_bytes((first + "\r\n{bad}\n" + last).encode("utf-8"))
+    result = read_jsonl(path)
+    assert result.input_rows == 3
+    assert [e.actor_id for e in result.events] == [actor, "last"]
+    assert [(d.row_number, d.code) for d in result.rejected] == [(2, "invalid_json_row")]

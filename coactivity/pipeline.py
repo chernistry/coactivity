@@ -22,6 +22,7 @@ from coactivity.provenance import canonical_json, content_hash, make_record, sta
 from coactivity.schema import AccessTier, ContractError, Event, EvidenceResult, NullModel, SearchContext, Support
 
 RUN_SCHEMA = "coactivity.run/v1"
+MAX_MANIFEST_BYTES = 64 * 1024 * 1024
 
 
 def _implementation_hash():
@@ -95,9 +96,11 @@ class AnalysisBundle:
         directory = Path(directory)
         if directory.exists() or directory.is_symlink():
             raise ContractError("output_directory_must_be_new")
-        directory.mkdir(mode=0o700, parents=False)
+        serialized = canonical_json(manifest) + "\n"
+        if len(serialized.encode("utf-8")) > MAX_MANIFEST_BYTES:
+            raise InputLimitError("manifest_byte_limit_exceeded")
         outputs = {
-            "manifest.json": canonical_json(manifest)+"\n",
+            "manifest.json": serialized,
             "events.jsonl": "".join(canonical_json(event)+"\n" for event in self.ingestion.events),
             "evidence.jsonl": "".join(canonical_json(result)+"\n" for result in self.results),
             "report.html": offline_html(self.edges, self.ingestion.events, max_access=max_access),
@@ -112,6 +115,8 @@ class AnalysisBundle:
         for row in self.evidence_table(max_access=max_access):
             writer.writerow(_cell(row[key]) for key in columns)
         outputs["evidence.csv"] = stream.getvalue()
+        # Complete validation and rendering before reserving a new directory.
+        directory.mkdir(mode=0o700, parents=False)
         for name, payload in outputs.items():
             with _private_output(directory/name) as destination:
                 destination.write(payload.encode("utf-8"))
@@ -166,12 +171,19 @@ def analyze_events(rows, *, window_seconds=300, min_support=2, seed=7,
     created = max((event.observed_time for event in events), default=datetime(1970, 1, 1, tzinfo=timezone.utc))
     snapshot = make_record("accepted_event_snapshot", {}, [], [event.to_dict() for event in events], access_tier=tier)
     results, edges = [], []
+    # Stop a dense run before building an unbounded result list. This is a
+    # lower bound, completed by the exact UTF-8 check in write().
+    evidence_bytes = 0
 
     def add(*, capability, candidate, actors=None, **data):
         base = dict(capability_id=capability, candidate_id=candidate, created_at=created,
                     software_version=__version__, deterministic_seed=seed, access_tier=tier,
                     namespace=namespace, provenance_ids=(snapshot.provenance_id,), **data)
         result = EvidenceResult(result_id=stable_id("result", base), **base)
+        nonlocal evidence_bytes
+        evidence_bytes += len(canonical_json(result).encode("utf-8"))
+        if evidence_bytes > MAX_MANIFEST_BYTES:
+            raise InputLimitError("manifest_byte_limit_exceeded")
         results.append(result)
         if actors:
             edges.append(EvidenceEdge(actors[0], actors[1], result))
@@ -252,7 +264,7 @@ def replay_manifest(manifest: dict, *, max_rows=1_000_000, max_comparisons=500_0
     return result
 
 
-def load_manifest(path, *, max_bytes=64 * 1024 * 1024) -> dict:
+def load_manifest(path, *, max_bytes=MAX_MANIFEST_BYTES) -> dict:
     from coactivity.ingest import _read_text, _unique_object
     try:
         return json.loads(_read_text(path, max_bytes), object_pairs_hook=_unique_object)

@@ -15,6 +15,11 @@ from coactivity.provenance import canonical_json, stable_id
 from coactivity.schema import ContractError, Event, Record, TimeQuality
 
 
+_MAPPING_TARGETS = frozenset(Event.__dataclass_fields__) | {
+    "time_quality.kind", "time_quality.precision_ms",
+}
+
+
 class InputLimitError(ContractError):
     pass
 
@@ -57,8 +62,11 @@ def _row_event(row, column_mapping, attribute_allowlist):
         raise ContractError("row_must_be_mapping")
     mapped = dict(row)
     for canonical, source in column_mapping.items():
-        if source in row:
-            mapped[canonical] = row[source]
+        if source not in row:
+            raise ContractError("missing_mapped_source")
+        if canonical != source and canonical in row and row[canonical] != row[source]:
+            raise ContractError("conflicting_mapped_values")
+        mapped[canonical] = row[source]
     fields = set(Event.__dataclass_fields__)
     data = {key: value for key, value in mapped.items() if key in fields}
     # Empty optional CSV cells are missing values, not literal empty IDs.
@@ -82,16 +90,26 @@ def _row_event(row, column_mapping, attribute_allowlist):
     if set(attrs) - set(data["attributes"]):
         warnings.add("attributes_dropped_by_allowlist")
     quality = data.get("time_quality")
+    kind = mapped.get("time_quality.kind")
+    precision = mapped.get("time_quality.precision_ms")
+    if precision in (None, ""):
+        precision = None
+    elif isinstance(precision, str):
+        try:
+            precision = int(precision)
+        except ValueError:
+            raise ContractError("invalid_time_precision") from None
     if quality is None:
-        precision = mapped.get("time_quality.precision_ms")
-        if precision in (None, ""):
-            precision = None
-        elif isinstance(precision, str):
-            try:
-                precision = int(precision)
-            except ValueError:
-                raise ContractError("invalid_time_precision") from None
-        quality = TimeQuality(mapped.get("time_quality.kind") or ("event" if data.get("event_time") else "unknown"), precision)
+        quality = TimeQuality(kind or ("event" if data.get("event_time") else "unknown"), precision)
+    elif kind not in (None, "") or precision is not None:
+        # A dotted source cannot silently override or be ignored by a nested clock.
+        if isinstance(quality, Mapping):
+            quality = TimeQuality(**quality)
+        if not isinstance(quality, TimeQuality):
+            raise ContractError("invalid_time_quality")
+        if ((kind not in (None, "") and kind != quality.kind)
+                or (precision is not None and precision != quality.precision_ms)):
+            raise ContractError("conflicting_mapped_values")
     data["time_quality"] = quality
     data.setdefault("event_time", None)
     data.setdefault("event_type", "event")
@@ -126,9 +144,13 @@ def normalize_events(rows: Iterable[Mapping], *, column_mapping: Optional[Mappin
     """
     if type(max_rows) is not int or max_rows < 1:
         raise ContractError("invalid_max_rows")
-    column_mapping = {} if column_mapping is None else column_mapping
-    if not isinstance(column_mapping, Mapping) or any(
-        not isinstance(k, str) or not isinstance(v, str) for k, v in column_mapping.items()
+    if column_mapping is not None and not isinstance(column_mapping, Mapping):
+        raise ContractError("invalid_column_mapping")
+    column_mapping = {} if column_mapping is None else dict(column_mapping)
+    if any(
+        not isinstance(target, str) or target not in _MAPPING_TARGETS
+        or not isinstance(source, str) or not source.strip()
+        for target, source in column_mapping.items()
     ):
         raise ContractError("invalid_column_mapping")
     if isinstance(attribute_allowlist, (str, bytes, Mapping)):
@@ -205,21 +227,23 @@ def _read_text(path, max_bytes):
 
 def read_csv(path, *, max_bytes=64 * 1024 * 1024, **kwargs) -> IngestResult:
     text = _read_text(path, max_bytes)
-    reader = csv.DictReader(io.StringIO(text, newline=""))
-    headers = reader.fieldnames
-    if not headers or len(headers) != len(set(headers)):
-        raise ContractError("missing_or_duplicate_csv_headers")
+    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
 
     def rows():
-        try:
-            for row in reader:
-                if None in row or None in row.values():
-                    yield RowDiagnostic(0, "csv_column_count_mismatch")
-                else:
-                    yield row
-        except csv.Error:
-            yield RowDiagnostic(0, "invalid_csv")
-    return normalize_events(rows(), **kwargs)
+        for row in reader:
+            if None in row or None in row.values():
+                yield RowDiagnostic(0, "csv_column_count_mismatch")
+            else:
+                yield row
+
+    try:
+        headers = reader.fieldnames
+        if not headers or any(not h.strip() for h in headers) or len(headers) != len(set(headers)):
+            raise ContractError("missing_or_duplicate_csv_headers")
+        return normalize_events(rows(), **kwargs)
+    except csv.Error:
+        # The parser may have consumed later records. Reject the entire file.
+        raise ContractError("invalid_csv") from None
 
 
 def _unique_object(pairs):
@@ -233,7 +257,9 @@ def read_jsonl(path, *, max_bytes=64 * 1024 * 1024, **kwargs) -> IngestResult:
     text = _read_text(path, max_bytes)
 
     def rows():
-        for line in text.splitlines():
+        # JSON Lines uses LF, possibly preceded by CR. Other Unicode line
+        # separators are legal string content and must reach the JSON parser.
+        for line in io.StringIO(text, newline="\n"):
             try:
                 yield json.loads(line, object_pairs_hook=_unique_object)
             except (ValueError, RecursionError):
