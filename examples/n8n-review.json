@@ -1,0 +1,74 @@
+{
+  "name": "Coactivity | Synthetic review plan (offline)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "292752e4-09e3-5f9e-9b21-5810c4ed3351",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "341e8311-7bce-57f3-a894-87a233b85b68",
+      "name": "Synthetic rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const header = ['review_id','evidence_hash','capability_id','claim_ceiling','event_count','route'];\nconst ready = ['review:' + 'a'.repeat(64), '1'.repeat(64), 'overlap', 'alignment', '3', 'review'];\nconst held = ['review:' + 'b'.repeat(64), '2'.repeat(64), 'overlap', 'none', '0', 'hold'];\nreturn [{json: {snapshot: [header], rows: [ready, held, ready]}}];"
+      }
+    },
+    {
+      "id": "927a4f38-d597-5e4f-8593-437312981c67",
+      "name": "Plan only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Synthetic batch only. A human handles every review or hold.\nconst hold = [{json: {approved: false, route: 'hold', batch: null}}];\nconst inputs = $input.all();\nif (inputs.length !== 1) return hold;\nconst {snapshot, rows} = inputs[0].json;\nconst header = ['review_id','evidence_hash','capability_id','claim_ceiling','event_count','route'];\nif (!Array.isArray(snapshot) || !Array.isArray(snapshot[0]) || !Array.isArray(rows)\n    || !header.every((name, i) => snapshot[0][i] === name)) return hold;\nfunction valid(row) {\n  return Array.isArray(row) && row.length === 6 && row.every(x => typeof x === 'string')\n    && /^review:[a-f0-9]{64}$/.test(row[0]) && /^[a-f0-9]{64}$/.test(row[1])\n    && /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/.test(row[2])\n    && ['none','alignment','repeated_interaction','coordination_candidate'].includes(row[3])\n    && /^(0|[1-9][0-9]*)$/.test(row[4])\n    && (row[5] === 'hold' || (row[5] === 'review' && row[4] !== '0'));\n}\nconst seen = new Map();\nfor (const cells of snapshot.slice(1)) {\n  if (!Array.isArray(cells)) return hold;\n  const row = cells.slice(0, 6);\n  if (!valid(row) || seen.has(row[0])) return hold;\n  seen.set(row[0], row);\n}\nconst fresh = [];\nfor (const row of rows) {\n  if (!valid(row)) return hold;\n  const previous = seen.get(row[0]);\n  if (previous && previous.some((cell, i) => cell !== row[i])) return hold;\n  if (!previous) fresh.push(row);\n  seen.set(row[0], row);\n}\nfresh.sort((a, b) => a[0] < b[0] ? -1 : 1);\nconst start = snapshot.length + 1;\nconst range = \"'Review'!A\" + start + ':F' + (start + fresh.length - 1);\nconst batch = fresh.length ? {valueInputOption: 'RAW',\n  data: [{range, majorDimension: 'ROWS', values: fresh}]} : null;\nconst route = rows.length && rows.every(r => r[5] === 'review') ? 'review' : 'hold';\nreturn [{json: {approved: false, route, batch}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [
+        [
+          {
+            "node": "Synthetic rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic rows": {
+      "main": [
+        [
+          {
+            "node": "Plan only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
