@@ -1,0 +1,103 @@
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import networkx as nx
+import pytest
+
+from coactivity import analyze_events, replay_manifest
+from coactivity.cli import demo_rows, main
+from coactivity.provenance import canonical_json
+from coactivity.schema import ContractError
+
+
+def test_one_call_explains_three_unanimous_incidents():
+    bundle = analyze_events(demo_rows())
+    order = next(result for result in bundle.results if result.capability_id == "CAP-ORDER")
+    assert order.support.episodes == 3 and order.estimate == 1
+    assert order.p_value == order.q_value == 0.25
+    assert order.effect_size == pytest.approx(0.25)
+    assert len(bundle.to_graph()) == 2
+    assert len(bundle.explain(order.result_id)["events"]) == 6
+    assert bundle.evidence_table()[1]["p_value"] == 0.25
+    assert order.claim_ceiling == "alignment"
+
+
+def test_replay_determinism_row_order_and_duplicates():
+    rows = demo_rows()
+    a = analyze_events(rows)
+    b = analyze_events(list(reversed(rows)) + rows)
+    assert canonical_json(a.manifest()) == canonical_json(b.manifest())
+    assert replay_manifest(a.manifest()).manifest() == a.manifest()
+    assert len(b.ingestion.duplicates) == 6
+    with pytest.raises(TypeError):
+        a.parameters["seed"] = 1
+    bad = copy.deepcopy(a.manifest())
+    bad["results"][0]["estimate"] = 400
+    with pytest.raises(ContractError, match="manifest_hash_mismatch"):
+        replay_manifest(bad)
+
+
+def test_changed_fact_missing_clock_and_singleton():
+    rows = demo_rows()
+    for row in rows:
+        row["event_time"] = None
+        row["observed_time"] = "2031-02-05T00:00:00Z"
+        row["time_quality"] = {"kind": "batch"}
+    bundle = analyze_events(rows)
+    assert not bundle.candidates.pairs and not bundle.order.pairs
+    result, = bundle.results
+    assert result.claim_ceiling == "none" and result.estimate is None
+    assert "observation_time_burst" in result.warnings
+    single = analyze_events(demo_rows()[:2])
+    order = next(result for result in single.results if result.capability_id == "CAP-ORDER")
+    assert order.claim_ceiling == "none" and "insufficient_support" in order.warnings
+
+
+def test_cli_and_python_write_same_result(tmp_path, capsys):
+    path = tmp_path / "raw.jsonl"
+    path.write_text("".join(json.dumps(row)+"\n" for row in demo_rows()))
+    output = tmp_path / "cli"
+    assert main(["analyze", str(path), "--output", str(output)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    manifest = json.loads((output/"manifest.json").read_text())
+    assert manifest == analyze_events(demo_rows()).manifest()
+    assert report["accepted_events"] == 6 and report["rejected_rows"] == 0
+    assert main(["replay", str(output/"manifest.json")]) == 0
+    graph = nx.read_graphml(output/"graph.graphml")
+    assert graph.number_of_edges() == 2
+    assert "Full evidence record" in (output/"report.html").read_text()
+    assert main(["demo", "--output", str(output)]) == 2
+
+
+def test_no_first_party_default_export(tmp_path):
+    rows = demo_rows()
+    rows[0]["access_tier"] = "authorized_first_party"
+    bundle = analyze_events(rows)
+    assert all(result.access_tier == "authorized_first_party" for result in bundle.results)
+    for operation in (bundle.to_graph, bundle.manifest, lambda: bundle.write(tmp_path/"export")):
+        with pytest.raises(ContractError, match="export_access_denied"):
+            operation()
+    assert not (tmp_path/"export").exists()
+
+
+def test_cli_redaction_and_entrypoint(tmp_path, capsys):
+    assert main(["analyze", "private-file-name.jsonl", "--output", str(tmp_path/"out")]) == 2
+    assert "private-file-name" not in capsys.readouterr().err
+    assert main(["demo", "--private-value"]) == 2
+    assert "private-value" not in capsys.readouterr().err
+    process = subprocess.run([sys.executable, "-m", "coactivity", "demo", "--output", str(tmp_path/"module")],
+                             check=True, capture_output=True, text=True)
+    assert json.loads(process.stdout)["accepted_events"] == 6
+    assert Path(tmp_path/"module"/"manifest.json").is_file()
+
+
+def test_wider_candidate_window_does_not_select_order_family():
+    a = analyze_events(demo_rows(), window_seconds=1)
+    b = analyze_events(demo_rows(), window_seconds=600)
+    assert not a.candidates.pairs and b.candidates.pairs
+    ao = [result for result in a.results if result.capability_id == "CAP-ORDER"]
+    bo = [result for result in b.results if result.capability_id == "CAP-ORDER"]
+    assert ao == bo
