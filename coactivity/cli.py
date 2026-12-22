@@ -45,13 +45,26 @@ def _coverage(path):
     return coverage_run(**document).to_dict()
 
 
-def _forecast(path, method):
+def _forecast(path, method, calibration_path=None):
     from coactivity.boost import forecast_boosted
     from coactivity.online import forecast_online
 
+    if calibration_path is not None and (method != "rare" or calibration_path == "-"):
+        raise ContractError("expected_rare_calibration_file")
     doc = _document(path, "forecast")
     if not isinstance(doc, dict) or set(doc) != {"actors", "episodes", "as_of"}:
         raise ContractError("expected_public_forecast_document")
+    if method == "rare":
+        from coactivity.rare import RareCalibration, forecast_rare
+
+        mapping = None
+        if calibration_path is not None:
+            data = _document(calibration_path, "calibration")
+            try:
+                mapping = RareCalibration(**data)
+            except TypeError:
+                raise ContractError("invalid_rare_calibration") from None
+        return forecast_rare(**doc, calibration=mapping).to_dict()
     if method == "boosted":
         return forecast_boosted(**doc).to_dict()
     return forecast_online(method=method, **doc).to_dict()
@@ -64,7 +77,9 @@ def main(argv=None):
     coverage.add_argument("input")
     forecast = commands.add_parser("forecast", help="experimental joint forecast for non-personal process signals")
     forecast.add_argument("input", help="public JSON with 64 completed windows, or - for stdin")
-    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted"), default="mixture")
+    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted", "rare"),
+                          default="mixture", help="use rare only for low-incidence processes")
+    forecast.add_argument("--calibration", help="data-only JSON fitted for the rare method")
     analyze = commands.add_parser("analyze", help="analyze local CSV or JSONL")
     analyze.add_argument("input")
     analyze.add_argument("--output", required=True)
@@ -80,7 +95,7 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         if args.command == "forecast":
-            print(json.dumps(_forecast(args.input, args.method), sort_keys=True, allow_nan=False))
+            print(json.dumps(_forecast(args.input, args.method, args.calibration), sort_keys=True, allow_nan=False))
             return 0
         if args.command == "coverage":
             print(json.dumps(_coverage(args.input), sort_keys=True))

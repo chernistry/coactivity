@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Use `coactivity forecast --method rare` or `coactivity.rare.forecast_rare`
+  for low-incidence joint signals. The offline model uses 701 parameters
+  trained on synthetic data. The default remains `mixture`.
+- Fit a local probability adjustment or a smoothed seasonal reference in
+  Python and reuse it with `--calibration`. The forecast checks the model
+  digest, cutoff and observation support.
+- Review [six synthetic controls and two separate eight-site evaluations](research/rare-events.md).
+  The rare model underestimates common events. Historical seasonal rates
+  remain a strong reference.
+
 ## 0.5.0
 
 - Forecast joint presence in the next window with `coactivity forecast`.

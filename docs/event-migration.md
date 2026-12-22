@@ -7,7 +7,7 @@ different meanings. See the [method](method.md) and [compatibility checks](compa
 The [native Jaccard implementation](native.md) is optional. Measure it with
 conversion costs included on your own workloads.
 
-For event logs install Coactivity 0.5.0 in a separate environment. No service,
+For event logs install Coactivity 0.6.0 in a separate environment. No service,
 account or hosted model is required for analysis. Use timezone-aware clocks
 with explicit UTC offsets to disambiguate repeated local times. Map names
 explicitly and check rejected rows before reading results. Keep the bundle

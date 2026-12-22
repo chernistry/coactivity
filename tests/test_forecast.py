@@ -203,3 +203,125 @@ def test_forecast_cli(tmp_path, capsys):
         path.write_text(data)
         assert main(["forecast", str(path)]) == 2
         assert json.loads(capsys.readouterr().err)["error"]
+
+
+def test_rare_reference_and_calibration_cutoff(monkeypatch):
+    from coactivity import rare
+
+    def run_rare(bits, calibration=None):
+        return rare.forecast_rare(
+            history(bits), actors=("a", "b"), as_of=END, calibration=calibration
+        )
+
+    for bits, expected in [
+        ("0" * 64, 0.0033749827496808455),
+        ("1" + "0" * 63, 0.009342398148935303),
+        ("0" * 63 + "1", 0.040851518211712165),
+        ("?0" * 32, 0.00823886978747463),
+        ("0" * 60 + "1" * 4, 0.4167413679333026),
+    ]:
+        assert run_rare(bits).probability == pytest.approx(expected, abs=1e-12)
+    assert run_rare("?" * 33 + "1" * 31).reason == "insufficient_observation"
+    assert run_rare("0" * 56 + "?" * 8).reason == "stale_history"
+    assert run_rare("0" * 57 + "?" * 7).probability is not None
+    data = rare.fit_rare_rate([0] * 32, as_of=END, prior_rate=0.01)
+    assert run_rare("0" * 64, data).probability == pytest.approx(0.3 / 62)
+    assert run_rare("0" * 64, data).model_sha256 != run_rare("0" * 64).model_sha256
+    assert run_rare("?" * 64, data).probability is None
+    future = rare.fit_rare_rate([0] * 32, as_of=END + STEP)
+    with pytest.raises(ContractError, match="future_rare_calibration"):
+        run_rare("0" * 64, future)
+    monkeypatch.setattr(rare, "_DIGEST", "0" * 64)
+    with pytest.raises(ContractError, match="rare_asset_mismatch"):
+        run_rare("0" * 64)
+
+
+def test_rare_monotone_map_and_prior():
+    import numpy as np
+    from coactivity.rare import fit_rare_calibration, fit_rare_rate, RareCalibration
+
+    p = [0.05] * 100 + [0.002] * 100
+    y = [1] * 10 + [0] * 190
+    cal = fit_rare_calibration(p, y, as_of=END)
+    assert cal.slope > 0
+    adjusted = cal.calibrate([0.001, 0.01, 0.1])
+    assert (np.diff(adjusted) > 0).all()
+    assert RareCalibration(**json.loads(json.dumps(cal.to_dict()))) == cal
+    inverse = fit_rare_calibration(p, y[::-1], as_of=END)
+    assert inverse.slope == pytest.approx(0)
+    np.testing.assert_allclose(inverse.calibrate(p), 10.5 / 201)
+    for v in (0, 1):
+        data = [v] * 32
+        m = fit_rare_rate(data, as_of=END)
+        np.testing.assert_allclose(m.calibrate([0.003, 0.006]), (32 * v + 0.5) / 33)
+    with pytest.raises(ContractError):
+        RareCalibration(**{**cal.to_dict(), "model_sha256": "unknown"})
+    with pytest.raises(ContractError):
+        cal.calibrate(np.ma.masked_all(4))
+
+
+@pytest.mark.parametrize(
+    "p,y,prior",
+    [
+        ([0.1] * 31, [0] * 31, None),
+        ([0.1] * 32, [0] * 33, None),
+        ([0.1] * 32, [float("nan")] * 32, None),
+        ([0.1] * 32, [2] * 32, None),
+        ([True] * 32, [0] * 32, None),
+        ([0.1] * 32, [0] * 32, 1.1),
+        ([0.1] * 32, [0] * 32, True),
+        ([0.1] * 32, [0] * 32, "0.2"),
+        ([0.1] * 32, [0] * 32, 10**500),
+        ([0.1] * 32, [0] * 32, float("nan")),
+        ([1.0] * 32, [0] * 32, None),
+        ([0.0] * 32, [0] * 32, None),
+    ],
+)
+def test_bad_rare_calibration(p, y, prior):
+    from coactivity.rare import fit_rare_calibration
+
+    with pytest.raises(ContractError):
+        fit_rare_calibration(p, y, as_of=END, prior_rate=prior)
+
+
+def test_rare_cli(tmp_path, capsys):
+    from coactivity.cli import main
+    from coactivity.rare import forecast_rare, fit_rare_calibration
+
+    payload = dict(actors=["a", "b"], episodes=history("0" * 63 + "1"), as_of=END)
+    path = tmp_path / "past.json"
+    path.write_text(json.dumps(payload, default=lambda d: d.isoformat()))
+    args = ["forecast", str(path), "--method", "rare"]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out) == forecast_rare(**payload).to_dict()
+    cal = fit_rare_calibration([0.002, 0.01] * 32, [0, 1] + [0] * 62, as_of=START)
+    mapping = tmp_path / "map.json"
+    mapping.write_text(json.dumps(cal.to_dict()))
+    tail = ["--calibration", str(mapping)]
+    assert main(args + tail) == 0
+    assert (
+        json.loads(capsys.readouterr().out)
+        == forecast_rare(**payload, calibration=cal).to_dict()
+    )
+    assert main(args[:2] + tail) == 2
+    for text in ("{}", '{"slope":2,"slope":4}', "[]", '{"executable":"ignored"}'):
+        mapping.write_text(text)
+        assert main(args + tail) == 2
+
+
+@pytest.mark.parametrize("label,prior", [(1, 1 - 2**-53), (0, 5e-324)])
+def test_rare_boundary_prior_preserves_finite_odds(label, prior):
+    import warnings
+    from coactivity.rare import fit_rare_rate, fit_rare_calibration
+
+    y = [label] * 32
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        rate = fit_rare_rate(y, as_of=END, prior_rate=prior)
+        mapping = fit_rare_calibration([0.1] * len(y), y, as_of=END, prior_rate=prior)
+    expected = math.log(32 * label + 30 * prior) - math.log(
+        32 * (1 - label) + 30 * (1 - prior)
+    )
+    assert math.isfinite(rate.offset)
+    assert rate.offset == pytest.approx(expected)
+    assert mapping.offset == pytest.approx(expected)

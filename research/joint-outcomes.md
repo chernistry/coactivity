@@ -106,7 +106,7 @@ uses the known probability instead of estimating it from those four hits.
 CLI default. The history estimate is an explicit reference. No automatic
 model switch is learned from these test outcomes.
 
-The next question is whether training on rarer processes and validating
+The [next study](rare-events.md) asks whether training on rarer processes and validating
 calibration on fresh regimes can reduce this bias without losing accuracy
 on changing dynamics. A rolling comparison should also test genuinely new
 sites and more than one training seed.

@@ -11,6 +11,14 @@ weather measurements.
 
 ## Latest experiment
 
+[Training and calibrating a rare-event network](rare-events.md) compares
+a 701-parameter specialist against previous estimators and seasonal rates.
+On 17,535 held-out station days local calibration reduced ECE by 61.2%
+relative to the frozen network. The seasonal rate alone had the lowest
+observed Brier score. The rare model severely underestimates common events.
+
+## Earlier experiments
+
 [Four joint outcomes, two neural networks and a new stress test](joint-outcomes.md)
 reports a Brier score of .09201 for a validation-selected blend on six further
 weather stations. A simple average was close. The packaged synthetic trees
