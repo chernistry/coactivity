@@ -99,9 +99,22 @@ def _field(record, name, default=None):
 
 def _key(record, name, default=None):
     value = _field(record, name, default)
-    if not isinstance(value, str) or not value:
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 4096
+        or any(ord(c) < 32 for c in value)
+    ):
         raise ContractError(f"invalid_{name}")
     return value
+
+
+def _scope(event):
+    return (
+        _key(event, "namespace", "local"),
+        _key(event, "layer", "events"),
+        _key(event, "source_system", "local"),
+    )
 
 
 def _prepare(events: Iterable) -> _Panel:
@@ -114,28 +127,32 @@ def _prepare(events: Iterable) -> _Panel:
     seen = {}
     for event in events:
         n_events += 1
-        context = (
-            _key(event, "namespace", "local"),
-            _key(event, "layer", "events"),
-            _key(event, "source_system", "local"),
-        )
+        context = _scope(event)
         if scope is None:
             scope = context
         elif context != scope:
             raise ContractError("order_requires_one_namespace_layer_and_source")
-        if _field(event, "episode_id") is None:
-            missing += 1
-            warnings.add("missing_episode")
-            continue
-        episode = _key(event, "episode_id")
+        episode = _field(event, "episode_id")
+        if episode is not None:
+            episode = _key(event, "episode_id")
         actor = _key(event, "actor_id")
         key = _key(event, "event_id")
         quality = _field(event, "time_quality")
         if isinstance(quality, Mapping):
-            quality = TimeQuality(**quality)
+            try:
+                quality = TimeQuality(**quality)
+            except TypeError:
+                raise ContractError("invalid_time_quality") from None
         if not isinstance(quality, TimeQuality):
             raise ContractError("invalid_time_quality")
         clock = utc_timestamp(_field(event, "event_time"), nullable=True)
+        identity = (episode, actor, clock, quality)
+        if seen.setdefault(key, identity) != identity:
+            raise ContractError("ambiguous_event_id")
+        if episode is None:
+            missing += 1
+            warnings.add("missing_episode")
+            continue
         if clock is None or quality.kind in (TimeKind.UNKNOWN, TimeKind.BATCH):
             unusable += 1
             warnings.add("unusable_event_time")
@@ -145,9 +162,6 @@ def _prepare(events: Iterable) -> _Panel:
         arrival = _Arrival(
             clock, key, quality.precision_ms or 0, quality.kind == TimeKind.INFERRED
         )
-        identity = (episode, actor, arrival)
-        if seen.setdefault(key, identity) != identity:
-            raise ContractError("ambiguous_event_id")
         previous = episodes[episode].get(actor)
         if previous is not None:
             repeats[episode, actor] += 1
