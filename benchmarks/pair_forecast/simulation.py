@@ -5,16 +5,22 @@ import numpy as np
 REGIMES = ("independent", "shared_clock", "bursts", "switching", "refractory", "echo")
 
 
-def generate(seed, count, begin, length, shift=False):
+def generate(
+    seed, count, begin, length, shift=False, *, periods=None, selective_outage=None
+):
     """Split at the stream level. Test targets are also later in simulated time."""
     rng = np.random.default_rng(seed)
+    if periods is None:
+        periods = [5, 7, 13, 19] if shift else [4, 8, 12, 16]
+    if selective_outage is None:
+        selective_outage = shift
     times = np.arange(begin + length)
     out = []
     for i in range(count):
         group = REGIMES[i % len(REGIMES)]
         phase = rng.uniform(-np.pi, np.pi)
         level = rng.uniform(0.06, 0.58)
-        period = int(rng.choice([5, 7, 13, 19] if shift else [4, 8, 12, 16]))
+        period = int(rng.choice(periods))
         clock = 0.5 + 0.5 * np.cos(2 * np.pi * times / period + phase)
         pa, pb = rng.uniform(0.06, 0.24, 2)
         latent = np.zeros(len(times), dtype=bool)
@@ -43,7 +49,7 @@ def generate(seed, count, begin, length, shift=False):
             both[j] = a[j] and b[j]
         missing_rate = rng.uniform(0.03, 0.42)
         missing = rng.random(len(times)) < missing_rate
-        if shift:
+        if selective_outage:
             missing = missing | (both & (rng.random(len(times)) < 0.35))
         # Both channels have a joint outage. Targets are scored separately
         # against simulator truth, including outcomes masked in later contexts.

@@ -69,7 +69,7 @@ def context(site, day, x):
     return np.column_stack(columns)
 
 
-def fit_ridge(a, y, tr, val):
+def fit_ridge(a, y, tr, val, *, grid=GRID):
     mean = a[tr].mean(0)
     scale = np.maximum(0.01, a[tr].std(0))
     z = np.column_stack([np.ones(len(a)), (a - mean) / scale])
@@ -77,7 +77,7 @@ def fit_ridge(a, y, tr, val):
     yy = y[tr]
     risks = []
     weights = []
-    for penalty in GRID:
+    for penalty in grid:
 
         def objective(w):
             f = xx @ w
@@ -103,7 +103,7 @@ def fit_ridge(a, y, tr, val):
         mean=mean.tolist(),
         scale=scale.tolist(),
         weights=weights[idx].tolist(),
-        penalty=GRID[idx],
+        penalty=grid[idx],
         validation=risks,
     )
 

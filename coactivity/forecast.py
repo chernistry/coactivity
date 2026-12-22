@@ -118,8 +118,31 @@ def forecast_next(
     The caller must use a snapshot available by the cutoff, excluding revisions
     received later. The order of the two signals within a window does not matter.
     """
-    cutoff = utc_timestamp(as_of)
     _unpack(model)
+    return _forecast(
+        episodes,
+        actors=actors,
+        as_of=as_of,
+        namespace=namespace,
+        access_tier=access_tier,
+        descriptor=model,
+        predict=lambda x: _probabilities(model, x),
+    )
+
+
+def _forecast(
+    episodes,
+    *,
+    actors,
+    as_of,
+    namespace,
+    access_tier,
+    descriptor,
+    predict,
+    operation="forecast_next",
+):
+    """Apply the same history, abstention and provenance rules to each estimator."""
+    cutoff = utc_timestamp(as_of)
     run = coverage_run(
         episodes, actors=actors, namespace=namespace, access_tier=access_tier
     )
@@ -151,9 +174,11 @@ def forecast_next(
         reason = "insufficient_observation"
     elif not np.isfinite(x[-8:]).any():
         reason = "stale_history"
-    p = None if reason else float(_probabilities(model, x[None, :])[0])
+    p = None if reason else float(predict(x[None, :])[0])
     rate = None if reason else (k + 0.5) / (n + 1)
-    digest = content_hash(model)
+    if p is not None and not 0 <= p <= 1:
+        raise ContractError("invalid_forecast_probability")
+    digest = content_hash(descriptor)
     result = dict(
         start=cutoff,
         stop=end,
@@ -167,8 +192,8 @@ def forecast_next(
         scope="experimental_nonpersonal_process_signals_only",
     )
     receipt = make_record(
-        "forecast_next",
-        dict(format=model["format"], model=digest, as_of=cutoff),
+        operation,
+        dict(format=descriptor["format"], model=digest, as_of=cutoff),
         [run.snapshot.output_hash],
         result,
         parents=(run.snapshot.provenance_id,),

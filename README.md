@@ -12,6 +12,15 @@ sequences and explore graphs while accounting for shared schedules and
 missing observations. A repeated pattern can reflect an ordinary workflow.
 Timing and similarity alone cannot identify a cause or establish intent.
 
+## Research
+
+[Joint event forecasting](research/README.md) compares recent rates, online
+estimates, a small neural network, Chronos-Bolt and boosted trees. Trees with
+online features had the lowest mean Brier score on four synthetic scenarios
+(.1955). The online mixture won on alternative cycles. Synthetic fine-tuning
+transferred poorly to weather records. We are testing local models on fresh
+stations. [Run the experiments](docs/pair-forecast.md).
+
 ## Try the offline event workflow
 
 Install the base package and run a synthetic example. Analysis and replay

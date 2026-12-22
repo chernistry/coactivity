@@ -7,15 +7,35 @@ identity or intent. Use synthetic or authorized non-personal process signals.
 There is no decision threshold or automatic action. Do not use these experimental
 scores for decisions about people or as evidence about historical events.
 
+[Research results and limitations](../research/README.md)
+
 ## Run a forecast
 
-From the source root, install the package in an isolated Python environment.
+From the source root, install the package in an isolated Python environment
+with `python -m pip install .`. The online methods need no external weights.
+
+```python
+from pathlib import Path
+import json
+from coactivity.online import forecast_online
+
+payload = json.loads(Path("benchmarks/pair_forecast/example.json").read_text())
+for method in ("mixture", "changepoint"):
+    result = forecast_online(method=method, **payload)
+    print(result.probability, result.reason, result.reference_rate)
+```
+
+Each forecast starts from the 64 supplied windows. Missing outcomes do not
+update expert accuracy. The reset hazard and weight sharing still advance.
+A model digest records the method, constants and history length.
+
 The small linear estimator and the neural network trained from scratch work
 with the ordinary Coactivity dependencies. The research folder contains
 the training code. Supply the fitted JSON coefficients separately.
 
 ```sh
-python -m pip install .
+python -m pip install -r benchmarks/pair_forecast/requirements.txt
+python benchmarks/pair_forecast/train.py --out weights
 python benchmarks/pair_forecast/predict.py benchmarks/pair_forecast/example.json weights/linear.json
 python benchmarks/pair_forecast/predict.py benchmarks/pair_forecast/example.json weights/scratch.json
 ```
@@ -78,6 +98,38 @@ the missing sentinel. Compare label digests in the output before comparing
 scores. A reporting day may differ from a UTC day. We compare temperature
 and precipitation on the same station reporting date. We cannot infer the
 ordering or precise overlap of those measurements.
+
+## Additional comparisons
+
+With `B`, `replay` and `bolt` from the complete run above, place four more
+[public station files](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/)
+under `climate/` using filenames `USW00012839.dly`, `USW00023174.dly`,
+`USW00094846.dly` and `USW00014739.dly`. Then run
+
+```sh
+python "$B/check_protocol.py"
+python "$B/check_comparison.py"
+python "$B/check_components.py"
+python "$B/comparison.py" --weights replay --bolt bolt --out replay/comparison.json
+python "$B/components.py" --noaa climate --out replay/components.json
+python "$B/summarize.py" replay > replay/metrics.json
+```
+
+The tree and online comparison can also run alone with
+`python benchmarks/pair_forecast/comparison.py --out comparison.json`.
+It then omits the earlier learned baselines. The summary command needs all
+six complete result files. Compare aggregate scores to the
+[recorded run](../research/metrics.json) with a numerical tolerance. File hashes
+of public station archives may change after the observation period.
+
+For each tree arm, training uses 1,200 streams with up to 12 origins per
+stream. The varied arms use 300 streams per scenario. Validation uses 180
+independent streams per scenario. Two candidate iteration counts (32 and 96)
+are compared by mean validation Brier. Training uses simulator truth even if
+an outcome is later hidden from the observed history. Alternative periods
+are 7, 11, 13 and 19. The component study adds histories of 1, 7, 30 and
+64 days, in order from joint rates to separate binary rates to temperature
+and log-transformed precipitation means. It uses no pretrained weights.
 
 ## Protocol and limitations
 

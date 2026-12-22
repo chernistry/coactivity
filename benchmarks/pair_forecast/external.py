@@ -21,7 +21,8 @@ ORIGIN = date(2010, 1, 1)
 STOP = date(2020, 1, 1)
 
 
-def daily(raw, station, stop=STOP):
+def daily(raw, station, stop=STOP, *, return_channels=False):
+    """Optionally return aligned quality-screened TMAX (°C) and PRCP (mm)."""
     records = {}
     for row in raw.splitlines():
         if len(row) != 269 or row[:11] != station:
@@ -56,6 +57,13 @@ def daily(raw, station, stop=STOP):
             targets.append(1.0)
         else:
             targets.append(np.nan)
+    if return_channels:
+
+        def channel(field):
+            values = [records.get((day, field)) for day in dates]
+            return np.asarray(values, dtype=float) / 10
+
+        return dates, np.asarray(targets), channel("TMAX"), channel("PRCP")
     return dates, np.asarray(targets)
 
 
