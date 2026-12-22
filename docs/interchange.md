@@ -33,8 +33,13 @@ with TemporaryDirectory() as directory:
 ```
 
 These are full-fidelity local snapshots of already normalized records.
-They include all attributes. They materialize the table in memory and accept
-one trusted file at a time. An `.arrow` file uses the Arrow IPC file format.
+They include all attributes. The reader accepts one trusted regular file at
+a time, with a default 64 MiB file limit, one million rows and a 256 MiB
+decoded-data budget. Set `max_bytes`, `max_rows` and `max_decoded_bytes`
+explicitly for larger inputs. It checks Parquet metadata before reading row
+groups and checks each decoded batch before converting it to Python records.
+The Arrow reader must decode an IPC batch to measure its size. These checks
+cannot bound native decoder allocations or total Python memory. An `.arrow` file uses the Arrow IPC file format.
 The writers replace the destination atomically with a private temporary
 file. Keep the parent directory private as well.
 

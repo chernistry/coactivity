@@ -97,3 +97,51 @@ def test_parameterized_duckdb_example(batch):
 
     assert counts_by_actor(batch, "sample") == [("local", "unit-a", 1)]
     assert counts_by_actor(batch, "sample' OR 1=1 --") == []
+
+
+@pytest.mark.parametrize("suffix", [".arrow", ".parquet"])
+def test_reader_rejects_symlinks_and_oversized_inputs(tmp_path, batch, suffix):
+    from coactivity.ingest import InputLimitError
+
+    path = tmp_path / ("data" + suffix)
+    write_events(batch, path)
+    with pytest.raises(InputLimitError, match="input_byte_limit_exceeded"):
+        read_events(path, max_bytes=path.stat().st_size - 1)
+    with pytest.raises(InputLimitError, match="row_limit"):
+        read_events(path, max_rows=1)
+    with pytest.raises(InputLimitError, match="decoded_byte_limit"):
+        read_events(path, max_decoded_bytes=1)
+    with pytest.raises(ContractError, match="invalid_event_read_limit"):
+        read_events(path, max_bytes=True)
+    with pytest.raises(ContractError, match="regular_file"):
+        read_events(path.as_uri())
+    with pytest.raises(ContractError, match="regular_file"):
+        read_events(tmp_path)
+    link = tmp_path / ("link" + suffix)
+    link.symlink_to(path)
+    with pytest.raises(ContractError, match="regular_file"):
+        read_events(link)
+
+
+def test_cumulative_ipc_limits_across_record_batches(tmp_path, batch):
+    table = events_to_arrow(batch)
+    path = tmp_path / "two.arrow"
+    with pa.ipc.new_file(str(path), table.schema) as writer:
+        writer.write_table(table, max_chunksize=1)
+    with pytest.raises(ContractError, match="row_limit"):
+        read_events(path, max_rows=1)
+    with pytest.raises(ContractError, match="decoded_byte_limit"):
+        read_events(path, max_decoded_bytes=table.nbytes - 1)
+    assert read_events(path, max_rows=2) == batch
+
+
+def test_arrow_duplicate_attribute_keys_and_table_limit(batch):
+    table = events_to_arrow(batch)
+    with pytest.raises(ContractError, match="row_limit"):
+        events_from_arrow(table, max_rows=1)
+    position = table.schema.get_field_index("attributes_json")
+    malformed = table.set_column(
+        position, "attributes_json", pa.array(['{"k":1,"k":2}', "{}"])
+    )
+    with pytest.raises(ContractError, match="^duplicate_json_key$"):
+        events_from_arrow(malformed)

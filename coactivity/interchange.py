@@ -7,8 +7,11 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
+import stat
 from tempfile import NamedTemporaryFile
 
+from coactivity.ingest import InputLimitError, _unique_object
 from coactivity.provenance import canonical_json
 from coactivity.schema import SCHEMA_VERSION, AccessTier, ContractError, Event
 
@@ -97,29 +100,62 @@ def events_to_arrow(events: Iterable[Event], *, max_access=AccessTier.PUBLIC):
         raise ContractError("invalid_arrow_value") from None
 
 
-def events_from_arrow(table, *, max_access=AccessTier.PUBLIC) -> tuple[Event, ...]:
-    """Read the exact transport schema. Revalidate each row as an Event."""
-    pa = _arrow()
-    expected = _schema(pa)
+def _check_schema(schema, pa):
     if (
-        not isinstance(table, pa.Table)
-        or not table.schema.equals(expected)
-        or (table.schema.metadata or {}).get(b"coactivity.schema_version")
+        not schema.equals(_schema(pa))
+        or (schema.metadata or {}).get(b"coactivity.schema_version")
         != SCHEMA_VERSION.encode()
     ):
         raise ContractError("unsupported_arrow_schema")
+
+
+def _limits(*limits):
+    if any(type(value) is not int or value < 1 for value in limits):
+        raise ContractError("invalid_event_read_limit")
+
+
+def _decode(batches, max_access, max_rows, max_decoded_bytes):
     events = []
+    decoded = 0
     try:
-        for row in table.to_pylist():
-            row["attributes"] = json.loads(row.pop("attributes_json"))
-            event = Event.from_dict(row)
-            _check_access(event, max_access)
-            events.append(event)
+        for batch in batches:
+            if len(events) + batch.num_rows > max_rows:
+                raise InputLimitError("input_row_limit_exceeded")
+            decoded += batch.nbytes
+            if decoded > max_decoded_bytes:
+                raise InputLimitError("decoded_byte_limit_exceeded")
+            for row in batch.to_pylist():
+                row["attributes"] = json.loads(
+                    row.pop("attributes_json"), object_pairs_hook=_unique_object
+                )
+                event = Event.from_dict(row)
+                _check_access(event, max_access)
+                events.append(event)
     except ContractError:
         raise
-    except (ValueError, TypeError, OverflowError):
+    except (ValueError, TypeError, OverflowError, RecursionError):
         raise ContractError("invalid_arrow_row") from None
     return tuple(events)
+
+
+def events_from_arrow(
+    table,
+    *,
+    max_access=AccessTier.PUBLIC,
+    max_rows=1_000_000,
+    max_decoded_bytes=256 * 1024 * 1024,
+) -> tuple[Event, ...]:
+    """Read the exact transport schema. Revalidate each row as an Event."""
+    _limits(max_rows, max_decoded_bytes)
+    pa = _arrow()
+    if not isinstance(table, pa.Table):
+        raise ContractError("unsupported_arrow_schema")
+    _check_schema(table.schema, pa)
+    if table.num_rows > max_rows:
+        raise InputLimitError("input_row_limit_exceeded")
+    return _decode(
+        table.to_batches(max_chunksize=4096), max_access, max_rows, max_decoded_bytes
+    )
 
 
 def _format(path: Path) -> str:
@@ -149,19 +185,65 @@ def write_events(
         raise ContractError("event_write_failed") from None
 
 
-def read_events(path, *, max_access=AccessTier.PUBLIC) -> tuple[Event, ...]:
-    """Read one local file. No dataset discovery, partition inference or URI access."""
-    path = Path(path)
-    format_name = _format(path)
+def _regular_file(name, flags):
+    return os.open(
+        name, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    )
+
+
+def read_events(
+    path,
+    *,
+    max_access=AccessTier.PUBLIC,
+    max_bytes=64 * 1024 * 1024,
+    max_rows=1_000_000,
+    max_decoded_bytes=256 * 1024 * 1024,
+) -> tuple[Event, ...]:
+    """Read one trusted local file, checking each decoded batch before row conversion."""
+    _limits(max_bytes, max_rows, max_decoded_bytes)
     pa = _arrow()
     try:
-        with path.open("rb") as stream:
+        location = os.fspath(path)
+        path = Path(location)
+        if (
+            location.startswith(("//", "\\"))
+            or (not path.drive and re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", location))
+            or path.is_symlink()
+            or not path.is_file()
+        ):
+            raise ContractError("input_must_be_regular_file")
+        format_name = _format(path)
+        with open(path, "rb", opener=_regular_file) as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise ContractError("input_must_be_regular_file")
+            if info.st_size > max_bytes:
+                raise InputLimitError("input_byte_limit_exceeded")
             if format_name == ".parquet":
                 import pyarrow.parquet as pq
 
-                table = pq.ParquetFile(stream).read()
+                reader = pq.ParquetFile(stream)
+                _check_schema(reader.schema_arrow, pa)
+                meta = reader.metadata
+                if meta.num_rows > max_rows:
+                    raise InputLimitError("input_row_limit_exceeded")
+                if (
+                    sum(
+                        meta.row_group(i).total_byte_size
+                        for i in range(meta.num_row_groups)
+                    )
+                    > max_decoded_bytes
+                ):
+                    raise InputLimitError("decoded_byte_limit_exceeded")
+                batches = reader.iter_batches(batch_size=4096, use_threads=False)
             else:
-                table = pa.ipc.open_file(stream).read_all()
-    except (ValueError, OSError, OverflowError, pa.ArrowException):
+                reader = pa.ipc.open_file(stream)
+                _check_schema(reader.schema, pa)
+                batches = (
+                    reader.get_batch(i) for i in range(reader.num_record_batches)
+                )
+            return _decode(batches, max_access, max_rows, max_decoded_bytes)
+    except ContractError:
+        raise
+    except (TypeError, ValueError, OSError, OverflowError, pa.ArrowException):
         raise ContractError("event_read_failed") from None
-    return events_from_arrow(table, max_access=max_access)
