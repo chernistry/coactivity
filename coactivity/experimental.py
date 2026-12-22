@@ -92,30 +92,41 @@ def role_summary(events):
     events = tuple(events)
     namespace, tier = _scope(events)
     panel = _prepare(events)
-    observations, first, last = defaultdict(list), Counter(), Counter()
-    for members in panel.episodes.values():
+    # _prepare validates scope, event IDs and clocks. The order statistic
+    # uses first arrivals only. Here a returning actor can also be last.
+    by_episode = defaultdict(list)
+    for event in events:
+        if event.episode_id is not None and event.usable_event_time:
+            by_episode[event.episode_id].append(event)
+    offsets, identifiers = defaultdict(list), defaultdict(set)
+    first, last = Counter(), Counter()
+    for episode, members in panel.episodes.items():
         if len(members) < 2:
             continue
-        start = min(value.event_time for value in members.values())
-        end = max(value.event_time for value in members.values())
-        start_precision = max(value.precision_ms for value in members.values() if value.event_time == start)
-        end_precision = max(value.precision_ms for value in members.values() if value.event_time == end)
-        leaders = [actor for actor, value in members.items() if _ordering(value.event_time-start, max(start_precision, value.precision_ms)) == "tie"]
-        trailers = [actor for actor, value in members.items() if _ordering(value.event_time-end, max(end_precision, value.precision_ms)) == "tie"]
+        rows = by_episode[episode]
+        start = min(e.event_time for e in rows)
+        end = max(e.event_time for e in rows)
+        for endpoint, credits in ((start, first), (end, last)):
+            precision = max(e.time_quality.precision_ms or 0 for e in rows if e.event_time == endpoint)
+            actors = {
+                e.actor_id for e in rows
+                if _ordering(e.event_time - endpoint, max(precision, e.time_quality.precision_ms or 0)) == "tie"
+            }
+            for actor in actors:
+                credits[actor] += 1 / len(actors)
         for actor, value in members.items():
-            observations[actor].append(((value.event_time-start).total_seconds(), value.event_id))
-        for actor in leaders:
-            first[actor] += 1/len(leaders)
-        for actor in trailers:
-            last[actor] += 1/len(trailers)
-    warnings = {"roles_relative_to_observed_participants", "missing_participants_can_change_roles", "singleton_episodes_excluded", *panel.warnings}
-    if any(arrival.precision_ms for members in panel.episodes.values() for arrival in members.values()):
+            offsets[actor].append((value.event_time - start).total_seconds())
+        for event in rows:
+            identifiers[event.actor_id].add(event.event_id)
+    warnings = {"roles_relative_to_observed_participants", "missing_participants_can_change_roles",
+                "singleton_episodes_excluded", *panel.warnings}
+    if any(e.time_quality.precision_ms for e in events):
         warnings.add("finite_time_precision")
-    if any(arrival.inferred for members in panel.episodes.values() for arrival in members.values()):
+    if any(e.time_quality.kind == "inferred" for e in events):
         warnings.add("inferred_event_times")
     return tuple(RoleSummary(actor, len(values), first[actor], last[actor],
-        float(median(offset for offset, _ in values)), tuple(sorted(identifier for _, identifier in values)), namespace, tier, tuple(sorted(warnings)))
-        for actor, values in sorted(observations.items()))
+        float(median(values)), tuple(sorted(identifiers[actor])), namespace, tier, tuple(sorted(warnings)))
+        for actor, values in sorted(offsets.items()))
 
 
 @dataclass(frozen=True)

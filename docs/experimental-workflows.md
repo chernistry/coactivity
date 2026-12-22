@@ -7,7 +7,7 @@ unavailable.
 `coactivity.groups.candidate_groups` builds connected and overlapping ego
 groups from the sparse candidate graph. Universal objects have zero IDF and
 do not create candidate edges by default. Density is descriptive; group
-recovery is unmeasured. Use a held-out or fully declared family in
+recovery outside the [synthetic benchmark](discovery-validation.md) is unmeasured. Use a held-out or fully declared family in
 `coactivity.recurrence.group_recurrence` before interpreting recurrence.
 
 `coactivity.experimental.group_evolution` compares adjacent, caller-ordered
@@ -60,3 +60,10 @@ ledger unchanged. A missing event time excludes the whole episode from
 contiguous motifs. A confirmation partition must differ from all named
 discovery partitions. Neither distinct labels nor separate IDs establish
 independence.
+
+First and last credit use all eligible actions. A returning service may
+receive both credits in one episode. Median offsets use its first arrival
+only. A revision is late if either the old or new occurrence falls on or
+before the watermark. The public CLI cannot replay protected bundles.
+Authorized Python callers must pass the appropriate `max_access` to both
+`replay_manifest` and subsequent exports.

@@ -71,3 +71,9 @@ rather than silently include protected observations.
 Existing time-series imports, default preprocessing and tuple returns remain
 available. This additive event path can be rolled back independently. There is
 no release/version bump in this development stack.
+
+The default manifest read and write limit is 64 MiB, including the final LF
+and multi-byte UTF-8 labels. The analysis stops if the evidence alone exceeds
+this budget. Oversized output fails before creating a review directory.
+Choose a smaller, prespecified family or interval for a new analysis and
+record that decision. Splitting a study changes the search family.

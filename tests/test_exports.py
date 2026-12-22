@@ -53,7 +53,7 @@ def edge(event):
             null_model=NullModel(
                 "fixed", preserves=("counts",), assumptions=("uniform",)
             ),
-            search_context=SearchContext(),
+            search_context=SearchContext(correction="by"),
             created_at=event.observed_time,
             software_version="v1",
             estimate=0.78,

@@ -27,6 +27,11 @@ class AccessTier(str, Enum):
     AUTHORIZED_FIRST_PARTY = "authorized_first_party"
 
 
+def _check_namespace_tier(namespace: str, tier: AccessTier) -> None:
+    if namespace == "first_party" and tier != AccessTier.AUTHORIZED_FIRST_PARTY:
+        raise ContractError("first_party_namespace_requires_authorized_access")
+
+
 class TimeKind(str, Enum):
     EVENT = "event"
     INFERRED = "inferred"
@@ -201,9 +206,10 @@ class Event(Record):
             object.__setattr__(self, "access_tier", AccessTier(self.access_tier))
         except ValueError:
             raise ContractError("invalid_access_tier") from None
+        _check_namespace_tier(self.namespace, self.access_tier)
         for name in ("object_ids", "parent_event_ids"):
             values = getattr(self, name)
-            if isinstance(values, (str, bytes)):
+            if isinstance(values, (str, bytes, Mapping)):
                 raise ContractError(f"invalid_{name}")
             values = tuple(sorted({_label(item, name) for item in values}))
             object.__setattr__(self, name, values)
@@ -259,6 +265,7 @@ class ObjectRelation(Record):
             object.__setattr__(self, "access_tier", AccessTier(self.access_tier))
         except ValueError:
             raise ContractError("invalid_access_tier") from None
+        _check_namespace_tier(self.namespace, self.access_tier)
 
 
 @dataclass(frozen=True)
@@ -319,6 +326,31 @@ class SearchContext(Record):
         object.__setattr__(self, "features_tested", _labels(self.features_tested, "features_tested"))
 
 
+_MONTE_CARLO_LABEL = re.compile(r"(?:^|[^a-z0-9])(?:monte[\W_]*carlo|mc)(?:$|[^a-z0-9])", re.I)
+
+
+def _check_sampling_receipt(model: NullModel, seed: Optional[int], p_value: Optional[float]) -> None:
+    params = model.parameters
+    labels = (model.id, params.get("method"), params.get("sampling"))
+    if "draws" not in params and not any(
+        isinstance(label, str) and _MONTE_CARLO_LABEL.search(label) for label in labels
+    ):
+        return
+    draws, hits = params.get("draws"), params.get("exceedances")
+    if (
+        type(draws) is not int or draws < 1
+        or type(hits) is not int or not 0 <= hits <= draws
+        or seed is None
+    ):
+        raise ContractError("invalid_monte_carlo_metadata")
+    if "deterministic_seed" in params:
+        nested = params["deterministic_seed"]
+        if type(nested) is not int or nested != seed:
+            raise ContractError("inconsistent_monte_carlo_seed")
+    if p_value is None or p_value <= 0 or p_value != (hits + 1) / (draws + 1):
+        raise ContractError("monte_carlo_requires_add_one_p_value")
+
+
 @dataclass(frozen=True)
 class EvidenceResult(Record):
     result_id: str
@@ -358,6 +390,7 @@ class EvidenceResult(Record):
             raise ContractError("invalid_evidence_enum") from None
         object.__setattr__(self, "claim_ceiling", ceiling)
         object.__setattr__(self, "access_tier", tier)
+        _check_namespace_tier(self.namespace, tier)
         if not isinstance(self.null_model, NullModel) or not isinstance(self.support, Support) or not isinstance(self.search_context, SearchContext):
             raise ContractError("invalid_evidence_metadata")
         for name in ("estimate", "effect_size", "p_value", "q_value"):
@@ -370,8 +403,13 @@ class EvidenceResult(Record):
                 raise ContractError(f"invalid_{name}")
         if self.p_value is not None and (not self.null_model.preserves or not self.null_model.assumptions):
             raise ContractError("p_value_requires_null_preserves_and_assumptions")
-        if self.q_value is not None and self.p_value is None:
-            raise ContractError("q_value_requires_p_value")
+        if self.q_value is not None:
+            if self.p_value is None:
+                raise ContractError("q_value_requires_p_value")
+            if self.search_context.correction in ("none", "holdout"):
+                raise ContractError("q_value_requires_correction")
+            if self.q_value < self.p_value:
+                raise ContractError("q_value_below_p_value")
         if ceiling == ClaimCeiling.COMMON_MANAGEMENT_CANDIDATE and not (
             tier == AccessTier.AUTHORIZED_FIRST_PARTY and self.namespace == "first_party"
         ):
@@ -380,13 +418,7 @@ class EvidenceResult(Record):
             raise ContractError("automated_coordination_promotion_not_supported")
         if self.deterministic_seed is not None and (type(self.deterministic_seed) is not int or self.deterministic_seed < 0):
             raise ContractError("invalid_seed")
-        if "draws" in self.null_model.parameters:
-            draws = self.null_model.parameters["draws"]
-            b = self.null_model.parameters.get("exceedances")
-            if type(draws) is not int or draws < 1 or type(b) is not int or not 0 <= b <= draws or self.deterministic_seed is None:
-                raise ContractError("invalid_monte_carlo_metadata")
-            if self.p_value is not None and self.p_value != (b + 1) / (draws + 1):
-                raise ContractError("monte_carlo_requires_add_one_p_value")
+        _check_sampling_receipt(self.null_model, self.deterministic_seed, self.p_value)
         if self.confidence_interval is not None:
             ci = tuple(self.confidence_interval)
             if len(ci) != 2 or any(type(x) not in (int, float) or not math.isfinite(x) for x in ci) or ci[0] > ci[1]:

@@ -2,10 +2,69 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from coactivity.core.stats_utils import validate_integer
-from coactivity.schema import ContractError, NullModel, Record, SearchContext
+from coactivity.schema import (
+    AccessTier,
+    ContractError,
+    NullModel,
+    Record,
+    SearchContext,
+)
+
+
+def _field(record, name, default=None):
+    if isinstance(record, Mapping):
+        return record.get(name, default)
+    return getattr(record, name, default)
+
+
+def _key(record, name, default=None):
+    value = _field(record, name, default)
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 4096
+        or any(ord(c) < 32 for c in value)
+    ):
+        raise ContractError(f"invalid_{name}")
+    return value
+
+
+class InputScope:
+    """Accumulate the strictest classification before any eligibility filters."""
+
+    _levels = (
+        AccessTier.PUBLIC,
+        AccessTier.ENRICHED_PUBLIC,
+        AccessTier.AUTHORIZED_FIRST_PARTY,
+    )
+
+    def __init__(self, mismatch_code):
+        self._mismatch_code = mismatch_code
+        self._context = None
+        self.namespace = "local"
+        self.access_tier = AccessTier.PUBLIC
+
+    def include(self, event):
+        context = (
+            _key(event, "namespace", "local"),
+            _key(event, "layer", "events"),
+            _key(event, "source_system", "local"),
+        )
+        if self._context is not None and context != self._context:
+            raise ContractError(self._mismatch_code)
+        raw = _field(event, "access_tier", AccessTier.PUBLIC)
+        if not isinstance(raw, str) or raw not in self._levels:
+            raise ContractError("invalid_access_tier")
+        if context[0] == "first_party" and raw != AccessTier.AUTHORIZED_FIRST_PARTY:
+            raise ContractError("first_party_namespace_requires_authorized_access")
+        self._context = context
+        self.namespace = context[0]
+        if self._levels.index(raw) > self._levels.index(self.access_tier):
+            self.access_tier = AccessTier(raw)
 
 
 def bounded_integer(value, name, maximum, minimum=1):

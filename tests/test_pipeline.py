@@ -152,3 +152,71 @@ def test_graph_file_keeps_isolated_actors(tmp_path):
     bundle.write(tmp_path/"isolates")
     graph = nx.read_graphml(tmp_path/"isolates"/"graph.graphml")
     assert set(graph.nodes) == {"dispatch", "queue"} and not graph.edges
+
+
+def test_written_manifest_always_fits_replay_limit(tmp_path, monkeypatch):
+    from coactivity import pipeline
+    rows = demo_rows()
+    rows[0]["actor_id"] = "café"
+    bundle = analyze_events(rows)
+    size = len((canonical_json(bundle.manifest()) + "\n").encode("utf-8"))
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", size - 1)
+    with pytest.raises(pipeline.InputLimitError, match="manifest_byte_limit"):
+        bundle.write(tmp_path / "oversize")
+    assert not (tmp_path / "oversize").exists()
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", size)
+    bundle.write(tmp_path / "fits")
+    manifest = pipeline.load_manifest(tmp_path / "fits" / "manifest.json", max_bytes=size)
+    assert replay_manifest(manifest).manifest() == bundle.manifest()
+    monkeypatch.setattr(pipeline, "MAX_MANIFEST_BYTES", 1)
+    with pytest.raises(pipeline.InputLimitError, match="manifest_byte_limit"):
+        analyze_events(rows)
+
+
+def test_replay_requires_explicit_access_before_recomputation(tmp_path, capsys):
+    from coactivity.schema import AccessTier
+    rows = demo_rows()
+    rows[0]["access_tier"] = "authorized_first_party"
+    bundle = analyze_events(rows)
+    tier = AccessTier.AUTHORIZED_FIRST_PARTY
+    manifest = bundle.manifest(max_access=tier)
+    with pytest.raises(ContractError, match="export_access_denied"):
+        replay_manifest(manifest)
+    assert replay_manifest(manifest, max_access=tier).manifest(max_access=tier) == manifest
+    path = tmp_path / "input.json"
+    path.write_text(canonical_json(manifest))
+    assert main(["replay", str(path)]) == 2
+    output = capsys.readouterr()
+    assert not output.out and json.loads(output.err) == {"error": "export_access_denied"}
+
+
+@pytest.mark.parametrize("kind", [False, 0, [], {}])
+def test_invalid_dotted_clocks_are_quarantined(kind):
+    row = dict(demo_rows()[0], **{"time_quality.kind": kind, "time_quality.precision_ms": 0})
+    bundle = analyze_events([row])
+    assert len(bundle.ingestion.rejected) == 1 and not bundle.ingestion.events
+
+
+def test_order_note_is_escaped_and_does_not_cherry_pick(tmp_path):
+    rows = demo_rows()
+    for row in rows:
+        if row["actor_id"] == "dispatch":
+            row["actor_id"] = "<dispatch>"
+    analyze_events(rows).write(tmp_path / "one")
+    report = (tmp_path / "one" / "report.html").read_text()
+    assert "&lt;dispatch&gt; preceded queue in 3 of 3" in report
+    assert "<dispatch>" not in report and "p = 0.25" in report
+    rows += [dict(row, actor_id="monitor", event_id="extra-" + row["event_id"]) for row in rows[::2]]
+    analyze_events(rows).write(tmp_path / "many")
+    assert '<aside class="finding">' not in (tmp_path / "many" / "report.html").read_text()
+
+
+def test_undirected_edge_order_cannot_reverse_the_observed_order():
+    from coactivity.exports import EvidenceEdge, offline_html
+    bundle = analyze_events(demo_rows())
+    result = next(r for r in bundle.results if r.capability_id == "CAP-ORDER")
+    reversed_edge = EvidenceEdge("queue", "dispatch", result)
+    html = offline_html([reversed_edge], bundle.ingestion.events)
+    assert "dispatch preceded queue in 3 of 3" in html
+    unrelated = EvidenceEdge("queue", "other", result)
+    assert " preceded " not in offline_html([unrelated], bundle.ingestion.events)

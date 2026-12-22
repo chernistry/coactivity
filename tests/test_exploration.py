@@ -79,3 +79,13 @@ def test_incomplete_episode_cannot_create_a_contiguous_motif():
     motif, = sequence_motifs([*events, hole])
     assert len(motif.episode_ids) == 2 and hole.episode_id not in motif.episode_ids
     assert not sequence_motifs([*events, hole], min_support=3)
+
+
+def test_returning_actor_can_finish_without_inflating_episode_count():
+    a, b = normalize_events(demo_rows()[:2]).events
+    later = replace(a, event_time="2031-02-01T10:09:00Z", event_id="again")
+    first, second = role_summary([later, a, b])
+    assert first.episodes == second.episodes == 1
+    assert first.first_credit == first.last_credit == 1
+    assert second.last_credit == 0 and set(first.event_ids) == {"again", a.event_id}
+    assert first.median_offset_seconds == 0

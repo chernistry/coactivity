@@ -11,6 +11,9 @@ from typing import Optional
 import numpy as np
 
 from coactivity._reference import (
+    InputScope,
+    _field,
+    _key,
     check_work,
     exact_size,
     reference_budget,
@@ -18,8 +21,14 @@ from coactivity._reference import (
     sampling_parameters,
 )
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
-from coactivity.order import _adjust, _field, _key, _scope
-from coactivity.schema import ContractError, NullModel, Record, SearchContext
+from coactivity.order import _adjust
+from coactivity.schema import (
+    AccessTier,
+    ContractError,
+    NullModel,
+    Record,
+    SearchContext,
+)
 
 
 @dataclass(frozen=True)
@@ -27,6 +36,8 @@ class GroupEpisode(Record):
     episode_id: str
     # One lexically first representative event per actor in group order.
     event_ids: tuple[str, ...]
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 @dataclass(frozen=True)
@@ -44,6 +55,8 @@ class RecurrenceResult(Record):
     exceedances: Optional[int] = None
     null_model: Optional[NullModel] = None
     search_context: Optional[SearchContext] = None
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
     @property
     def event_ids(self) -> tuple[str, ...]:
@@ -70,6 +83,8 @@ class RecurrenceRun(Record):
     requested_draws: int
     random_state: Optional[int]
     warnings: tuple[str, ...]
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 def _group(values):
@@ -82,15 +97,12 @@ def _group(values):
 
 
 def _membership(events):
-    scope, seen, episodes = None, {}, defaultdict(dict)
+    scope = InputScope("recurrence_requires_one_namespace_layer_and_source")
+    seen, episodes = {}, defaultdict(dict)
     count = missing = repeats = 0
     totals = defaultdict(int)
     for event in events:
-        context = _scope(event)
-        if scope is None:
-            scope = context
-        elif scope != context:
-            raise ContractError("recurrence_requires_one_namespace_layer_and_source")
+        scope.include(event)
         count += 1
         actor, key = _key(event, "actor_id"), _key(event, "event_id")
         episode = _field(event, "episode_id")
@@ -113,6 +125,7 @@ def _membership(events):
         count,
         missing,
         repeats,
+        scope,
     )
 
 
@@ -204,7 +217,7 @@ def group_recurrence(
     groups = tuple(sorted(_group(group) for group in groups))
     if len(groups) != len(set(groups)):
         raise ContractError("duplicate_group")
-    episodes, totals, count, missing, duplicates = _membership(events)
+    episodes, totals, count, missing, duplicates, scope = _membership(events)
     sizes = tuple((key, len(values)) for key, values in episodes.items())
     slots = sum(value for _, value in sizes)
     size = exact_size((slots,), limit)
@@ -222,7 +235,12 @@ def group_recurrence(
         warnings.add("discovery_only")
     for group in groups:
         evidence = tuple(
-            GroupEpisode(key, tuple(members[a] for a in group))
+            GroupEpisode(
+                key,
+                tuple(members[a] for a in group),
+                scope.namespace,
+                scope.access_tier,
+            )
             for key, members in episodes.items()
             if all(a in members for a in group)
         )
@@ -235,6 +253,8 @@ def group_recurrence(
                 evidence,
                 "recurrent" if n >= minimum else "insufficient_support",
                 () if n >= minimum else ("insufficient_support",),
+                namespace=scope.namespace,
+                access_tier=scope.access_tier,
             )
         )
     method, attempts, accepted, family = "not_tested", 0, 0, 0
@@ -313,6 +333,8 @@ def group_recurrence(
         budget,
         seed if method in ("monte_carlo", "exhausted") else None,
         warnings,
+        scope.namespace,
+        scope.access_tier,
     )
 
 

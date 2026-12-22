@@ -11,6 +11,9 @@ from typing import Optional
 import numpy as np
 
 from coactivity._reference import (
+    InputScope,
+    _field,
+    _key,
     check_work,
     exact_size,
     reference_budget,
@@ -19,8 +22,8 @@ from coactivity._reference import (
     sampling_parameters,
 )
 from coactivity.core.stats_utils import validate_fdr_method, validate_integer
-from coactivity.order import _adjust, _field, _key, _scope
-from coactivity.schema import ContractError, Record
+from coactivity.order import _adjust
+from coactivity.schema import AccessTier, ContractError, Record
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,8 @@ class MarginEvidence(Record):
     object_id: str
     event_a_ids: tuple[str, ...]
     event_b_ids: tuple[str, ...]
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,8 @@ class MarginResult(PairTestRecord):
     status: str
     warnings: tuple[str, ...]
     null: str = "uniform_labeled_count_margins"
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
     def __post_init__(self):
         self._record_test(
@@ -91,6 +98,8 @@ class MarginRun(Record):
     candidate_pairs: int
     family_size: int
     warnings: tuple[str, ...]
+    namespace: str = "local"
+    access_tier: AccessTier = AccessTier.PUBLIC
 
 
 def _one_object(event):
@@ -115,15 +124,12 @@ def _observations(events, actor_ids):
             if actor in universe:
                 raise ContractError("duplicate_actor")
             universe.add(actor)
-    seen, scope = {}, None
+    seen = {}
+    scope = InputScope("margins_require_one_namespace_layer_and_source")
     links = defaultdict(lambda: defaultdict(list))
     repeats = missing = 0
     for event in events:
-        context = _scope(event)
-        if scope is None:
-            scope = context
-        elif context != scope:
-            raise ContractError("margins_require_one_namespace_layer_and_source")
+        scope.include(event)
         actor = _key(event, "actor_id")
         if actor_ids is not None and actor not in universe:
             raise ContractError("actor_outside_universe")
@@ -143,7 +149,7 @@ def _observations(events, actor_ids):
         actor: {obj: tuple(sorted(ids)) for obj, ids in links[actor].items()}
         for actor in sorted(universe)
     }
-    return evidence, repeats, missing
+    return evidence, repeats, missing, scope
 
 
 def _scores(rows, cols, shape, upper, metric):
@@ -198,7 +204,7 @@ def margin_run(
     seed = validate_integer(random_state, "random_state", minimum=0)
     max_pairs = bounded_integer(max_pairs, "max_pairs", 100_000)
     max_cells = bounded_integer(max_cells, "max_cells", 2_000_000)
-    links, repeats, missing = _observations(events, actor_ids)
+    links, repeats, missing, scope = _observations(events, actor_ids)
     actors = tuple(links)
     objects = sorted({obj for actor in actors for obj in links[actor]})
     n, m = len(actors), len(objects)
@@ -239,7 +245,9 @@ def margin_run(
     warnings = ("missing_object",) if missing else ()
     for k, ((a, na), (b, nb)) in enumerate(combinations(actor_totals, 2)):
         evidence = tuple(
-            MarginEvidence(obj, links[a][obj], links[b][obj])
+            MarginEvidence(
+                obj, links[a][obj], links[b][obj], scope.namespace, scope.access_tier
+            )
             for obj in sorted(links[a].keys() & links[b].keys())
         )
         active = bool(na and nb)
@@ -262,6 +270,8 @@ def margin_run(
                 exceedances=int(hits[k]) if active else None,
                 random_state=seed if active and add else None,
                 evidence=evidence,
+                namespace=scope.namespace,
+                access_tier=scope.access_tier,
                 status="tested" if active else "inactive_actor",
                 warnings=warnings if active else warnings + ("zero_actor_total",),
             )
@@ -276,4 +286,6 @@ def margin_run(
         len(pairs),
         family,
         warnings,
+        scope.namespace,
+        scope.access_tier,
     )
