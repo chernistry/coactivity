@@ -17,7 +17,7 @@ class BinaryCounts:
     support: np.ndarray
 
 
-def _binary_activity(values: np.ndarray) -> tuple[np.ndarray, Optional[np.ndarray]]:
+def _validated_values(values: np.ndarray) -> np.ndarray:
     values = np.asarray(values)
     if values.ndim != 2:
         raise ValueError("values must be a two-dimensional time-by-series array")
@@ -26,6 +26,11 @@ def _binary_activity(values: np.ndarray) -> tuple[np.ndarray, Optional[np.ndarra
     if np.isinf(values).any():
         raise ValueError("values must be finite or NaN")
 
+    return values
+
+
+def _binary_activity(values: np.ndarray) -> tuple[np.ndarray, Optional[np.ndarray]]:
+    values = _validated_values(values)
     missing = np.isnan(values)
     active = np.asarray(values != 0, dtype=np.float64, order="C")
     if not missing.any():
@@ -99,20 +104,7 @@ def jaccard_permutation_counts(
     """
     active, usable = _binary_activity(values)
     length, n_series = active.shape
-    shifts = np.asarray(shifts)
-    multiplicities = np.asarray(multiplicities)
-    if shifts.ndim != 1 or shifts.shape != multiplicities.shape:
-        raise ValueError("shifts and multiplicities must be aligned vectors")
-    if shifts.size:
-        if shifts.dtype.kind not in "iu" or multiplicities.dtype.kind not in "iu":
-            raise TypeError("shifts and multiplicities must be integers")
-        if np.any((shifts < 0) | (shifts >= length)):
-            raise ValueError("shifts must be in [0, length)")
-        if np.any(multiplicities <= 0):
-            raise ValueError("multiplicities must be positive")
-    draws = sum(map(int, multiplicities))
-    if draws > np.iinfo(np.int64).max:
-        raise OverflowError("total multiplicity exceeds the int64 count range")
+    shifts, multiplicities, draws = _validated_shifts(length, shifts, multiplicities)
 
     row, column = np.triu_indices(n_series, k=1)
     complete_pairs = np.ones(row.size, dtype=bool)
@@ -156,3 +148,21 @@ def jaccard_permutation_counts(
         exceedances += (intersections[row, column] >= observed) * weight
     counts[eligible_idx[positive]] = exceedances
     return counts, eligible
+
+
+def _validated_shifts(length: int, shifts: np.ndarray, multiplicities: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
+    shifts = np.asarray(shifts)
+    multiplicities = np.asarray(multiplicities)
+    if shifts.ndim != 1 or shifts.shape != multiplicities.shape:
+        raise ValueError("shifts and multiplicities must be aligned vectors")
+    if shifts.size:
+        if shifts.dtype.kind not in "iu" or multiplicities.dtype.kind not in "iu":
+            raise TypeError("shifts and multiplicities must be integers")
+        if np.any((shifts < 0) | (shifts >= length)):
+            raise ValueError("shifts must be in [0, length)")
+        if np.any(multiplicities <= 0):
+            raise ValueError("multiplicities must be positive")
+    draws = sum(map(int, multiplicities))
+    if draws > np.iinfo(np.int64).max:
+        raise OverflowError("total multiplicity exceeds the int64 count range")
+    return shifts, multiplicities, draws

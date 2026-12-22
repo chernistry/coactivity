@@ -72,3 +72,23 @@ selecting a subset of favorable candidates requires a separate design.
 The [small-input tests](../tests/test_order.py) enumerate every fair sign
 assignment through nine episodes. They check the two-sided tails and null
 expectations without calling a binomial test as the oracle.
+
+Both order and conditional latency count one comparison per pair per shared
+episode before ties. Large episodes can create quadratically many pairs.
+The default `max_comparisons=500_000` rejects the entire run before allocating
+pair records if the total exceeds that limit. No candidate is silently dropped.
+The number of resampled comparisons also depends on the reference budget.
+
+## Statistical receipts
+
+The raw pair and group records from the order, conditional latency, count
+margin and recurrence modules include a typed `null_model` and
+`search_context`. Both travel with each record in `to_dict()`, including
+inside the serialized run. They name the preserved quantities, assumptions,
+tested feature, selection stage, adjusted family size and correction. A
+Monte Carlo reference also records the PCG64 seed, draws and inclusive
+exceedances. An exact enumeration records its denominator separately.
+These fields can be supplied directly to an `EvidenceResult`. The caller
+still needs to attach the input provenance, software version, access tier
+and allowed interpretation. A reference record cannot verify the design
+or the independence of a declared holdout.

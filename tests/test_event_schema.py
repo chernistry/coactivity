@@ -54,6 +54,19 @@ def test_bad_clock_redacted(bad):
     assert "secret" not in str(error.value)
 
 
+def test_submicrosecond_timestamps_rejected_explicitly():
+    import pandas as pd
+    for value in ("2031-02-01T10:00:00.000000999Z", "2031-02-01T10:00:00,000000999Z", pd.Timestamp("2031-02-01T10:00:00.000000999Z")):
+        with pytest.raises(ContractError, match="microsecond"):
+            event(event_time=value)
+
+
+@pytest.mark.parametrize("label", ["  ", "\ud800", "\uffff", "\ufdef"])
+def test_invalid_export_labels_are_quarantined_at_schema(label):
+    with pytest.raises(ContractError):
+        event(actor_id=label)
+
+
 def test_dst_gap_and_repeated_hour():
     with pytest.raises(ContractError):
         utc_timestamp(datetime(2031, 3, 9, 2, 30, tzinfo=ZoneInfo("America/New_York")))

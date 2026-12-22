@@ -72,8 +72,12 @@ def inspect_pair(result, events, destination):
     return offline_html(edges, events)
 ```
 
-The HTML string contains a self-contained report with native disclosure
-controls. It requires no scripts or external assets. It rejects missing
+The HTML string contains a self-contained association graph, UTC timeline
+and expandable evidence records. The graph groups parallel results by actor
+pair. It shows up to 32 actors and 200 results. The timeline shows up to 200
+events with usable clocks. Larger views switch to explicit summaries. Complete
+event tables and edge records remain available, with unknown and batch clocks
+listed separately. The report requires no scripts or external assets. It rejects missing
 references, duplicate event keys and evidence that understates an event's
 access tier. The report omits event attributes but includes the full evidence
 record. Review null parameters, warnings and local labels before sharing.

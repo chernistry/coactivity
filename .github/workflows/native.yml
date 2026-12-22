@@ -1,0 +1,65 @@
+name: Native tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.92.0
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - name: Check independent Rust core and bindings
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
+          cargo fetch --locked --manifest-path native/Cargo.toml
+          cargo fmt --manifest-path native/Cargo.toml --all --check
+          cargo test --locked --manifest-path rust/coactivity-core/Cargo.toml
+          for manifest in rust/coactivity-core/Cargo.toml native/Cargo.toml; do
+            cargo clippy --manifest-path "$manifest" --locked --all-targets -- -D warnings
+          done
+      - name: Exercise the fallback without a compiled module
+        run: |
+          uv sync --locked --extra test
+          .venv/bin/python -c 'from coactivity import native; assert not native.available()'
+          .venv/bin/python -m pytest -q tests/test_native.py
+      - name: Build an ABI3 wheel and rebuild offline from the source archive
+        run: |
+          uv pip install maturin==1.16.0
+          source .venv/bin/activate
+          export TMPDIR="$RUNNER_TEMP"
+          export UV_CACHE_DIR="$RUNNER_TEMP/rebuild-cache"
+          export RUSTFLAGS="--remap-path-prefix=$TMPDIR=build --remap-path-prefix=$HOME=home --remap-path-prefix=$PWD=."
+          export CARGO_NET_OFFLINE=true
+          (cd native && maturin build --release --locked --out "$RUNNER_TEMP/native")
+          (cd native && maturin sdist --out "$RUNNER_TEMP/native")
+          uv build --offline --no-build-isolation --wheel --python "$VIRTUAL_ENV/bin/python" \
+            --out-dir "$RUNNER_TEMP/rebuilt" "$RUNNER_TEMP"/native/*.tar.gz
+          python scripts/check_native_build.py "$RUNNER_TEMP"/native/*.tar.gz \
+            "$RUNNER_TEMP"/native/*.whl "$RUNNER_TEMP"/rebuilt/*.whl
+      - name: Require the extension and compare both wheels to the reference
+        run: |
+          for wheel in "$RUNNER_TEMP"/native/*.whl "$RUNNER_TEMP"/rebuilt/*.whl; do
+            uv pip install --reinstall --no-deps "$wheel"
+            .venv/bin/python -c 'from coactivity.native import resolve_backend; resolve_backend("rust")'
+            .venv/bin/python -m pytest -q tests/test_native.py tests/test_overlap_engine.py tests/test_inference_results.py
+          done

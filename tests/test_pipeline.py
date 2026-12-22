@@ -77,7 +77,8 @@ def test_no_first_party_default_export(tmp_path):
     rows[0]["access_tier"] = "authorized_first_party"
     bundle = analyze_events(rows)
     assert all(result.access_tier == "authorized_first_party" for result in bundle.results)
-    for operation in (bundle.to_graph, bundle.manifest, lambda: bundle.write(tmp_path/"export")):
+    for operation in (bundle.to_graph, bundle.manifest, bundle.evidence_table,
+                      lambda: bundle.explain(bundle.results[0].result_id), lambda: bundle.write(tmp_path/"export")):
         with pytest.raises(ContractError, match="export_access_denied"):
             operation()
     assert not (tmp_path/"export").exists()
@@ -101,3 +102,53 @@ def test_wider_candidate_window_does_not_select_order_family():
     ao = [result for result in a.results if result.capability_id == "CAP-ORDER"]
     bo = [result for result in b.results if result.capability_id == "CAP-ORDER"]
     assert ao == bo
+
+
+def test_direct_ingestion_does_not_bypass_limits():
+    from coactivity.ingest import IngestResult, InputLimitError, normalize_events
+    ingest = normalize_events(demo_rows())
+    with pytest.raises(InputLimitError):
+        analyze_events(ingest, max_rows=1)
+    with pytest.raises(ContractError, match="unique_event_ids"):
+        analyze_events(IngestResult(ingest.events*2, (), (), (), 12))
+    with pytest.raises(ValueError, match="comparison"):
+        analyze_events(ingest, window_seconds=0, max_comparisons=1)
+
+
+def test_rehashed_malformed_manifest_is_typed_error():
+    from coactivity.provenance import content_hash
+    manifest = analyze_events(demo_rows()).manifest()
+    manifest.pop("events")
+    manifest["content_hash"] = content_hash({k: v for k, v in manifest.items() if k != "content_hash"})
+    with pytest.raises(ContractError, match="invalid_manifest_fields"):
+        replay_manifest(manifest)
+
+
+def test_pipeline_minimum_is_validated_without_raw_errors():
+    import numpy as np
+    for value in (0, True, "private-value"):
+        with pytest.raises(ContractError, match="invalid_min_support"):
+            analyze_events(demo_rows(), min_support=value)
+    assert analyze_events(demo_rows(), min_support=np.int64(2)).manifest()
+
+
+def test_untrusted_replay_cannot_expand_resource_limits():
+    from coactivity.provenance import content_hash
+    manifest = analyze_events(demo_rows()).manifest()
+    manifest["parameters"]["max_comparisons"] = 10**1000
+    manifest["content_hash"] = content_hash({k: v for k, v in manifest.items() if k != "content_hash"})
+    with pytest.raises(ContractError, match="comparison_limit"):
+        replay_manifest(manifest)
+    with pytest.raises(ContractError, match="invalid_window"):
+        analyze_events(demo_rows(), window_seconds=10**1000)
+
+
+def test_graph_file_keeps_isolated_actors(tmp_path):
+    rows = demo_rows()
+    for row in rows:
+        row["event_time"] = None
+        row["time_quality"] = {"kind": "batch"}
+    bundle = analyze_events(rows)
+    bundle.write(tmp_path/"isolates")
+    graph = nx.read_graphml(tmp_path/"isolates"/"graph.graphml")
+    assert set(graph.nodes) == {"dispatch", "queue"} and not graph.edges

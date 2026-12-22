@@ -4,6 +4,7 @@
 
 use std::fmt;
 pub mod events;
+pub mod overlap;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {

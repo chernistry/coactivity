@@ -144,3 +144,20 @@ def test_arguments_validated_on_empty_input():
         order_run([], min_support=True)
     with pytest.raises(ValueError, match="fdr_method"):
         order_run([], fdr_method="invalid")
+
+
+def test_mapping_errors_are_redacted_even_for_excluded_ids():
+    original = event("a", "e", 1).to_dict()
+    with pytest.raises(ContractError, match="invalid_time_quality"):
+        order_run([dict(original, time_quality={"unexpected": "value"})])
+    with pytest.raises(ContractError, match="ambiguous_event_id"):
+        order_run([original, dict(original, episode_id=None)])
+    with pytest.raises(ContractError, match="ambiguous_event_id"):
+        order_run([dict(original, time_quality={"kind": "batch"}), original])
+
+
+def test_comparison_limit_rejects_whole_family_before_adjustment():
+    records = paired(2, 1) + [event("c", "0", 4)]
+    assert len(order_consistency(records, max_comparisons=4)) == 3
+    with pytest.raises(ContractError, match="comparison_limit"):
+        order_run(records, max_comparisons=3)
