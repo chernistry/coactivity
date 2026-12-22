@@ -5,7 +5,7 @@ sequences and explore graphs while accounting for shared schedules and missing
 observations. Each test states which schedules or other alternatives it
 actually accounts for; a small p-value is not evidence of intent.
 
-From an installed checkout, run the entirely offline service example:
+With Coactivity 0.3.0 installed, run the entirely offline service example:
 
 ```sh
 coactivity demo --output service-review
@@ -69,8 +69,8 @@ First-party inputs taint the entire bundle's access tier; default exports fail
 rather than silently include protected observations.
 
 Existing time-series imports, default preprocessing and tuple returns remain
-available. This additive event path can be rolled back independently. There is
-no release/version bump in this development stack.
+available. This additive event path can be rolled back independently. Keep the
+original Python environment and package version for replay.
 
 The default manifest read and write limit is 64 MiB, including the final LF
 and multi-byte UTF-8 labels. The analysis stops if the evidence alone exceeds

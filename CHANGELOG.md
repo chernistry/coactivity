@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.0
+
+- Analyze unsorted event CSV and JSONL through the Python API or CLI. Open
+  a self-contained graph and timeline, inspect source events and repeat
+  calculations from a versioned manifest. Preserve occurrence, observation
+  and import times separately. Review files include accepted events.
+- Compare repeated order with a fair-sign reference and conditional response
+  delays. Check complete observation intervals and predeclared schedule
+  regimes. Correct across all declared pairs and window widths.
+- Evaluate repeated binary memberships with exact margins, rank closed
+  blocks for review and track changes across overlapping groups. Compare
+  prespecified sequence motifs within workflow slots and obtain a set of
+  plausible seasonal change locations, including no change.
+- Review repeated text and supplied media features alongside source and
+  template information. Model explicit process steps and late corrections.
+  Compare relay and broadcast predictions as an experimental diagnostic.
+  These methods do not establish copying, responsibility or causality.
+- Use optional Arrow and Parquet transport on Python 3.10+ with PyArrow
+  23.0.1 or newer. The base package retains Python 3.9 support. Test the
+  optional local Rust extension for packed Jaccard computations. The Python
+  reference and existing time-series imports remain available.
+- See the [migration guide](docs/event-migration.md) and
+  [walkthrough](docs/event-walkthrough.md). Keep prior environments for
+  exact replay. A new manifest can require a different software version.
+
 ## 0.2.0
 
 - Added `jaccard_perm_result` and `crosscorr_perm_result` for same-run statistics,
