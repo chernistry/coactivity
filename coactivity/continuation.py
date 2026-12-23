@@ -1,0 +1,207 @@
+"""One-year continuation calibration for comparable daily process signals.
+
+Estimate repeat risk from training transitions only. Retain the direct
+joint prediction for onsets, warm months and poorly supported peers.
+"""
+
+from __future__ import annotations
+
+from calendar import monthrange
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+
+from . import channels
+from .forecast import LENGTH, _forecast
+from .provenance import content_hash
+from .schema import ContractError, Record, _label, utc_timestamp
+
+_FORMAT = "pair-continuation-v1"
+_DAY = timedelta(days=1)
+
+
+def _check_cut(cut):
+    if cut.year < 3 or cut != datetime(cut.year, 1, 1, tzinfo=timezone.utc):
+        raise ContractError("expected_january_cutoff")
+
+
+@dataclass(frozen=True)
+class Transitions(Record):
+    """Monthly usable targets and joint hits, plus annual repeat counts."""
+
+    name: str
+    days: tuple[int, ...]
+    hits: tuple[int, ...]
+    opportunities: int
+    repeats: int
+
+    def __post_init__(self):
+        _label(self.name, "channel_place")
+        for key in ("days", "hits"):
+            seq = getattr(self, key)
+            if (
+                not isinstance(seq, (list, tuple))
+                or len(seq) != 12
+                or not all(type(v) is int and 0 <= v <= 31 for v in seq)
+            ):
+                raise ContractError("invalid_month_counts")
+            object.__setattr__(self, key, tuple(seq))
+        if any(k > n for k, n in zip(self.hits, self.days)):
+            raise ContractError("invalid_month_counts")
+        n, k = self.opportunities, self.repeats
+        if (
+            type(n) is not int
+            or type(k) is not int
+            or not 0 <= k <= min(n, sum(self.hits))
+            or n - k > sum(self.days) - sum(self.hits)
+        ):
+            raise ContractError("invalid_transition_counts")
+
+
+@dataclass(frozen=True)
+class ContinuationModel(Record):
+    """A direct fit and the training counts used to calibrate repeat risk."""
+
+    format: str
+    base: channels.ChannelModel
+    counts: tuple[Transitions, ...]
+
+    def __post_init__(self):
+        if self.format != _FORMAT:
+            raise ContractError("unknown_continuation_model")
+        try:
+            if isinstance(self.base, Mapping):
+                object.__setattr__(self, "base", channels.ChannelModel(**self.base))
+            if not isinstance(self.counts, (list, tuple)):
+                raise ContractError("invalid_continuation_counts")
+            rows = tuple(
+                Transitions(**c) if isinstance(c, Mapping) else c for c in self.counts
+            )
+        except TypeError:
+            raise ContractError("invalid_continuation_model") from None
+        if (
+            type(self.base) is not channels.ChannelModel
+            or self.base.window_us != 86_400_000_000
+        ):
+            raise ContractError("expected_daily_channel_model")
+        _check_cut(self.base.as_of)
+        limits = [monthrange(self.base.as_of.year - 1, m)[1] for m in range(1, 13)]
+        if len(rows) != len(self.base.places):
+            raise ContractError("invalid_continuation_counts")
+        for c, p in zip(rows, self.base.places):
+            if (
+                type(c) is not Transitions
+                or c.name != p.name
+                or sum(c.days) != p.windows
+                or sum(c.hits) != p.joint
+                or any(n > cap for n, cap in zip(c.days, limits))
+                or c.opportunities > p.joint + sum(limits) - p.windows + 1
+            ):
+                raise ContractError("invalid_continuation_counts")
+        object.__setattr__(self, "counts", rows)
+
+
+def fit_continuation(histories, *, as_of):
+    """Fit on a calendar year ending January 1 at 00:00 UTC plus 64 context days.
+
+    Use the fit_channels input format with one daily series per place. Supply
+    comparable processes only. Peers contribute training counts, never current
+    observations. A single place always falls back to its direct model.
+    """
+    cut = utc_timestamp(as_of)
+    _check_cut(cut)
+    places, digest = channels._read(histories, cut, _DAY)
+    start = cut.replace(year=cut.year - 1)
+    months = np.repeat(
+        np.arange(12), [monthrange(start.year, m)[1] for m in range(1, 13)]
+    )
+    counts = []
+    for name, (begin, a, b) in places.items():
+        if begin != start - LENGTH * _DAY:
+            raise ContractError("expected_one_year_and_context")
+        y = channels._joint(a, b)
+        rows = np.flatnonzero(
+            channels._supported(channels._contexts(y)) & np.isfinite(y)
+        )
+        m = months[rows - LENGTH]
+        post = rows[y[rows - 1] == 1]
+        counts.append(
+            Transitions(
+                name,
+                np.bincount(m, minlength=12).tolist(),
+                np.bincount(m[y[rows] == 1], minlength=12).tolist(),
+                len(post),
+                int(y[post].sum()),
+            )
+        )
+    base = channels.fit_channels(
+        {name: dict(start=s, a=a, b=b) for name, (s, a, b) in places.items()}, as_of=cut
+    )
+    if digest != base.history_sha256:
+        raise ContractError("channel_history_mismatch")
+    return ContinuationModel(_FORMAT, base, tuple(counts))
+
+
+def _adjust(counts, site, month, previous, direct, weight=8):
+    """Return aligned probabilities. Also used by the offline replay."""
+    here = counts[site]
+    peers = [c for i, c in enumerate(counts) if i != site and c.opportunities]
+    total = sum(c.opportunities for c in peers)
+    rate = (sum(c.repeats for c in peers) + 0.5) / (total + 1)
+    if len(peers) < 2 or total < 20 or rate < 1 / 3:
+        return direct
+    eligible = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
+    repeat = (here.repeats + weight * rate) / (here.opportunities + weight)
+    return np.where(eligible[np.asarray(month) - 1] & (previous == 1), repeat, direct)
+
+
+def forecast_continuation(
+    episodes,
+    *,
+    actors,
+    as_of,
+    model,
+    place=None,
+    namespace="local",
+    access_tier="public",
+):
+    """Forecast the next UTC day in the year of the fit from 64 daily windows."""
+    if type(model) is not ContinuationModel:
+        raise ContractError("expected_continuation_model")
+    cut = utc_timestamp(as_of)
+    if cut < model.base.as_of:
+        raise ContractError("future_channel_model")
+    if cut.year != model.base.as_of.year:
+        raise ContractError("stale_channel_model")
+    if (cut - model.base.as_of) % _DAY:
+        raise ContractError("channel_grid_mismatch")
+    names = [p.name for p in model.base.places]
+    if place is None and len(names) == 1:
+        place = names[0]
+    if not isinstance(place, str) or place not in names:
+        raise ContractError("unknown_channel_place")
+    site = names.index(place)
+
+    def predict(a, b):
+        t = np.array([(cut - channels._EPOCH) / channels._YEAR])
+        direct = channels._probability(
+            model.base.places[site], t, channels._inputs(a, b)
+        )
+        return _adjust(
+            model.counts, site, cut.month, channels._joint(a, b)[:, -1], direct
+        )
+
+    return _forecast(
+        episodes,
+        actors=actors,
+        as_of=cut,
+        namespace=namespace,
+        access_tier=access_tier,
+        descriptor=dict(format=_FORMAT, model_sha256=content_hash(model), place=place),
+        predict=predict,
+        operation="forecast_continuation",
+        width=_DAY,
+        signals=True,
+    )
