@@ -65,18 +65,20 @@ The second simulation resamples whole groups of ten.
 
 Some sources changed after the reports were written. The reports keep the
 digests of the sources that first made them. [replays.json](replays.json) has
-a record for every report: the digest of each repository file the study
-imports, taken when a new run on the same inputs gave the same report. Only
-source digests and library versions may differ. The tests compare the records
-with the current files, so a changed source needs a new run:
+a record for every report in the `*-results` folders: the digest of each
+repository file the study imports, taken when a new run on the same inputs
+gave the same report. Only source digests and library versions may differ.
+The tests compare the records with the current files, so a changed source
+needs a new run:
 
 ```sh
 python -m benchmarks.replays --archives "$DATA" --out "$OUT/replays"
 ```
 
 Add `--only NAME` for a single study. The [onset study](onset-feedback.md)
-reads version 1 of its data set from `$DATA/onset/climateshift75.zip` and
-needs only the package dependencies.
+reads version 1 of its data set from `$DATA/onset/climateshift75.zip`. The
+[river study](fresh-rivers.md) reads `$DATA/fresh-rivers`, the folder that
+`river_data.py` fills. Both need only the package dependencies.
 
 `verify_history.py` checks inputs and results, not sources. The scripts that
 select later panels are not part of these runs. Tests cover their rules.
@@ -98,9 +100,7 @@ gauges of 12 committed pairs, 2000–2025
 ([script](../benchmarks/pair_forecast/compare_usgs.py), [result](usgs-comparison.json)).
 All 12 label digests were equal. It
 had no value on three gauge-days where the archive has one: 02236500 on
-2022-04-12, 01472157 on 2025-04-01 and 09306200 on 2025-12-04. The older
-service still returned the archived values that day, so these are differences
-between the services, not revisions of the archive.
+2022-04-12, 01472157 on 2025-04-01 and 09306200 on 2025-12-04.
 
 The scripts reuse
 existing files. For a fresh reconstruction keep the downloaded catalogs

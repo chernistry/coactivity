@@ -99,6 +99,18 @@ STUDIES = {
         "onset-results",
         ("public.json",),
     ),
+    "fresh-rivers": (
+        "benchmarks/fresh_rivers/river_study.py",
+        "--data {data}/fresh-rivers --out {out}",
+        "fresh-river-results",
+        ("public.json",),
+    ),
+    "earlier-panels": (
+        f"{FORECAST}/earlier_panels.py",
+        "--archives {data} --out {out}",
+        "fresh-river-results",
+        ("earlier-panels.json",),
+    ),
 }
 
 

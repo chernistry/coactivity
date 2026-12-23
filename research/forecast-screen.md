@@ -1,5 +1,8 @@
 # Testing repeat forecasts with stronger evidence from peers
 
+This is the first test of the continuation forecast released in 0.7.0. A
+[second test](fresh-rivers.md) used 396 river pairs in 20 other countries.
+
 ## Development design
 
 The [prior cross-domain test](short-history.md) failed. It changed only
