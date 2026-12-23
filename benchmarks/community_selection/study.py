@@ -117,8 +117,20 @@ def paired_interval(deltas):
     return np.quantile(draws / len(deltas), [0.005, 0.995]).tolist()
 
 
+def same_source(recorded):
+    """Accept the recorded source, or a later one whose replay was checked."""
+    current = code_hashes()
+    revisions = json.loads(
+        (ROOT / "research/source-revisions.json").read_text(encoding="utf-8")
+    )
+    return recorded.keys() == current.keys() and all(
+        digest == current[path] or [digest, current[path]] in revisions.get(path, [])
+        for path, digest in recorded.items()
+    )
+
+
 def check_selection(receipt):
-    if receipt["source_sha256"] != code_hashes():
+    if not same_source(receipt["source_sha256"]):
         raise ValueError("Frozen community comparison source differs")
     scores = receipt["ari"]
     if set(scores) != {"baseline", *METHODS} or receipt["columns"] != [

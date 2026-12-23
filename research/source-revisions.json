@@ -1,5 +1,11 @@
 {
  "_comment": "Pairs of [digest recorded in a study report, digest of a later source]. Each later source was replayed on the recorded inputs on 2026-12-23; apart from source digests the regenerated reports equal the recorded ones. Recorded reports are not edited. Any further change to a listed file needs a new replay.",
+ "benchmarks/community_selection/study.py": [
+  [
+   "60966121acea1f17d017167c4e3f2ae4d8b5d16e51d514b530bae58bc0db72aa",
+   "4c505a957acbfcadb434c469498425c342da56d53b9bb4f2c9f78cdd5d85c4fb"
+  ]
+ ],
  "benchmarks/pair_forecast/channel_sites.py": [
   [
    "26d3bd9a8a74673ca3decb9b7f4fa6c7d96feed4de4bde4a5b386c52b1f0a5ba",
@@ -40,6 +46,12 @@
   [
    "e35cb25cd7f82f64ccbbedb56e6158a28c2ef453e681658c4f007f8e8942d4c3",
    "5008a0effb5a1592c105b6e7ca5bcfeb2303b4a98748de24e95e47f69199a793"
+  ]
+ ],
+ "coactivity/communities.py": [
+  [
+   "aa066eee693544fe25fae71975faa9bda08985ee32e0d703531e5bf50c6a556a",
+   "31f3672af8ec968a9bc7789582f30d48fccf9266b044ea53d19ebe4c46ece265"
   ]
  ]
 }

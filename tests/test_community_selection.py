@@ -117,6 +117,9 @@ def test_frozen_development_receipt_and_blind_graph(study):
         study.check_selection(dict(development, winner="baseline"))
     with pytest.raises(ValueError, match="source"):
         study.check_selection(dict(development, source_sha256={}))
+    unknown = dict.fromkeys(development["source_sha256"], "0" * 64)
+    with pytest.raises(ValueError, match="source"):
+        study.check_selection(dict(development, source_sha256=unknown))
     graph, truth = study.sample("disconnected", study.DEVELOPMENT, 0)
     assert len(list(nx.isolates(graph))) >= 8
     assert not graph.graph and all(not data for _, data in graph.nodes(data=True))
@@ -125,3 +128,12 @@ def test_frozen_development_receipt_and_blind_graph(study):
     assert study.Comparison(graph).evaluate(study.SELECTED) == consensus_partition(
         graph
     )
+
+
+@pytest.mark.parametrize("seed", [4, 13, 19, 21, 22])
+def test_tied_weights_do_not_depend_on_their_unit(seed):
+    graph = nx.gnp_random_graph(30, 0.15, seed=seed)
+    nx.set_edge_attributes(graph, 1, "weight")
+    scaled = graph.copy()
+    nx.set_edge_attributes(scaled, 10, "weight")
+    assert consensus_partition(scaled) == consensus_partition(graph)
