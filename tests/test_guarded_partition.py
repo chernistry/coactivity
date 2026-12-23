@@ -3,6 +3,7 @@ from itertools import combinations, repeat
 import networkx as nx
 import numpy as np
 import pytest
+from coactivity import _blocks, _repeated
 from coactivity.partitions import guarded_partition, repeated_partition
 
 
@@ -54,6 +55,54 @@ def test_abstain(g):
 
 
 @pytest.mark.parametrize(
+    "reason,g",
+    [
+        ("insufficient_gain", nx.gnp_random_graph(40, 0.3, seed=0)),
+        ("degree_mismatch", nx.grid_2d_graph(6, 6)),
+        ("excess_closure", nx.random_geometric_graph(40, 0.28, seed=0)),
+    ],
+)
+def test_each_check_of_one_graph_withholds_its_partition(reason, g):
+    assert guarded_partition(weighted(g)) is None
+    assert _blocks._checked_partition(g)[0].reason == reason
+
+
+@pytest.mark.parametrize("seed", [22, 136, 219])
+def test_strengths_of_one_mode_are_not_cut(seed):
+    g = nx.complete_graph(12)
+    values = np.random.default_rng(seed).lognormal(0, 0.5, g.number_of_edges())
+    for (i, j), value in zip(g.edges, values):
+        g[i][j]["weight"] = float(value)
+    support, mode = _blocks._support(g)
+    assert mode == "topology" and support.number_of_edges() == g.number_of_edges()
+
+
+@pytest.mark.parametrize(
+    "reason,seed,rates,uneven",
+    [
+        ("unstable", 2, [(0.35, 0.02)] * 4 + [(0.75, 0.1)] * 4, 0),
+        ("insufficient_gain", 11, [(0.3, 0.24)] * 8, 0),
+        ("pair_dispersion", 1, [(0.35, 0.03)] * 8, 0.6),
+        ("degree_dispersion", 6, [(0.4, 0.03)] * 8, 0.15),
+    ],
+)
+def test_each_check_of_repeated_graphs_withholds_their_partition(reason, seed, rates, uneven):
+    """Three fixed groups of twelve. Rates are for pairs within and between groups."""
+    rng = np.random.default_rng(seed)
+    factor = np.where(np.arange(36) % 2, 1 - uneven, 1 + uneven)
+    graphs = []
+    for within, between in rates:
+        g = nx.empty_graph(36)
+        for a, b in combinations(range(36), 2):
+            rate = within if a // 12 == b // 12 else between
+            if rng.random() < rate * factor[a] * factor[b]:
+                g.add_edge(a, b, weight=1.0)
+        graphs.append(g)
+    assert repeated_partition(graphs) is None
+    assert _repeated.partition(graphs).reason == reason
+
+
+@pytest.mark.parametrize(
     "weight", [0, False, -1, float("nan"), float("inf"), "3", None]
 )
 def test_invalid_strength(weight):
@@ -74,8 +123,9 @@ def test_invalid_support():
         guarded_partition(weighted(nx.Graph([(0, 0)])))
     with pytest.raises(ValueError):
         repeated_partition([nx.empty_graph(4) for _ in range(7)] + [nx.empty_graph(5)])
-    with pytest.raises(ValueError):
-        repeated_partition([nx.empty_graph(5)] * 3)
+    for count in (3, 11):
+        with pytest.raises(ValueError, match="four to ten"):
+            repeated_partition([nx.empty_graph(5) for _ in range(count)])
     with pytest.raises(ValueError):
         repeated_partition(repeat(nx.empty_graph(8)))
     assert repeated_partition([nx.empty_graph(5) for _ in range(8)]) is None
@@ -101,8 +151,6 @@ def test_repeated_alignment_and_small_group():
 
 
 def test_check_closure_after_moves():
-    from coactivity._blocks import _diagnostic
-
     graph = nx.stochastic_block_model([25, 25], [[0.42, 0.025], [0.025, 0.42]], seed=0)
     weighted(graph)
     for i, j in combinations(graph, 2):
@@ -110,7 +158,7 @@ def test_check_closure_after_moves():
             graph.add_edge(i, j, weight=0.1)
     labels = guarded_partition(graph)
     assert labels is not None
-    assert _diagnostic(graph, labels).excess <= 2.5
+    assert _blocks._diagnostic(graph, labels).excess <= 2.5
 
 
 def test_duplicate_references():

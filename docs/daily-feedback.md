@@ -51,17 +51,17 @@ known at that time. The class cannot check this either.
    third. The multiple is the sum of a persistent term and a recent term with
    a memory of 60 days. Both learn from the errors on all days and on starts.
 
-Forecasts of exactly 0 or 1 and series with an unknown state are left as they
-are in stage 3. Continuation forecasts are not changed by it.
+Stage 3 leaves forecasts of exactly 0 or 1 as they are, and all forecasts for
+series that are in an event or whose state is unknown.
 
 ## Evidence
 
 Stage 3 was tested on 74 weather stations in four regions, 1981–2025, that
 took no part in its design. The annual gap between expected and observed
 starts fell to 9.2 per 10,000 station-days, from 16.6 with stages 1 and 2 and
-29.5 with the 0.7.0 forecast. Single probabilities did not improve
-everywhere: in the eastern United States the log loss of starts rose by
-0.15%. [Data, rules and all results](../research/onset-feedback.md)
+29.5 with the 0.7.0 continuation forecast alone. Single probabilities did not
+improve everywhere: in the eastern United States the log loss of starts rose
+by 0.15%. [Data, rules and all results](../research/onset-feedback.md)
 
 ## Limits
 

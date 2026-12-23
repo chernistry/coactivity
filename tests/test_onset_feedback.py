@@ -97,6 +97,15 @@ def test_a_wide_panel_caps_the_daily_step():
     assert after.recent == pytest.approx(step / 20)
 
 
+@pytest.mark.parametrize("outcome,sign", [(1.0, 1), (0.0, -1)])
+def test_the_earlier_stages_stop_at_their_limits(outcome, sign):
+    pending = OnsetFeedback.start(1200).issue(DAY, np.full(1200, 0.5), np.repeat([0, 1], 600))[1]
+    after = pending.advance(DAY, np.full(1200, outcome), np.ones(1200, bool)).prior
+    # Without limits this day would give offsets of about 1.5 and 1.7.
+    assert after.pool.offset == pytest.approx(sign * math.log(1.5))
+    assert after.contrast == pytest.approx(sign / 3)
+
+
 def test_cannot_skip_or_overwrite_a_day():
     start = OnsetFeedback.start(1)
     for day in [datetime(2020, 1, 1), None]:

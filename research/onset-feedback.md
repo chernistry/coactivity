@@ -11,12 +11,15 @@ replace it? The second question counts only if the first passes. Both passed, so
 licence CC BY 4.0. The study checks the SHA-256 of the archive. An event is a day with at least 10 mm of rain and a
 maximum of at least 20 °C. A start is an event day whose previous day had no event.
 
-| Panel | Stations | Where | Starts scored | All days scored |
-|---|---:|---|---:|---:|
-| us_east | 14 | United States, 24-50N, east of 100W | 217,612 | 229,749 |
-| us_west | 21 | United States, 24-50N, west of 100W | 321,665 | 325,818 |
-| nordic | 20 | Norway, Sweden, Finland, Iceland, Greenland | 285,081 | 286,353 |
-| europe | 19 | United Kingdom, Hungary, Romania, Bosnia, Ukraine, Estonia, Lithuania | 290,690 | 294,435 |
+| Panel | Stations | Where | All days scored | Days a start could occur | Starts |
+|---|---:|---|---:|---:|---:|
+| us_east | 14 | United States, 24-50N, east of 100W | 229,749 | 217,612 | 10,087 |
+| us_west | 21 | United States, 24-50N, west of 100W | 325,818 | 321,665 | 3,198 |
+| nordic | 20 | Norway, Sweden, Finland, Iceland, Greenland | 286,353 | 285,081 | 1,164 |
+| europe | 19 | United Kingdom, Hungary, Romania, Bosnia, Ukraine, Estonia, Lithuania | 294,435 | 290,690 | 3,192 |
+
+A start could occur on a day whose previous day had no event. "Starts" in the tables below means the scores on
+those days.
 
 The constants were chosen on six earlier panels (Australia, Canada, France with Spain, Russia, India, Turkey). Those
 countries of the station archive were left out here. So was every station that an earlier study had used, and every
@@ -25,11 +28,11 @@ station within 25 km of one. Each panel takes all stations that remain (the cap 
 
 ## Methods
 All methods start from the same upstream probabilities: a local estimator fitted each year on the year before,
-combined with the release 0.7.0 forecast by two logistic models trained on 1952-1978. This upstream model is part of
-the benchmark. The package does not ship it. Scored years are 1981-2025. A station takes part in a year if the year
-before has 270 complete days. Compared: **0.7.0** (the release forecast alone), **pooled** (upstream, then one odds
-multiplier for the whole panel), **previous** (pooled, then probability moved between starts and repeats), **fast** and
-**slow** (previous, then the onset correction).
+combined with the continuation forecast of release 0.7.0 by two logistic models trained on 1952-1978. This upstream
+model is part of the benchmark. The package does not ship it. Scored years are 1981-2025. A station takes part in a
+year if the year before has 270 complete days. Compared: **0.7.0** (the continuation forecast of that release alone),
+**pooled** (upstream, then one odds multiplier for the whole panel), **previous** (pooled, then probability moved
+between starts and repeats), **fast** and **slow** (previous, then the onset correction).
 
 ## Rules
 They were written and locked before any weather value of these stations was read. The annual error is the gap between
