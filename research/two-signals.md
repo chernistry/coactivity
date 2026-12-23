@@ -37,7 +37,7 @@ freshness limit. A recorded zero in either channel resolves a joint
 absence. Otherwise both observations must be available to resolve the
 outcome. Apply the same 32-of-64 and last-eight support rules to all methods.
 
-**Model.** The [four logistic fits](../coactivity/channels.py) estimate
+**Model.** The [four logistic fits](../benchmarks/pair_forecast/channel_methods.py) estimate
 A, B given A, B, and A given B. Combine the two products by averaging
 their log odds. Terms include two annual harmonics, own smoothed frequency,
 pulse, log run length and the other pulse. Group weather by stratum and

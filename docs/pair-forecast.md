@@ -21,7 +21,8 @@ coactivity forecast --method boosted - < benchmarks/pair_forecast/example.json
 ```
 
 Use `mixture` (default), `changepoint`, `history`, `boosted`, `rare` or a fitted
-[`all_signals` model](#two-separately-observed-signals). History gives
+[`all_signals`](#two-separately-observed-signals) or
+[`continuation`](#a-repeat-after-a-quiet-month) model. History gives
 the smoothed reference rate below. The boosted option reads a fixed numeric
 asset trained on synthetic streams. It overpredicted in the
 [rare-pair test](../research/joint-outcomes.md). No threshold is implied.

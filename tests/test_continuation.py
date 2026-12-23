@@ -175,3 +175,20 @@ def test_continuation_cli(tmp_path, capsys, model):
     saved.write_text(json.dumps(model.base.to_dict()))
     assert main(args) == 2
     assert json.loads(capsys.readouterr().err)["error"]
+
+
+def test_tied_peers_use_place_name_even_after_reordering_json():
+    fitted = fit_continuation(
+        {"dry": history(), "a": history(range(20)), "b": history(range(0, 40, 2))},
+        as_of=CUT,
+    )
+    a, b, _ = fitted.counts
+    assert (a.opportunities, a.repeats, b.opportunities, b.repeats) == (20, 19, 20, 0)
+    reordered = json.loads(json.dumps(fitted.to_dict()))
+    reordered["counts"].reverse()
+    reordered["base"]["places"].reverse()
+    # Excluding 'a' leaves zero repeats, so the direct estimate must stand.
+    direct = forecast_channels(**payload(), model=fitted.base, place="dry")
+    for loaded in (fitted, ContinuationModel(**reordered)):
+        result = forecast_continuation(**payload(), model=loaded, place="dry")
+        assert result.probability == direct.probability

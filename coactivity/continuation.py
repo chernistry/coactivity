@@ -155,7 +155,9 @@ def _adjust(counts, site, month, previous, direct, weight=None):
     total = sum(c.opportunities for c in peers)
     events = sum(c.repeats for c in peers)
     rate = (events + 0.5) / (total + 1)
-    # Counts are in sorted place order, including ties for first.
+    # A loaded model may list aligned places and counts in any order.
+    # Canonical order fixes both the busiest-peer tie and the variance sum.
+    peers.sort(key=lambda c: c.name)
     busiest = max(peers, key=lambda c: c.opportunities)
     rest = total - busiest.opportunities
     if (

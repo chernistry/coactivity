@@ -128,3 +128,13 @@ cmp "$OUT/verify-sites.json" research/verify-sites.json
 python benchmarks/pair_forecast/repeat_confirm.py public --data "$DATA/fourth" --out "$OUT"
 python benchmarks/pair_forecast/repeat_confirm.py simulation --workers 4 --out "$OUT"
 ```
+
+### Serialization check
+
+A review of [the original receipts](https://github.com/chernistry/coactivity/tree/477a5effac27c629434f85933e99185f380708c8/research)
+found that a manually reordered JSON file could change the tie-break.
+The runtime now puts eligible peers in name order before breaking ties.
+Fitted models already used this ordering. Replaying the earlier failed
+study and the confirmation changed only the continuation source digest
+in all four public and simulation reports. The selection and scores
+are unchanged.
