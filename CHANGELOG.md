@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
+
+- Use [continuation forecasts](research/forecast-screen.md) for rare,
+  persistent events with comparable peers. Against the direct model,
+  log loss fell 13.8% on cold months at 25 new river pairs. Weather
+  estimates stayed identical. Five pairs worsened.
+- Use [consensus_partition](research/community-selection.md) with the
+  community extra to combine five partitions and refit. Mean adjusted
+  Rand index rose from 0.663 to 0.709 on 800 synthetic graphs at about
+  6.4 times the cost. A partition alone cannot establish structure.
 
 - Fit an optional direct seasonal model with `coactivity.channels.fit_channels`
   and reuse the JSON model with `forecast --method all_signals --model FILE`.
@@ -9,106 +18,64 @@
   [separate process signals](research/two-signals.md) with paired intervals,
   zero-event cells and synthetic controls. README links use absolute URLs
   for the package index.
+- Test a [one-year continuation correction](research/short-history.md)
+  on 48 unused stations, 31 river pairs and 540 new synthetic series.
+  The cross-domain acceptance check failed on weather.
 
 ## 0.6.0
 
-- Use `coactivity forecast --method rare` or `coactivity.rare.forecast_rare`
-  for low-incidence joint signals. The offline model uses 701 parameters
-  trained on synthetic data. The default remains `mixture`.
-- Fit a local probability adjustment or a smoothed seasonal reference in
-  Python and reuse it with `--calibration`. The forecast checks the model
-  digest, cutoff and observation support.
-- Review [six synthetic controls and two separate eight-site evaluations](research/rare-events.md).
-  The rare model underestimates common events. Historical seasonal rates
-  remain a strong reference.
+- Added `coactivity forecast --method rare` and `coactivity.rare.forecast_rare`, an offline 701-parameter model trained on low-incidence synthetic streams. The general forecast default remains `mixture`.
+- Added `fit_rare_calibration` for monotone local probability adjustment and `fit_rare_rate` for a smoothed reference for a prespecified group. The CLI accepts the fitted numeric JSON with `--calibration`. Validation checks the model digest, cutoff and observation support. Fits require at least 32 resolved rows.
+- Six synthetic controls include a 25% event-rate case where the rare model's average prediction was only 6.50%. Use it with independent evidence of low incidence. In a separate eight-site study, calibration reduced pooled ten-bin expected calibration error by 61.2%. A seasonal rate had slightly lower Brier loss.
+
+[Forecast and calibration guide](https://github.com/chernistry/coactivity/blob/v0.6.0/docs/pair-forecast.md) · [Synthetic controls and two eight-site studies](https://github.com/chernistry/coactivity/blob/v0.6.0/research/rare-events.md) · [Release](https://github.com/chernistry/coactivity/releases/tag/v0.6.0)
 
 ## 0.5.0
 
-- Forecast joint presence in the next window with `coactivity forecast`.
-  Select an online mixture, a reset filter, a smoothed history reference
-  or a bundled model trained on synthetic data. Each method can abstain.
-- Use `forecast_online`, `forecast_boosted` or `forecast_next` in Python.
-  Receipts bind the model and observation history to the forecast.
-- Reproduce the [research comparisons](research/README.md), including
-  neural networks, Chronos-Bolt, boosted trees and rare-event stress tests.
-  Synthetic models can overpredict rare events. Research training packages
-  are optional and excluded from the runtime dependencies.
+- Added `coactivity forecast` for next-window joint presence in non-personal process signals. Select the online `mixture`, `changepoint` reset filter, smoothed `history` reference or bundled `boosted` model. They run offline with the base package and abstain when observation support is inadequate.
+- Added Python APIs `forecast_online`, `forecast_boosted` and `forecast_next`. The 64-window history retains unknown outcomes, requires at least 32 resolved outcomes and one in the latest eight, and carries a receipt binding input, model, horizon and output.
+- Published reproducible experiments with synthetic streams and public weather data, comparing online models, Chronos-Bolt, boosted trees and neural networks. The bundled synthetic trees substantially overpredicted rare events. Training dependencies and weather models stay in the optional research environment.
+- Improved GitHub Packages state checks and recovery of a missing CLI image from the verified release files.
+
+[Forecast guide](https://github.com/chernistry/coactivity/blob/v0.5.0/docs/pair-forecast.md) · [Research comparisons](https://github.com/chernistry/coactivity/blob/v0.5.0/research/README.md) · [Release](https://github.com/chernistry/coactivity/releases/tag/v0.5.0)
 
 ## 0.4.0
 
-- Count one vote per declared incident across repeated exports. Inspect
-  conflicting and tied orders before treating the remaining units as
-  independent in the sign test.
-- Bound shared episode counts under incomplete observation with
-  `coactivity coverage` or `coactivity.coverage.coverage_run`. Review
-  recording gaps, uncertain timestamps and the evidence for first order.
-- Run the base CLI from a versioned Linux container and track Python
-  package downloads separately from GitHub assets and image pulls.
+- Added `coactivity.replicates.replicate_order_run` to count one vote per declared incident across repeated exports. Inspect conflicting and tied observations, which withhold the entire unit. Eligible units require an independent fair-sign reference.
+- Added `coactivity coverage` and `coactivity.coverage.coverage_run` to bound shared episode counts under a supplied recording contract. Inspect gaps, uncertain timestamps and evidence constraining first-event order. The synthetic three-drill example gives bounds of one to two shared episodes.
+- Added a versioned Linux amd64 CLI container built from a verified base wheel. Python package downloads, GitHub release assets and image pulls have separate counters.
+
+[Coverage guide](https://github.com/chernistry/coactivity/blob/v0.4.0/docs/coverage.md) · [Repeated exports](https://github.com/chernistry/coactivity/blob/v0.4.0/docs/order.md#several-exports-of-one-incident) · [Release](https://github.com/chernistry/coactivity/releases/tag/v0.4.0)
 
 ## 0.3.0
 
-- Analyze unsorted event CSV and JSONL through the Python API or CLI. Open
-  a self-contained graph and timeline, inspect source events and repeat
-  calculations from a versioned manifest. Preserve occurrence, observation
-  and import times separately. Review files include accepted events.
-- Compare repeated order with a fair-sign reference and conditional response
-  delays. Check complete observation intervals and predeclared schedule
-  regimes. Correct across all declared pairs and window widths.
-- Evaluate repeated binary memberships with exact margins, rank closed
-  blocks for review and track changes across overlapping groups. Compare
-  prespecified sequence motifs within workflow slots and obtain a set of
-  plausible seasonal change locations, including no change.
-- Review repeated text and supplied media features alongside source and
-  template information. Model explicit process steps and late corrections.
-  Compare relay and broadcast predictions as an experimental diagnostic.
-  These methods do not establish copying, responsibility or causality.
-- Use optional Arrow and Parquet transport on Python 3.10+ with PyArrow
-  23.0.1 or newer. The base package retains Python 3.9 support. Test the
-  optional local Rust extension for packed Jaccard computations. The Python
-  reference and existing time-series imports remain available.
-- See the [migration guide](docs/event-migration.md) and
-  [walkthrough](docs/event-walkthrough.md). Keep prior environments for
-  exact replay. A new manifest can require a different software version.
+- Added the offline event workflow. Analyze unsorted CSV or JSONL through the Python API or CLI, inspect a self-contained graph and timeline, and replay a versioned accepted-event manifest. Preserve occurrence, observation and import clocks. Review files include accepted source records and stay within their access boundary.
+- Compare repeated event order with a fair-sign reference and conditional response delays. Check complete observation intervals and predeclared schedule regimes. Adjust across the entire declared family of pairs and window widths.
+- Evaluate repeated binary memberships with exact margins, rank closed blocks and track changes across overlapping groups. Compare prespecified motifs within workflow slots and estimate plausible seasonal change locations, including no change.
+- Inspect repeated text and supplied media features with source and template context. Model explicit process steps and incorporate late corrections. Compare relay and broadcast predictions as an experimental diagnostic. The results have claim limits for copying, responsibility and causality.
+- Added optional Arrow/Parquet transport (Python 3.10+, PyArrow 23.0.1+) and a separate local Rust extension for packed Jaccard computations. The base package retains Python 3.9 support, the Python reference and existing time-series imports, tuple returns and fill defaults.
+- Gate GitHub and PyPI publication on the same verified distributions. Preserve earlier environments for exact replay when a new code or manifest version is introduced.
+
+[Migration guide](https://github.com/chernistry/coactivity/blob/v0.3.0/docs/event-migration.md) · [Offline walkthrough](https://github.com/chernistry/coactivity/blob/v0.3.0/docs/event-walkthrough.md) · [Release](https://github.com/chernistry/coactivity/releases/tag/v0.3.0)
 
 ## 0.2.0
 
-- Added `jaccard_perm_result` and `crosscorr_perm_result` for same-run statistics,
-  p/q, alignment support and reproducible metadata. Result graphs keep isolates
-  and use the inclusive q-value cutoff with full-precision edge evidence.
-  The legacy tuple methods use the same inference engines.
-- Preserved missing bins through sum resampling and optional EWMA smoothing.
-  Binary overlap uses jointly usable bins, and unresolved gaps make affected
-  pairs unavailable for temporal inference. Recorded and usable counts are
-  available separately.
-- Enforced constant elapsed grids and floored lag and event-sync limits to whole
-  bins. Runtime lag methods accept zero, and ambiguous alignment diagnostics
-  can coexist with finite max-absolute statistics and p/q.
-- Grouped repeated Jaccard offsets for weighted matrix-based intersection counts.
-  Duplicate weights, identity draws and inclusive exceedances retain their
-  fixed-budget interpretation.
-- Replaced lag workers' shared-memory mapping with read-only initializer inputs.
-  Bounded process-pool submission, observable serial replay and actual backend
-  metadata accompany seeded parallel results.
-- Added explicit permutation budget, FDR method and probability validation.
-  Matrix-to-graph lookups follow labels, and legacy graph evidence keeps its
-  full precision.
-- Updated weighted modularity significance to use reversible proposal walks
-  through a shared hub while preserving labeled degrees and the weight multiset.
-- Clarified that the legacy censored-onset ESI shift reference is exploratory;
-  its finite-circle validity is not implied by invariance of raw activity.
-- Normalized extreme finite modularity weight scales to avoid scorer overflow,
-  underflow and nontermination; unrepresentable dynamic ranges are rejected.
-- Preserved mixed object account labels without rounding large integer IDs.
-- Preserved zero-row account isolates, rejected structural cache edits before
-  new inference, and made automatic intervals independent of timestamp units.
-  Result metadata now reports minimum record lengths and consistent boundaries.
-- Generalized release validation for versioned build artifacts and added
-  Python 3.10 to the CI test matrix.
+- Added `jaccard_perm_result` and `crosscorr_perm_result` with same-run statistics, p/q values, alignment support and replay metadata. Graphs keep isolates, include finite q-values at or below the cutoff and retain full-precision evidence. Legacy tuple methods share the inference engines.
+- Preserve missing bins through sum resampling and optional EWMA smoothing. Binary overlap uses jointly usable bins, and unresolved gaps make affected temporal tests unavailable. Recorded and usable support are separate.
+- Require constant elapsed grids and floor lag and event-sync limits to whole bins. Runtime lag methods accept zero, and finite max-absolute statistics and p/q can accompany ambiguous alignment diagnostics.
+- Group repeated Jaccard offsets for weighted matrix-based intersection counts, retaining duplicate weights, identity draws and inclusive exceedances. Same-input p/q arrays matched bit for bit on three measured complete-data fixtures, with end-to-end serial speedups of 2.48×, 9.19× and 20.99×.
+- Replace lag workers' shared-memory mapping with read-only initializer inputs, bounded task submission, observable serial replay and actual backend metadata.
+- Validate permutation budgets, FDR methods and probabilities. Graph lookups follow labels and preserve full-precision evidence, mixed object labels, large integer IDs and zero-row isolates.
+- Update weighted modularity significance to use reversible proposal walks through a shared hub while preserving labeled degrees and the weight multiset. Normalize extreme finite weight scales and reject unrepresentable dynamic ranges.
+- Clarify the exploratory status of censored-onset ESI shift inference. The finite-circle validity argument for raw activity alone is insufficient to establish calibration for extracted onsets.
+- Reject structural cache edits before inference, make automatic intervals independent of timestamp units and report minimum record lengths and consistent boundaries.
+- Generalize versioned release artifact validation and add Python 3.10 to the CI matrix. The release records 397 passing tests and all predeclared calibration gates passing across 3,000 synthetic panels.
 
-The release validation includes timing and calibration for the measured fixtures.
-[Methods](docs/method.md) · [Validation](docs/validation.md)
+[Methods](https://github.com/chernistry/coactivity/blob/v0.2.0/docs/method.md) · [Validation](https://github.com/chernistry/coactivity/blob/v0.2.0/docs/validation.md) · [Release](https://github.com/chernistry/coactivity/releases/tag/v0.2.0)
 
 ## 0.1.0
 
-Initial public release of the pairwise statistics, permutation tests and graph
-tools. [GitHub release](https://github.com/chernistry/coactivity/releases/tag/v0.1.0)
+- Initial public Python 3.9+ release with pairwise correlation, lag search, binary overlap, circular-shift permutation tests, BH and BY false-discovery correction and graph tools. Optional `community` support adds Louvain communities.
+- The seeded synthetic walkthrough evaluates 66 pairs from 12 series and builds a graph directly from the q-value matrix. Each unordered pair contributes one hypothesis, and diagonal and undefined p/q values are `NaN`.
+
+[Synthetic walkthrough](https://github.com/chernistry/coactivity/blob/v0.1.0/docs/synthetic-walkthrough.md) · [Methods](https://github.com/chernistry/coactivity/blob/v0.1.0/docs/method.md) · [GitHub release](https://github.com/chernistry/coactivity/releases/tag/v0.1.0)

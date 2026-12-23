@@ -116,3 +116,61 @@ diff -u research/community-selection-results/development.json development.json
 python -m benchmarks.community_selection.study holdout holdout.json
 ```
 
+## Held-out results
+
+**The selected method passed.** After freezing the design and code at
+`afc58db0a9e08d2261abd92d9963ec2550fac31f`, one
+[confirmation run](community-selection-results/holdout.json) gave
+mean ARI **0.70914** against **0.66321** on 800 new graphs.
+The change was +0.04593 with a paired 99% interval of
+[+0.03991, +0.05195]. There were 495 gains, 119 ties and 186 losses.
+
+| Family, 100 graphs each | Louvain | Consensus with refinement | Change |
+|---|---:|---:|---:|
+| Balanced | 0.8993 | 0.9348 | +0.0354 |
+| Sparse unequal groups | 0.6460 | 0.7281 | +0.0821 |
+| Small blocks | 0.8256 | 0.8448 | +0.0192 |
+| Hubs | 0.8004 | 0.8238 | +0.0234 |
+| Disconnected with isolates | 0.7137 | 0.7941 | +0.0805 |
+| Weak weighted bridges | 0.8739 | 0.8597 | −0.0142 |
+| High weight noise | 0.5033 | 0.6400 | +0.1367 |
+| Weak signal | 0.0435 | 0.0480 | +0.0045 |
+
+Weight noise gave the largest mean gain. With many weak bridges the
+method lost on 53 of 100 graphs. Even in the sparse unequal family,
+trial 55 lost 0.1671 ARI. Both methods recovered little under weak
+signal. Family differences are descriptive.
+
+**Both methods formed multiple groups in all 200 null graphs.** With
+homogeneous random edges they averaged 8.80 and 9.44 groups (baseline
+and selected), and with random hubs 9.53 and 9.97. Mean agreement with
+sham labels stayed within 0.002 of zero in every case. No null ARI
+exceeded 0.10. Output groups alone cannot establish structure, identity,
+intent or cause.
+
+The full run took 43.56 seconds on one machine. Across 1,000 graphs
+including nulls, partitioning took 5.75 seconds for the baseline and
+37.00 seconds for the selected method (about 6.4 times as long).
+The six Louvain runs dominate the work. These small networks do not
+establish performance at larger scales.
+
+### Trying the option
+
+For exploratory analysis of noisy weighted networks, install
+`coactivity[community]` and pass a simple undirected NetworkX graph
+without self-loops. Give every edge a positive finite `weight` indicating
+strength. Keep insertion order and package versions fixed for repeatability.
+
+```python
+import networkx as nx
+from coactivity.communities import consensus_partition
+
+graph = nx.Graph()
+graph.add_weighted_edges_from([(0, 1, 3), (1, 2, 0.2), (2, 3, 3)])
+groups = consensus_partition(graph)
+```
+
+The return value maps nodes to local group numbers. The input graph
+is unchanged. Keep the existing default when speed matters or many
+low-weight edges connect otherwise distinct groups. Avoid treating a
+partition as a significance test or a decision about any node.

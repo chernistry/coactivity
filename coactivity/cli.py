@@ -51,22 +51,26 @@ def _forecast(path, method, calibration_path=None, model_path=None, place=None):
 
     if calibration_path is not None and (method != "rare" or calibration_path == "-"):
         raise ContractError("expected_rare_calibration_file")
-    if (method == "all_signals") != (model_path is not None) or model_path == "-":
+    fitted = method in ("all_signals", "continuation")
+    if fitted != (model_path is not None) or model_path == "-":
         raise ContractError("expected_channel_model_file")
-    if place is not None and method != "all_signals":
+    if place is not None and not fitted:
         raise ContractError("place_requires_channel_model")
     doc = _document(path, "forecast")
     if not isinstance(doc, dict) or set(doc) != {"actors", "episodes", "as_of"}:
         raise ContractError("expected_public_forecast_document")
-    if method == "all_signals":
-        from coactivity.channels import ChannelModel, forecast_channels
+    if fitted:
+        if method == "all_signals":
+            from coactivity.channels import ChannelModel as Model, forecast_channels as predict
+        else:
+            from coactivity.continuation import ContinuationModel as Model, forecast_continuation as predict
 
         data = _document(model_path, "model")
         try:
-            model = ChannelModel(**data)
+            model = Model(**data)
         except TypeError:
             raise ContractError("invalid_channel_model") from None
-        return forecast_channels(**doc, model=model, place=place).to_dict()
+        return predict(**doc, model=model, place=place).to_dict()
     if method == "rare":
         from coactivity.rare import RareCalibration, forecast_rare
 
@@ -90,10 +94,10 @@ def main(argv=None):
     coverage.add_argument("input")
     forecast = commands.add_parser("forecast", help="experimental joint forecast for non-personal process signals")
     forecast.add_argument("input", help="public JSON with 64 completed windows, or - for stdin")
-    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted", "rare", "all_signals"),
-                          default="mixture", help="use rare only for low-incidence processes, all_signals with --model")
+    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted", "rare", "all_signals", "continuation"),
+                          default="mixture", help="use rare only for low-incidence processes, all_signals or continuation with --model")
     forecast.add_argument("--calibration", help="data-only JSON fitted for the rare method")
-    forecast.add_argument("--model", help="data-only JSON from fit_channels, for the all_signals method")
+    forecast.add_argument("--model", help="data-only JSON from fit_channels or fit_continuation")
     forecast.add_argument("--place", help="fitted place to forecast, optional if the model holds one")
     analyze = commands.add_parser("analyze", help="analyze local CSV or JSONL")
     analyze.add_argument("input")

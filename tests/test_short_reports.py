@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = ROOT / "research"
-RESULTS = RESEARCH / "short-results"
+PANELS = [("short", "short-results"), ("verify", "repeat-results")]
 METHODS = ("all_signals", "continuation")
 
 
@@ -21,13 +21,18 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_new_panel_is_disjoint_and_bound_to_inputs():
+@pytest.mark.parametrize("name,directory", PANELS)
+def test_new_panel_is_disjoint_and_bound_to_inputs(name, directory):
+    results = RESEARCH / directory
+    sites = RESEARCH / f"{name}-sites.json"
     previous = set()
-    panel = read(RESEARCH / "short-sites.json")
-    for key in ("history", "channel"):
+    panel = read(sites)
+    earlier = [("first", "history"), ("second", "channel")]
+    if name == "verify":
+        earlier.append(("third", "short"))
+    for order, key in earlier:
         path = RESEARCH / f"{key}-sites.json"
         selection = read(path)
-        order = "first" if key == "history" else "second"
         assert panel[f"{order}_selection_sha256"] == sha(path)
         assert panel["catalogs"] == selection["catalogs"]
         for row in selection["weather"].values():
@@ -36,9 +41,9 @@ def test_new_panel_is_disjoint_and_bound_to_inputs():
             pairs = row["chosen"]
             for pair in pairs.values() if key == "history" else pairs:
                 previous.update(pair["pair"])
-    public = read(RESULTS / "public.json")
-    assert public["protocol"]["sites_sha256"] == sha(RESEARCH / "short-sites.json")
-    for scenario in (public, read(RESULTS / "simulation.json")):
+    public = read(results / "public.json")
+    assert public["protocol"]["sites_sha256"] == sha(sites)
+    for scenario in (public, read(results / "simulation.json")):
         for filename, digest in scenario["protocol"]["code_sha256"].items():
             folder = (
                 "coactivity"
@@ -68,8 +73,9 @@ def test_new_panel_is_disjoint_and_bound_to_inputs():
         }
 
 
-def test_calibration_counts_and_decision():
-    report = read(RESULTS / "public.json")
+@pytest.mark.parametrize("results", [RESEARCH / d for _, d in PANELS])
+def test_calibration_counts_and_decision(results):
+    report = read(results / "public.json")
     for domain in ("weather", "rivers"):
         data = report[domain]
         rows = list(data["series"].values())
@@ -121,8 +127,9 @@ def test_calibration_counts_and_decision():
     }
 
 
-def test_simulation_totals():
-    trials = read(RESULTS / "simulation.json")["scenarios"]
+@pytest.mark.parametrize("results", [RESEARCH / d for _, d in PANELS])
+def test_simulation_totals(results):
+    trials = read(results / "simulation.json")["scenarios"]
     assert len(trials) == 9
     for row in trials.values():
         assert row["groups"] == 6 and row["streams"] == 60
@@ -140,3 +147,31 @@ def test_simulation_totals():
                 assert mass == pytest.approx(section[name]["expected"])
                 assert kl / n == pytest.approx(section[name]["excess_logloss"])
                 assert mse / n == pytest.approx(section[name]["excess_brier"])
+
+
+def test_frozen_repeat_selection():
+    folder = RESEARCH / "repeat-results"
+    study = read(folder / "development.json")
+    assert study["screen_sha256"] == sha(
+        ROOT / "benchmarks/pair_forecast/repeat_screen.py"
+    )
+    options = {f"G{g}E{e}" for g in range(1, 7) for e in range(1, 6)}
+    panels = list(study["panels"].values())
+    assert len(panels) == 3
+    qualified = []
+    for method in options:
+        ratios = []
+        for panel in panels:
+            river = panel["rivers"]
+            if panel["weather"][method]["changed"] or any(
+                river[method][key] >= river["direct"][key]
+                for key in ("logloss", "brier")
+            ):
+                break
+            ratios.append(river[method]["logloss"] / river["direct"]["logloss"])
+        else:
+            qualified.append((max(ratios), sum(ratios) / len(ratios), method))
+    assert len(qualified) == len(study["ranking"]) == 15
+    assert min(qualified)[2] == study["selected"] == "G4E5"
+    assert all(read(folder / "public.json")["checks"].values())
+    assert not read(RESEARCH / "short-results/public.json")["checks"]["weather"]

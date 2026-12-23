@@ -14,6 +14,18 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
+**New in 0.7.0.** For persistent processes with little history, the optional
+[continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)
+reduced cold-month log loss by 13.8% on 25 new river pairs versus the
+direct two-signal model. It left weather predictions unchanged. Five pairs
+got worse. A full year without events still led to underprediction.
+
+For weighted graphs, [consensus partitioning](https://github.com/chernistry/coactivity/blob/main/research/community-selection.md)
+raised mean adjusted Rand index from 0.663 to 0.709 on 800 synthetic
+graphs. It took about 6.4 times as long and also split random graphs.
+Use it for exploration. Defaults are unchanged.
+[How we chose the methods](https://github.com/chernistry/coactivity/blob/main/research/method-search.md)
+
 [Joint forecasting](https://github.com/chernistry/coactivity/blob/main/research/README.md) compares online estimates, Chronos-Bolt,
 boosted trees and neural networks. Earlier trees overpredicted rare events.
 The [rare-event study](https://github.com/chernistry/coactivity/blob/main/research/rare-events.md) tests a small network trained
@@ -23,6 +35,9 @@ Brier score. A follow-up compared 1, 3, 5 and 10 years of history.
 A direct seasonal model using both signals reduced mean log loss by 13.6%
 on 35 new river pairs compared with a model using joint history and shared
 seasonality. The smaller weather gain was uncertain at the 99% level.
+A [one-year continuation study](https://github.com/chernistry/coactivity/blob/main/research/short-history.md)
+found that estimating repeat risk from other sites helped on rivers and
+hurt on weather. The online mixture remains the default.
 See the [research and limitations](https://github.com/chernistry/coactivity/blob/main/research/README.md).
 
 [Run an offline forecast](https://github.com/chernistry/coactivity/blob/main/docs/pair-forecast.md) from a checkout with
@@ -36,7 +51,7 @@ Install the base package and run a synthetic example. Analysis and replay
 work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install coactivity==0.6.0
+python -m pip install coactivity==0.7.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -56,7 +71,7 @@ Try the [observation coverage audit](https://github.com/chernistry/coactivity/bl
 Python. From a checkout, run the Linux amd64 CLI with a fictional input.
 
 ```sh
-docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.6.0 coverage - < examples/coverage.json
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.7.0 coverage - < examples/coverage.json
 ```
 
 One drill has both events, one rules out a shared event and a third has a
@@ -90,16 +105,16 @@ The base distribution works without a Rust toolchain.
 
 ## Install
 
-Coactivity 0.6.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.7.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.6.0
+python -m pip install coactivity==0.7.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.6.0'
+python -m pip install 'coactivity[community]==0.7.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.

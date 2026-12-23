@@ -189,6 +189,68 @@ models. The data-only JSON format is `pair-all-signals-v1`. The digest
 binds the model to its receipt without authenticating its author.
 The four-factor research comparator `channels` remains a benchmark.
 
+## A repeat after a quiet month
+
+Use `continuation` only for rare, persistent events across comparable
+daily processes. It estimates recurrence after an observed joint event.
+It leaves the first event in a run to the direct model. **Avoid this
+option for common events**. The frequent-event control in the
+[one-year study](../research/short-history.md) got worse.
+
+Fit on one calendar year ending at January 1, 00:00 UTC, with 64 preceding
+days of context. Forecast within the year starting at that cutoff. Use
+the daily equivalent of the input format above. Keep both signals in
+the same order. The model stores aggregate counts and a direct fit in
+`pair-continuation-v1` JSON. Both are included in the forecast digest.
+
+This synthetic example gives two peers runs of twenty days each.
+The third process was quiet throughout the training year. On January 1
+a joint event occurs there. The forecast is for January 2.
+
+```python
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from coactivity.continuation import (
+    ContinuationModel, fit_continuation, forecast_continuation,
+)
+
+cut = datetime(2021, 1, 1, tzinfo=timezone.utc)
+day = timedelta(days=1)
+past = {}
+for name, run in [("one", 20), ("two", 20), ("quiet", 0)]:
+    values = [int(0 <= i < run) for i in range(-64, 366)]
+    past[name] = dict(start=cut - 430 * day, a=values, b=values)
+trained = fit_continuation(past, as_of=cut)
+path = Path("continuation.json")
+path.write_text(json.dumps(trained.to_dict(), allow_nan=False))
+fitted = ContinuationModel(**json.loads(path.read_text()))
+
+rows = []
+for i in range(-63, 1):
+    window = [cut + i * day, cut + (i + 1) * day]
+    status = dict(covered=[window], events=[window] if i == 0 else [])
+    rows.append(dict(episode_id=f"w{i}", window=window, a=status, b=status))
+daily = dict(actors=["a", "b"], episodes=rows, as_of=cut + day)
+Path("daily.json").write_text(json.dumps(daily, default=lambda d: d.isoformat()))
+result = forecast_continuation(**daily, model=fitted, place="quiet")
+print(result.probability)  # 38.5 / 41 in this constructed group
+```
+
+```sh
+coactivity forecast --method continuation --model continuation.json --place quiet daily.json
+```
+
+For a correction, the matching month last year needs at least 14 usable
+days and no joint hits. Yesterday must be a confirmed joint hit. At
+least two other places must contribute at least 20 opportunities in
+total with a smoothed repeat rate of at least one third. After omitting the busiest peer there must still be 20 trials with
+a smoothed repeat rate above one third. Group incidence must not exceed
+5%. The full peer rate contributes 2 to 32 prior trials, with less weight
+when the peer rates vary more. Peers
+supply training counts only. Without these conditions the direct forecast
+stands. Insufficient or stale recent coverage still causes abstention.
+
 ## Reproduce the experiments
 
 The optional training environment used Python 3.12 and CPU inference. Direct

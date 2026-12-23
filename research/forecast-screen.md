@@ -67,3 +67,64 @@ is r(1 − r)/max(v, 10⁻¹²) − 1, clipped to [2, 32]. With strength s the
 estimate is (k + sr)/(n + s). This is a heuristic shrinkage rule.
 The dispersion includes sampling noise and differences between processes.
 The two sensitivity runs use fixed strengths 4 and 16.
+
+## Independent results
+
+The [fourth selection](verify-sites.json) included 25 new river pairs
+and 26 weather stations. Only two Canadian stations qualified. Earlier
+sites were excluded. The years overlap and archive completeness is
+retrospective. The test measures transfer to new sites in the same years.
+A cold month has zero supported joint events in that calendar month of
+the preceding year. Both methods use identical observation support.
+
+| Cold days, 2020–25 | Days | Observed | Expected, direct → G4E5 | Log loss, direct → G4E5 |
+|---|---:|---:|---:|---:|
+| River pairs | 48,543 | 458 | 294.60 → 413.21 | 0.029107 → 0.025098 |
+| Weather | 49,268 | 170 | 156.18 → 156.18 | 0.019391 → 0.019391 |
+
+All four [prespecified checks](validation-07.md) passed. River log loss
+fell by 13.8% and Brier score fell from 0.007009 to 0.005592. The paired
+99% interval for the log loss change was [−0.014187, −0.000016] and
+the 95% Brier interval was [−0.003987, −0.000105]. Binned calibration
+error fell from 0.003848 to 0.002572. The correction changed 460 river
+predictions and zero weather predictions. Weather benefit remains untested
+where the rule would actually trigger.
+
+**Limits.** Cold log loss improved on 19 pairs, tied on one and worsened
+on five, with a worst increase of 0.001547. For 20,819 days after a whole
+training year with no joint events, expected counts rose from 44.77 to
+126.04 against 184 observed. Underprediction remains substantial. Fixed
+prior strengths 4 and 16 produced log losses of 0.025091 and 0.025251.
+Resampling whole hydrologic regions instead of pairs widened the 99%
+interval to [−0.013633, +0.000149]. The evidence is sensitive to geographic
+dependence. Keep the correction optional.
+
+Across 540 synthetic streams, excess log loss against the known process
+fell from 0.006110 to 0.005449 under persistence and from 0.019151 to
+0.019039 with hidden gaps on cold days. The rule made no changes in the
+other seven scenarios. These results do not validate extrapolation to
+other processes or prove a cause.
+
+[Per-site scores and intervals](repeat-results/public.json) ·
+[Simulation groups](repeat-results/simulation.json) ·
+[Usage and model format](../docs/pair-forecast.md)
+
+## Replay
+
+From the checkout root, set DATA to an archive directory and OUT to
+a new results folder. Keep the original catalogs in catalogs/ghcn and
+catalogs/usgs, first panel in history and rivers/confirmation, and each
+later panel in weather and rivers under channels, short or fourth.
+Use the [archive rules](history-length.md) and manifest file digests.
+The selection tool can request missing public measurements. To replay
+scores from existing files skip selection and use the committed manifest.
+
+```sh
+export PYTHONPATH=.
+mkdir -p "$OUT"
+python benchmarks/pair_forecast/repeat_screen.py --archives "$DATA" --third "$DATA/short" --out "$OUT/development.json"
+python benchmarks/pair_forecast/verify_sites.py --first research/history-sites.json --second research/channel-sites.json --third research/short-sites.json --catalogs "$DATA/catalogs" --weather "$DATA/fourth/weather" --rivers "$DATA/fourth/rivers" --out "$OUT/verify-sites.json"
+cmp "$OUT/verify-sites.json" research/verify-sites.json
+python benchmarks/pair_forecast/repeat_confirm.py public --data "$DATA/fourth" --out "$OUT"
+python benchmarks/pair_forecast/repeat_confirm.py simulation --workers 4 --out "$OUT"
+```

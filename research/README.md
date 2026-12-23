@@ -11,6 +11,15 @@ weather and streamflow measurements.
 
 ## Latest experiments
 
+[Method search](method-search.md) · [Decision rules](validation-07.md)
+
+[Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
+selected rule lowered cold-month log loss on 25 new river pairs by 13.8%
+and changed no weather predictions. The 99% interval includes zero when
+resampling entire river regions. [Community recovery](community-selection.md)
+screened 20 alternatives. Consensus improved mean adjusted Rand index
+by 0.046 on 800 new synthetic graphs but split random graphs too.
+
 [How much history?](history-length.md) compares 1, 3, 5 and 10 years on
 48 weather stations, 18 river pairs and 960 synthetic streams. Recent
 joint history and shared seasonality helped. The network had no clear
@@ -26,6 +35,12 @@ share a fit when observation gaps depend on the event.
 
 [Fit and use the model](../docs/pair-forecast.md#two-separately-observed-signals)
 · [Repeat both studies](history-replay.md)
+
+[A repeat after a quiet month](short-history.md) examines the case with
+one training year and no earlier joint events in the matching month.
+On 31 further river pairs the correction reduced log loss by 14.8%.
+It worsened both proper scores on 48 further weather stations, so it
+failed the prespecified cross-domain check. Onsets were unchanged.
 
 ## The 0.6.0 reference
 
