@@ -54,3 +54,16 @@ Apply the [agreed decision](validation-07.md) once. No parameter or
 method changes on the final data. Simulations with nine generators,
 original seeds plus 90000, six groups each, test behavior including
 high incidence and missing observations. They do not affect selection.
+
+## Frozen choice for confirmation
+
+[Development results](repeat-results/development.json) retained 15 of 30
+rules. G4E5 had the smallest worst ratio, 0.85081437. Use it unchanged.
+Exclude the peer with most opportunities only for the additional evidence
+check, breaking ties by sorted place name. Retain all eligible peers for
+estimation. Write v for the unweighted population variance of the smoothed
+site rates (k + 0.5)/(n + 1) among contributing peers. The prior strength
+is r(1 − r)/max(v, 10⁻¹²) − 1, clipped to [2, 32]. With strength s the
+estimate is (k + sr)/(n + s). This is a heuristic shrinkage rule.
+The dispersion includes sampling noise and differences between processes.
+The two sensitivity runs use fixed strengths 4 and 16.
