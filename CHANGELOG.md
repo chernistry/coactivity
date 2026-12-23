@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `coactivity.calibration.OnsetFeedback` corrects the daily probabilities of
+  another forecaster from its past errors ([guide](docs/daily-feedback.md)).
+  On 74 weather stations that took no part in its design the annual count
+  error of event starts was 44% lower than without its last step. Log loss
+  was 0.15% higher in one of the four regions
+  ([study](research/onset-feedback.md)).
 - `consensus_partition` uses weights as shares of the largest one, to twelve
   significant digits, so multiplying all weights by a constant no longer
   changes the groups. Some graphs with tied or integer weights get other

@@ -13,6 +13,12 @@ weather and streamflow measurements.
 
 [Method search](method-search.md) · [Decision rules](validation-07.md)
 
+[Correcting daily forecasts](onset-feedback.md) tests a feedback step on 74
+weather stations in four regions that took no part in its design. The annual
+gap between expected and observed event starts fell by 44%. Log loss got
+0.15% worse in the eastern United States. The upstream forecaster is part of
+the benchmark and is not shipped.
+
 [Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
 selected rule lowered cold-month log loss on 25 new river pairs by 13.8%
 against `all_signals`, the only baseline compared. Three pairs have one gauge
