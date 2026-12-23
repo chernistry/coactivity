@@ -39,15 +39,18 @@ def selected_files(sites, first, used):
     for region, part in sites["rivers"].items():
         chosen = part["chosen"]
         rows = [chosen["confirmation"], chosen["development"]] if first else chosen
-        for row in rows:
+        roles = ["confirmation", "development"] if first else ["chosen"] * len(rows)
+        for role, row in zip(roles, rows):
             pair = row["pair"]
             check(
-                row in part["log"] and len(pair) == len(set(pair)) == 2,
+                row["status"] == role
+                and row in part["log"]
+                and len(pair) == len(set(pair)) == 2,
                 f"{region}: gauge pair",
             )
             check(used.isdisjoint(pair), f"{region}: repeated gauge")
             used.update(pair)
-            if not first or row == chosen["confirmation"]:
+            if role != "development":
                 check(
                     len(row["file_sha256"]) == 2, f"{region}: expected two gauge hashes"
                 )
@@ -90,7 +93,8 @@ def check_domain(report, expected, kind):
         and sum(r["positive"] for r in streams.values()) == report["positive"],
         f"{kind}: totals",
     )
-    for years in [*protocol["years_of_history"], protocol["fixed_split_years"]]:
+    rolling = protocol["years_of_history"]
+    for index, years in enumerate([*rolling, protocol["fixed_split_years"]]):
         models = report["models"][f"years_{years}"]
         for method in protocol["methods"]:
             cell = models[method]
@@ -98,6 +102,16 @@ def check_domain(report, expected, kind):
                 (cell["n"], cell["positive"]) == (report["rows"], report["positive"]),
                 f"{kind}/{method}/{years}: model totals",
             )
+            if years in rolling and method in protocol["ladder"]:
+                total_loss = sum(
+                    r["scored"] * r["logloss"][method][index]
+                    for r in streams.values()
+                    if r["scored"]
+                )
+                check(
+                    math.isclose(total_loss, cell["logloss"] * cell["n"], rel_tol=1e-7),
+                    f"{kind}/{method}/{years}: stream log losses",
+                )
     check(
         protocol["contrasts"].keys() <= report["contrasts"].keys(),
         f"{kind}: missing contrast",
@@ -162,26 +176,47 @@ def verify_panel(folder, expected, first_choice=None):
     per_offset = (
         spec["streams"] if "streams" in spec else spec["groups"] * spec["places"]
     )
+    scenarios = simulation["scenarios"]
     check(
-        simulation["scenarios"].keys() == spec["seeds"].keys() and offsets,
+        scenarios
+        and scenarios.keys() == spec["seeds"].keys()
+        and offsets
+        and per_offset > 0,
         "simulation coverage",
     )
-    for scenario, result in simulation["scenarios"].items():
+    means = simulation["mean_excess_logloss"]
+    for scenario, result in scenarios.items():
         check(
             result["streams"] == per_offset * len(offsets),
             f"{scenario}: simulation stream count",
         )
-        for y in spec["years_of_history"]:
-            for m in spec["methods"]:
-                cell = result["methods"][f"years_{y}"][m]
-                check(
-                    len(cell["excess_logloss_by_seed"]) == len(offsets),
-                    f"{scenario}/{m}/{y}: seed count",
-                )
-                check(
-                    m in simulation["mean_excess_logloss"][scenario],
-                    f"{scenario}/{m}: missing summary",
-                )
+        check(
+            spec["contrasts"].keys() <= result["contrasts"].keys(),
+            f"{scenario}: missing contrast",
+        )
+        for m in spec["methods"]:
+            cells = [
+                result["methods"][f"years_{y}"][m] for y in spec["years_of_history"]
+            ]
+            check(
+                all(len(c["excess_logloss_by_seed"]) == len(offsets) for c in cells),
+                f"{scenario}/{m}: seeds",
+            )
+            check(
+                math.isclose(
+                    fmean(c["excess_logloss"] for c in cells),
+                    means[scenario][m],
+                    rel_tol=1e-7,
+                ),
+                f"{scenario}/{m}: simulation mean",
+            )
+    (macro,) = (key for key in means if key.endswith("_rare_scenarios"))
+    for m in spec["methods"]:
+        rare_mean = fmean(means[s][m] for s in scenarios if s != "common")
+        check(
+            math.isclose(rare_mean, means[macro][m], rel_tol=1e-7),
+            f"{m}: rare scenario mean",
+        )
     for kind, report in reports.items():
         check(
             all(
@@ -196,7 +231,8 @@ def verify_panel(folder, expected, first_choice=None):
     if first_choice is not None:
         for kind, report in reports.items():
             check(
-                report["protocol"]["contrasts"][PRIMARY] == ["channels", first_choice],
+                report["protocol"]["contrasts"][PRIMARY] == ["channels", "pooled_state"]
+                and first_choice == "pooled_state",
                 f"{kind}: primary comparator",
             )
             pair = selection["pairs"][f"channels vs {first_choice}"][kind]
