@@ -14,6 +14,15 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
+**Experimental in this checkout.** The opt-in daily correction reduced
+annual count error for episode starts by 44% and for all events by 46%
+against the previous research model on four historical weather panels.
+Continuation probabilities stayed unchanged. The new graph estimators
+can abstain, including on every panel in two real specimen datasets.
+Keep the existing consensus method available. See
+`research/onset-and-partitions.md` in the checkout for the procedure,
+inputs, examples and limits. These APIs are absent from the 0.7.0 wheel.
+
 **New in 0.7.0.** For persistent processes with little history, the optional
 [continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)
 reduced cold-month log loss by 13.8% on 25 new river pairs versus the
