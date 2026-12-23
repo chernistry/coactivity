@@ -1,13 +1,25 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
+- `forecast_continuation` takes `rule="simple"`, and `coactivity forecast
+  --method continuation` takes `--rule simple`. This rule uses the repeat
+  rate of the place, pulled toward the average of the group, and sets no
+  condition on other places. The default rule is unchanged, and so is the
+  parameter digest in its receipts ([guide](docs/pair-forecast.md#the-simple-rule)).
+- The continuation forecast was tested on 396 river pairs in 20 countries
+  whose rivers had no part in its design ([study](research/fresh-rivers.md)).
+  On days in months without a joint event the year before, log loss was 10.2%
+  lower than with `all_signals`, and 13.8% lower with `rule="simple"`. Neither
+  was shown to beat the default mixture on the days it changes. A third rule
+  failed one of its four checks and is not included.
 - `coactivity.calibration.OnsetFeedback` corrects the daily probabilities of
   another forecaster from its past errors ([guide](docs/daily-feedback.md)).
   On 74 weather stations that took no part in its design the annual count
-  error of event starts was 44% lower than without its last step. Log loss
-  was 0.15% higher in one of the four regions
-  ([study](research/onset-feedback.md)).
+  error of event starts was 44% lower than with the first two of its three
+  steps alone. The third step changes only forecasts of starts. In one of the
+  four regions log loss and Brier score of starts were worse, log loss by
+  0.15% ([study](research/onset-feedback.md)).
 - `coactivity.partitions.guarded_partition` finds groups in one small weighted
   graph and `repeated_partition` in four to ten graphs of the same nodes. Both
   return `None` when the evidence is weak. They abstain on most measured
@@ -24,8 +36,10 @@
   Set `COACTIVITY_USGS_API=legacy` for the older service.
 - New site selections can exclude gauges that lie downstream of each other or
   of an earlier panel (`--skip-nested`).
-- Every stored study report has a [record](research/replays.json) of the exact
-  sources that reproduce it. The tests compare it with the current files.
+- Every report in the `research/*-results` folders has a
+  [record](research/replays.json) of the exact sources that reproduce it. The
+  tests compare it with the current files. The reports of the rare-event
+  study and of the experiments before it have none.
 - Study runners report a weather safeguard with no changed prediction as
   not tested.
 - Documentation states what the 0.7.0 forecast comparison does and does not

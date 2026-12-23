@@ -14,26 +14,35 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
-**In this checkout, not in the 0.7.0 wheel.** An opt-in
-[daily correction](https://github.com/chernistry/coactivity/blob/main/docs/daily-feedback.md) learns from past errors. On 74
-weather stations that took no part in its design it lowered the annual count
-error of episode starts by 44% against the same forecasts without the last
-step. Log loss in one of the four regions got 0.15% worse
-([study](https://github.com/chernistry/coactivity/blob/main/research/onset-feedback.md)). New graph estimators can abstain,
-including on every panel in two real specimen datasets
-([note](https://github.com/chernistry/coactivity/blob/main/research/small-communities.md)). Keep the consensus method available.
+**New in 0.8.0.** The optional
+[continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/fresh-rivers.md)
+covers one case: the day after a joint event in a month that had none the
+year before. It was tested on 396 river pairs in 20 countries whose rivers
+had no part in its design. Over all days of such months log loss was 10.2%
+lower than with the direct two-signal model. A simpler rule, `rule="simple"`,
+lowered it by 13.8%. Both still expect fewer events than occur, and neither
+was shown to beat the default mixture on the days it changes. For heat only
+11 station pairs had enough data. No harm was found there.
 
-**New in 0.7.0.** For persistent processes with little history, the optional
-[continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)
-reduced cold-month log loss by 13.8% on 25 new river pairs versus the
-direct two-signal model. In three of the pairs one gauge lies downstream of
-the other. The years 2020–25 overlap development. The 99% interval includes
-zero when whole river regions are resampled. About 73% of the gain comes from
-2023; without that year it is about 5%, with a 95% interval that includes
-zero. One pair carries 47% of it. The only baseline was `all_signals`; the
-default mixture was not compared. Five pairs got worse. It changed no
-weather prediction, so harm on weather was not tested.
-A full year without events still led to underprediction.
+An opt-in [daily correction](https://github.com/chernistry/coactivity/blob/main/docs/daily-feedback.md)
+learns from the past errors of another forecaster. On 74 weather stations
+that took no part in its design the annual count error of event starts was 44%
+lower than with the first two of its three steps alone. The third step changes
+only forecasts of starts. In one of the four regions log loss and Brier score
+of starts got worse, log loss by 0.15%
+([study](https://github.com/chernistry/coactivity/blob/main/research/onset-feedback.md)).
+
+Two new functions for small graphs, `guarded_partition` and
+`repeated_partition`, return no partition when the evidence is weak. On six
+panels from two real specimen datasets `guarded_partition` returned none
+([note](https://github.com/chernistry/coactivity/blob/main/research/small-communities.md)).
+For measured data the consensus method below stays the better choice.
+
+**New in 0.7.0.** The first test of the continuation forecast used 25 river
+pairs in the United States. Log loss on the same kind of days was 13.8% lower
+than with the direct model, but about 73% of that gain came from 2023.
+Without that year it was about 5%, with a 95% interval that includes zero
+([details](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)).
 
 For weighted graphs, [consensus partitioning](https://github.com/chernistry/coactivity/blob/main/research/community-selection.md)
 raised mean adjusted Rand index from 0.663 to 0.709 on 800 synthetic
@@ -66,7 +75,7 @@ Install the base package and run a synthetic example. Analysis and replay
 work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install coactivity==0.7.0
+python -m pip install coactivity==0.8.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -86,7 +95,7 @@ Try the [observation coverage audit](https://github.com/chernistry/coactivity/bl
 Python. From a checkout, run the Linux amd64 CLI with a fictional input.
 
 ```sh
-docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.7.0 coverage - < examples/coverage.json
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.8.0 coverage - < examples/coverage.json
 ```
 
 One drill has both events, one rules out a shared event and a third has a
@@ -120,16 +129,16 @@ The base distribution works without a Rust toolchain.
 
 ## Install
 
-Coactivity 0.7.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.8.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.7.0
+python -m pip install coactivity==0.8.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.7.0'
+python -m pip install 'coactivity[community]==0.8.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.
