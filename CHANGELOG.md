@@ -8,6 +8,11 @@
   error of event starts was 44% lower than without its last step. Log loss
   was 0.15% higher in one of the four regions
   ([study](research/onset-feedback.md)).
+- `coactivity.partitions.guarded_partition` finds groups in one small weighted
+  graph and `repeated_partition` in four to ten graphs of the same nodes. Both
+  return `None` when the evidence is weak. They abstain on most measured
+  panels in the [study](research/small-communities.md), where
+  `consensus_partition` stays the better choice.
 - `consensus_partition` uses weights as shares of the largest one, to twelve
   significant digits, so multiplying all weights by a constant no longer
   changes the groups. Some graphs with tied or integer weights get other

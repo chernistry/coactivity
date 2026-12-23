@@ -14,6 +14,7 @@ def guarded_partition(graph: nx.Graph) -> dict[Hashable, int] | None:
     on weak evidence, poor fit or excessive triangle closure. Unsupported
     vertices are singletons when a partition is issued. The graph is
     unchanged. A refusal to partition does not rule out real structure.
+    A graph that only links nearby points can be split without real groups.
 
     Use on small graphs. Dense spectral steps require quadratic memory
     and cubic time. Keep insertion order and solver versions fixed.

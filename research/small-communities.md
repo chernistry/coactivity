@@ -27,6 +27,24 @@ The gain was concentrated in groups of eight nodes. For six nodes, there were on
 
 With eight observations and a stable synthetic partition, the repeated method recovered 81 of 96 six-node targets versus 50 for summed-weight consensus and 72 for the previous research estimator on the same sums. It also returned a partition on two of 48 abrupt-change controls. These trials use eight times the observations of the single-graph trials. On three distinct groups of 36 stations, using eight annual temperature graphs per group, the repeated method abstained on all three. Summed-weight consensus found two of three smallest geographic groups exactly. Geography is only a proxy for weather structure and annual observations can be dependent. Prefer established methods on these real data. There is no evidence of universal improvement.
 
+### Graphs that link nearby points
+
+On 120 later synthetic graphs that connect random points by distance and contain no groups, `guarded_partition` still returned a partition for 17. Points along a line were the hardest case with 7 of 20. With integer weights from 1 to 3 it also split 4 of 20 small-world graphs. Sensors spread evenly along a road or over an area produce such graphs, so check any partition of them against another source.
+
+### A block model that was tried and left out
+
+A weighted block model with a trained rule for abstaining was compared with both methods on new synthetic graphs and on 18 panels built from wheat, wine and weather data. The panels had been used during development, so their figures are descriptive.
+
+| Data | Measure | `consensus_partition` 0.7.0 | `guarded_partition` | Block model |
+|---|---|---:|---:|---:|
+| 128 graphs with unequal groups | smallest group exact | 3 | 8 | 35 |
+| 128 graphs with unequal groups | mean adjusted Rand index | 0.27 | 0.84 | 0.84 |
+| 120 graphs that link nearby points, no groups | partition returned | 120 | 17 | 2 |
+| 18 measured panels | partition returned | 18 | 3 | 8 |
+| 18 measured panels | mean smallest-group F1 | 0.89 | 0.17 | 0.40 |
+
+The block model had to match the consensus on measured panels to within 0.02 in F1. It missed that target by a wide margin, so the package does not include it. The same table shows why the consensus stays the better choice for measured data, although it always returns a partition, with or without real groups.
+
 ### Independent follow-up for six-node targets
 
 A separate, fixed-size replication used 512 fresh networks with eight observations each. Exact six-node recovery was 436/512 for repeated observations, 284/512 for 0.7.0 on summed weights, 404/512 for the prior structural estimator on summed weights and 430/512 for the new guarded method on summed weights. The respective paired gains were 29.69, 6.25 and 1.17 percentage points. The last interval crossed zero (−2.15 to 4.30 points), so the test requiring improvement against all three comparators failed. This follow-up cannot establish an improvement on a single observation or on measured weather networks.
