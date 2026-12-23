@@ -161,6 +161,16 @@ For exploratory analysis of noisy weighted networks, install
 without self-loops. Give every edge a positive finite `weight` indicating
 strength. Keep insertion order and package versions fixed for repeatability.
 
+**Order and weight unit.** Partitions depend on the order in which nodes and
+edges were added, and the comparison above used one order. Tied or integer
+weights, such as co-occurrence counts, leave many equally good moves. In
+0.7.0 rounding decided them, so multiplying every weight by 10 could change
+the groups: it did so on 83 of 200 random 30-node graphs with unit weights.
+The current source divides weights by the largest one, which keeps the result
+when the products are exact. With inexact products a tie can still fall
+differently. This change leaves the stored scores above unchanged; the
+synthetic panel has continuous weights and does not test tied ones.
+
 ```python
 import networkx as nx
 from coactivity.communities import consensus_partition

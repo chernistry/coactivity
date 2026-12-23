@@ -193,7 +193,9 @@ The four-factor research comparator `channels` remains a benchmark.
 ## A repeat after a quiet month
 
 Use `continuation` only for rare, persistent events across comparable
-daily processes. It estimates recurrence after an observed joint event.
+daily processes. It was compared with `all_signals` only, not with the
+default mixture ([results and limits](../research/forecast-screen.md#independent-results)).
+It estimates recurrence after an observed joint event.
 It leaves the first event in a run to the direct model. **Avoid this
 option for common events**. The frequent-event control in the
 [one-year study](../research/short-history.md) got worse.

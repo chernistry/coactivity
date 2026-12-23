@@ -1,11 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- `consensus_partition` divides weights by the largest one, so a change of
+  unit such as integer counts times 10 no longer changes the groups. Some
+  graphs with tied or integer weights get other groups than in 0.7.0. The
+  stored 0.7.0 comparison replays with the same scores.
+- The GHCN-Daily parser is in a module without training dependencies, so
+  the forecast replays run with the package dependencies.
+- Site selection downloads USGS daily values from `api.waterdata.usgs.gov`.
+  Set `COACTIVITY_USGS_API=legacy` for the older service.
+- New site selections can exclude gauges that lie downstream of each other.
+- Study runners report a weather safeguard with no changed prediction as
+  not tested.
+- Documentation states what the 0.7.0 forecast comparison does and does not
+  show.
+
 ## 0.7.0
 
 - Use [continuation forecasts](research/forecast-screen.md) for rare,
-  persistent events with comparable peers. Against the direct model,
-  log loss fell 13.8% on cold months at 25 new river pairs. Weather
-  estimates stayed identical. Five pairs worsened.
+  persistent events with comparable peers. Against the direct model
+  (`all_signals`, the only baseline compared), log loss fell 13.8% on cold
+  months at 25 new river pairs. The scored years overlap development, the
+  99% interval includes zero when river regions are resampled, and about
+  73% of the gain comes from 2023 (about 5% without it). Five pairs
+  worsened. No weather prediction changed, so harm on weather was not tested.
 - Use [consensus_partition](research/community-selection.md) with the
   community extra to combine five partitions and refit. Mean adjusted
   Rand index rose from 0.663 to 0.709 on 800 synthetic graphs at about

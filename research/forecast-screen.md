@@ -82,13 +82,20 @@ the preceding year. Both methods use identical observation support.
 | River pairs | 48,543 | 458 | 294.60 → 413.21 | 0.029107 → 0.025098 |
 | Weather | 49,268 | 170 | 156.18 → 156.18 | 0.019391 → 0.019391 |
 
-All four [prespecified checks](validation-07.md) passed. River log loss
-fell by 13.8% and Brier score fell from 0.007009 to 0.005592. The paired
+All four [prespecified checks](validation-07.md) passed as written. The
+weather check passed with no changed prediction, so it was not tested in
+substance. Against `all_signals`, the only baseline compared, river log loss
+fell by 13.8%. The years overlap development, the 99% interval includes zero
+when river regions are resampled, and about 73% of the gain comes from 2023
+(about 5% without it). The year split was computed after scoring. Brier score
+fell from 0.007009 to 0.005592. The paired
 99% interval for the log loss change was [−0.014187, −0.000016] and
 the 95% Brier interval was [−0.003987, −0.000105]. Binned calibration
 error fell from 0.003848 to 0.002572. The correction changed 460 river
-predictions and zero weather predictions. Weather benefit remains untested
-where the rule would actually trigger.
+predictions and zero weather predictions. Neither benefit nor harm on
+weather is tested where the rule would actually trigger. Later runs print
+the weather safeguard as "not tested" in that case; the recorded report keeps
+its boolean.
 
 **Limits.** Cold log loss improved on 19 pairs, tied on one and worsened
 on five, with a worst increase of 0.001547. For 20,819 days after a whole
@@ -98,6 +105,20 @@ prior strengths 4 and 16 produced log losses of 0.025091 and 0.025251.
 Resampling whole hydrologic regions instead of pairs widened the 99%
 interval to [−0.013633, +0.000149]. The evidence is sensitive to geographic
 dependence. Keep the correction optional.
+
+**Not all pairs are on separate rivers.** The selection rule asked for
+different HUC8 codes. USGS NLDI downstream navigation, checked after scoring,
+shows one gauge downstream of the other in three of the 25 pairs
+(09306200 → 09306290, 09485700 → 09486520, 14044000 → 14046000). They carry
+23.6% of the gain. Without them cold log loss goes from 0.027567 to 0.024075
+(−12.7%), with a paired 99% interval that includes zero. Two other pairs are
+also linked: gauge 01567000 of one lies downstream of gauge 01560000 of the
+other. Earlier panels have nested pairs too: 10319900/10321000 in the first (development),
+08382830/08384500 and 09413700/09408150 in the second, and
+09426000/09424450 in the third, where gauge 10265150 is unknown to the service.
+A new selection can exclude them with `choose_rivers(...,
+relation=nested.relation)` in `channel_sites.py`;
+`python benchmarks/pair_forecast/nested.py MANIFEST` reports them.
 
 Across 540 synthetic streams, excess log loss against the known process
 fell from 0.006110 to 0.005449 under persistence and from 0.019151 to
@@ -118,6 +139,8 @@ later panel in weather and rivers under channels, short or fourth.
 Use the [archive rules](history-length.md) and manifest file digests.
 The selection tool can request missing public measurements. To replay
 scores from existing files skip selection and use the committed manifest.
+These commands need the package dependencies only, without the training
+requirements.
 
 ```sh
 export PYTHONPATH=.

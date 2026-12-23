@@ -26,8 +26,12 @@ inputs, examples and limits. These APIs are absent from the 0.7.0 wheel.
 **New in 0.7.0.** For persistent processes with little history, the optional
 [continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)
 reduced cold-month log loss by 13.8% on 25 new river pairs versus the
-direct two-signal model. It left weather predictions unchanged. Five pairs
-got worse. A full year without events still led to underprediction.
+direct two-signal model. The years 2020–25 overlap development. The 99%
+interval includes zero when whole river regions are resampled, and about 73%
+of the gain comes from 2023 (about 5% without that year). The only baseline
+was `all_signals`; the default mixture was not compared. Five pairs got
+worse. It changed no weather prediction, so harm on weather was not tested.
+A full year without events still led to underprediction.
 
 For weighted graphs, [consensus partitioning](https://github.com/chernistry/coactivity/blob/main/research/community-selection.md)
 raised mean adjusted Rand index from 0.663 to 0.709 on 800 synthetic

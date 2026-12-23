@@ -26,8 +26,10 @@ A salted hash of each identifier ordered the candidates. Screens used only
 location, distance and the share of days with both measurements. No screen
 or log line contains an event count. Weather stations are at least 150 km
 from every station used by an earlier study here and from each other. The
-gauges of a pair lie in different river basins, at most 150 km apart. River
-thresholds use 2000–2009 only, before every scored day.
+gauges of a pair have different HUC8 codes and lie at most 150 km apart. River
+thresholds use 2000–2009 only, before every scored day. Different codes do not
+mean separate rivers: a later USGS NLDI check shows one development pair here
+with one gauge downstream of the other (10319900, 10321000).
 
 Development used the 28 stations of earlier studies and 18 other river pairs,
 both through 2019, and separate simulation seeds. The two public targets

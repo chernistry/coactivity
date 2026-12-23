@@ -63,11 +63,31 @@ header also describes the public analysis. The simulation itself has four
 lengths, uses stream resampling within seed, and has no 20-year result.
 The second simulation resamples whole groups of ten.
 
+Some study sources changed after the reports were written. The reports keep
+their original source digests. [source-revisions.json](source-revisions.json)
+pairs each of those with the later digest whose replay on the same inputs
+matched the report in everything else. `verify_history.py` and the tests
+check the files and results; a further source change needs a new replay.
+
 ## Reconstructing a cache
 
 Only the selection scripts use network access. They read the public
 [GHCN-Daily archive](https://www.ncei.noaa.gov/pub/data/ghcn/daily/)
-and [USGS daily values](https://waterservices.usgs.gov/). They reuse
+and [USGS daily values](https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily).
+`COACTIVITY_USGS_API=legacy` selects the older
+[water services](https://waterservices.usgs.gov/), which shut down on
+22 February 2027. An optional `API_USGS_PAT` key raises the request limit.
+The site catalogs still come from the older service, so a reconstruction
+after that date needs the cached catalogs.
+
+On 23 December 2026 the new API was compared with the archived files for 24
+gauges of 12 committed pairs, 2000–2025. All 12 label digests were equal. It
+had no value on three gauge-days where the archive has one: 02236500 on
+2022-04-12, 01472157 on 2025-04-01 and 09306200 on 2025-12-04. The older
+service still returned the archived values that day, so these are differences
+between the services, not revisions of the archive.
+
+The scripts reuse
 existing files. For a fresh reconstruction keep the downloaded catalogs
 and new manifests separately and compare them with both committed
 manifests. A changed selection or input is a different replay.
