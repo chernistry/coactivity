@@ -106,14 +106,15 @@ A partition alone provides no confidence level or evidence of a cause.
 
 From the repository root, install the community extra. Recorded environment
 was Python 3.13.12, NumPy 2.5.5, NetworkX 3.7 and python-louvain 0.16.
-Use fresh output paths. The confirmation command verifies the committed
-development receipt and source hashes before drawing any graph.
+Use fresh output paths. The confirmation command needs a development result
+made by the current sources and checks it before drawing any graph. Compared
+with the stored reports, only source digests differ.
 
 ```sh
 export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m benchmarks.community_selection.study development development.json
 diff -u research/community-selection-results/development.json development.json
-python -m benchmarks.community_selection.study holdout holdout.json
+python -m benchmarks.community_selection.study holdout holdout.json --receipt development.json
 ```
 
 ## Held-out results
@@ -165,10 +166,10 @@ strength. Keep insertion order and package versions fixed for repeatability.
 edges were added, and the comparison above used one order. Tied or integer
 weights, such as co-occurrence counts, leave many equally good moves. In
 0.7.0 rounding decided them, so multiplying every weight by 10 could change
-the groups: it did so on 83 of 200 random 30-node graphs with unit weights.
-The current source divides weights by the largest one, which keeps the result
-when the products are exact. With inexact products a tie can still fall
-differently. This change leaves the stored scores above unchanged; the
+the groups: it did so on 83 of 200 random graphs with unit weights (networkx
+`gnp_random_graph(30, 0.15)`, seeds 0–199). The current source uses weights as
+shares of the largest one, to twelve significant digits, so a change of unit
+keeps the result. This change leaves the stored scores above unchanged; the
 synthetic panel has continuous weights and does not test tied ones.
 
 ```python

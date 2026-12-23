@@ -1,0 +1,188 @@
+{
+ "note": "[older service, new service] on every day where the two differ. null is a missing value.",
+ "compared_on": "2026-12-23",
+ "first": "2000-01-01",
+ "last": "2025-12-31",
+ "pairs": {
+  "01073500-01092000": {
+   "equal_labels": true,
+   "gauges": {
+    "01073500": {
+     "days": 9497,
+     "different": []
+    },
+    "01092000": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "01543000-01545000": {
+   "equal_labels": true,
+   "gauges": {
+    "01543000": {
+     "days": 9497,
+     "different": []
+    },
+    "01545000": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "02266300-02236500": {
+   "equal_labels": true,
+   "gauges": {
+    "02266300": {
+     "days": 9497,
+     "different": []
+    },
+    "02236500": {
+     "days": 9497,
+     "different": [
+      {
+       "day": "2022-04-12",
+       "values": [
+        25.9,
+        null
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "01055000-01052500": {
+   "equal_labels": true,
+   "gauges": {
+    "01055000": {
+     "days": 9497,
+     "different": []
+    },
+    "01052500": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "01138500-01139000": {
+   "equal_labels": true,
+   "gauges": {
+    "01138500": {
+     "days": 9497,
+     "different": []
+    },
+    "01139000": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "01480617-01472157": {
+   "equal_labels": true,
+   "gauges": {
+    "01480617": {
+     "days": 9497,
+     "different": []
+    },
+    "01472157": {
+     "days": 9497,
+     "different": [
+      {
+       "day": "2025-04-01",
+       "values": [
+        284.0,
+        null
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "01029200-01015800": {
+   "equal_labels": true,
+   "gauges": {
+    "01029200": {
+     "days": 9497,
+     "different": []
+    },
+    "01015800": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "01022500-01019000": {
+   "equal_labels": true,
+   "gauges": {
+    "01022500": {
+     "days": 9497,
+     "different": []
+    },
+    "01019000": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "01667500-01673800": {
+   "equal_labels": true,
+   "gauges": {
+    "01667500": {
+     "days": 9497,
+     "different": []
+    },
+    "01673800": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "09306290-09306200": {
+   "equal_labels": true,
+   "gauges": {
+    "09306290": {
+     "days": 9497,
+     "different": []
+    },
+    "09306200": {
+     "days": 9470,
+     "different": [
+      {
+       "day": "2025-12-04",
+       "values": [
+        14.7,
+        null
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "09485700-09486520": {
+   "equal_labels": true,
+   "gauges": {
+    "09485700": {
+     "days": 9497,
+     "different": []
+    },
+    "09486520": {
+     "days": 9497,
+     "different": []
+    }
+   }
+  },
+  "14044000-14046000": {
+   "equal_labels": true,
+   "gauges": {
+    "14044000": {
+     "days": 9497,
+     "different": []
+    },
+    "14046000": {
+     "days": 9496,
+     "different": []
+    }
+   }
+  }
+ }
+}

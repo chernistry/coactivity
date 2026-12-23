@@ -63,25 +63,36 @@ header also describes the public analysis. The simulation itself has four
 lengths, uses stream resampling within seed, and has no 20-year result.
 The second simulation resamples whole groups of ten.
 
-Some study sources changed after the reports were written. The reports keep
-their original source digests. [source-revisions.json](source-revisions.json)
-pairs each of those with the later digest whose replay on the same inputs
-matched the report in everything else. `verify_history.py` and the tests
-check the files and results; a further source change needs a new replay.
+Some sources changed after the reports were written. The reports keep the
+digests of the sources that first made them. [replays.json](replays.json) has
+a record for every report: the digest of each repository file the study
+imports, taken when a new run on the same inputs gave the same report. Only
+source digests and library versions may differ. The tests compare the records
+with the current files, so a changed source needs a new run:
+
+```sh
+python -m benchmarks.replays --archives "$DATA" --out "$OUT/replays"
+```
+
+`verify_history.py` checks inputs and results, not sources. The scripts that
+select later panels are not part of these runs. Tests cover their rules.
 
 ## Reconstructing a cache
 
-Only the selection scripts use network access. They read the public
+Only the selection scripts, the nesting check (`nested.py`) and the service
+comparison (`compare_usgs.py`) use network access. The first read the public
 [GHCN-Daily archive](https://www.ncei.noaa.gov/pub/data/ghcn/daily/)
 and [USGS daily values](https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily).
 `COACTIVITY_USGS_API=legacy` selects the older
-[water services](https://waterservices.usgs.gov/), which shut down on
+[water services](https://waterservices.usgs.gov/), which will shut down on
 22 February 2027. An optional `API_USGS_PAT` key raises the request limit.
 The site catalogs still come from the older service, so a reconstruction
 after that date needs the cached catalogs.
 
 On 23 December 2026 the new API was compared with the archived files for 24
-gauges of 12 committed pairs, 2000–2025. All 12 label digests were equal. It
+gauges of 12 committed pairs, 2000–2025
+([script](../benchmarks/pair_forecast/compare_usgs.py), [result](usgs-comparison.json)).
+All 12 label digests were equal. It
 had no value on three gauge-days where the archive has one: 02236500 on
 2022-04-12, 01472157 on 2025-04-01 and 09306200 on 2025-12-04. The older
 service still returned the archived values that day, so these are differences

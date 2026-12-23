@@ -15,10 +15,12 @@ weather and streamflow measurements.
 
 [Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
 selected rule lowered cold-month log loss on 25 new river pairs by 13.8%
-against `all_signals`, the only baseline compared. The years 2020–25 overlap
-development, the 99% interval includes zero when resampling entire river
-regions, and about 73% of the gain comes from 2023 (about 5% without it).
-No weather prediction changed, so harm on weather was not tested.
+against `all_signals`, the only baseline compared. Three pairs have one gauge
+downstream of the other. The years 2020–25 overlap development, and the 99%
+interval includes zero when resampling entire river regions. About 73% of the
+gain comes from 2023 (about 5% without it, with a 95% interval that includes
+zero) and 47% from one pair. No weather prediction changed, so harm on
+weather was not tested.
 [Community recovery](community-selection.md)
 screened 20 alternatives. Consensus improved mean adjusted Rand index
 by 0.046 on 800 new synthetic graphs but split random graphs too.

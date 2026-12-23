@@ -6,13 +6,24 @@ and downloads; compare values or label digests, not file digests.
 An API key in API_USGS_PAT raises the request limit and is optional.
 """
 
+import http.client
 import json
 import os
+import time
+import urllib.error
 from urllib.parse import urlencode
 import urllib.request
 
-ITEMS = "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+HOST = "https://api.waterdata.usgs.gov/"
+ITEMS = HOST + "ogcapi/v1/collections/daily/items"
 PARAMETER, STATISTIC = "00060", "00003"
+ATTEMPTS, LONGEST_WAIT = 5, 120  # tries per page, seconds between two of them
+BUSY = (429, 500, 502, 503, 504)
+STATUS = {"Approved": "A", "Provisional": "P"}
+
+
+class NoSingleSeries(ValueError):
+    """The gauge has no daily discharge values, or more than one series of them."""
 
 
 def url(site, start, end):
@@ -28,22 +39,31 @@ def url(site, start, end):
     return f"{ITEMS}?{urlencode(query)}"
 
 
-def get(address):
+def pause(attempt, error, sleep):
+    """Wait before the next try: as long as the server asks, else 1, 2, 4, ... seconds."""
+    asked = (getattr(error, "headers", None) or {}).get("Retry-After", "")
+    sleep(min(int(asked) if asked.isdigit() else 2**attempt, LONGEST_WAIT))
+
+
+def get(address, sleep=time.sleep):
+    """The parsed response. Repeat a busy or broken reply, not a refused request."""
     headers = {"User-Agent": "python-urllib"}
-    if os.environ.get("API_USGS_PAT"):
+    if os.environ.get("API_USGS_PAT") and address.startswith(HOST):
         headers["X-Api-Key"] = os.environ["API_USGS_PAT"]
-    for attempt in range(3):
+    request = urllib.request.Request(address, headers=headers)
+    for attempt in range(ATTEMPTS):
         try:
-            request = urllib.request.Request(address, headers=headers)
             with urllib.request.urlopen(request, timeout=90) as reply:
                 return json.loads(reply.read())
-        except OSError:
-            if attempt == 2:
+        except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
+            refused = isinstance(error, urllib.error.HTTPError) and error.code not in BUSY
+            if refused or attempt == ATTEMPTS - 1:
                 raise
+            pause(attempt, error, sleep)
 
 
-def as_rdb(site, values):
-    """Values by ISO date. None, an absent value, leaves the day without a number."""
+def as_rdb(site, days):
+    """Rows by ISO date: (value or None, code). None leaves the day without a number."""
     column = f"api_{PARAMETER}_{STATISTIC}"
     lines = [
         f"# converted from {ITEMS}",
@@ -51,15 +71,21 @@ def as_rdb(site, values):
         "5s\t15s\t20d\t14n\t10s",
     ]
     lines += [
-        "\t".join(("USGS", site, day, "" if value is None else value, ""))
-        for day, value in sorted(values.items())
+        "\t".join(("USGS", site, day, "" if value is None else value, code))
+        for day, (value, code) in sorted(days.items())
     ]
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+def code(row):
+    """Approval as in the older files, A or P, then the qualifiers as the service names them."""
+    status = row.get("approval_status") or ""
+    return ":".join((STATUS.get(status, status), *(row.get("qualifier") or ())))
+
+
 def fetch(site, start, end, get=get):
     """One gauge from start to end inclusive, following every result page."""
-    address, values, series = url(site, start, end), {}, set()
+    address, days, series = url(site, start, end), {}, set()
     while address:
         body = get(address)
         for feature in body["features"]:
@@ -68,11 +94,13 @@ def fetch(site, start, end, get=get):
                 f"USGS-{site}",
                 PARAMETER,
                 STATISTIC,
-            ) or row["time"] in values:
-                raise ValueError("Unexpected or repeated daily value")
+            ):
+                raise ValueError("Unexpected daily value")
             series.add(row["time_series_id"])
-            values[row["time"]] = row["value"]
+            if len(series) > 1 or row["time"] in days:
+                raise NoSingleSeries(f"{site} has more than one discharge series")
+            days[row["time"]] = row["value"], code(row)
         address = next((link["href"] for link in body["links"] if link["rel"] == "next"), None)
-    if len(series) > 1:
-        raise ValueError("Expected one discharge series")
-    return as_rdb(site, values)
+    if not days:
+        raise NoSingleSeries(f"{site} has no daily discharge values")
+    return as_rdb(site, days)

@@ -218,14 +218,18 @@ def flow(raw, stop):
 
 
 def daily_file(site, path, stop):
-    """Keep an existing file of either service."""
+    """Keep an existing file of either service. Return its bytes, or None without usable values."""
     end = date.fromordinal(stop.toordinal() - 1)
     if DAILY_API == "legacy":
         return download(f"{USGS}&sites={site}&startDT={FIRST}&endDT={end}", path)
     if DAILY_API != "ogc":
         raise ValueError("COACTIVITY_USGS_API must be ogc or legacy")
     if not path.exists():
-        raw = usgs_daily.fetch(site, FIRST, end)
+        try:
+            raw = usgs_daily.fetch(site, FIRST, end)
+        except usgs_daily.NoSingleSeries as error:
+            print(error, flush=True)
+            return None  # nothing is stored, so a later run asks again
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(raw)
     return path.read_bytes()
@@ -236,6 +240,8 @@ def river_share(pair, folder, stop):
     flows = []
     for site in pair:
         raw = daily_file(site, folder / f"{site}.rdb", stop)
+        if raw is None:
+            return [0.0]
         try:
             flows.append(flow(raw, stop))
         except (TypeError, ValueError):

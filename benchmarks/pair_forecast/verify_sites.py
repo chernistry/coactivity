@@ -13,6 +13,7 @@ from pathlib import Path
 
 import channel_sites as channels
 import history_sites as rules
+import nested
 import short_sites as short
 
 SALT = "coactivity-river-replication-1"
@@ -59,9 +60,9 @@ def choose_weather(name, place, candidates, folder):
     return dict(candidates=len(candidates), chosen=chosen, log=log)
 
 
-def select(place, groups, catalogs, taken, weather_folder, rivers_folder):
+def select(place, groups, catalogs, taken, weather_folder, rivers_folder, relation=None, used=()):
     with ThreadPoolExecutor(5) as pool:
-        rivers = pool.submit(channels.choose_rivers, catalogs, taken, rivers_folder)
+        rivers = pool.submit(channels.choose_rivers, catalogs, taken, rivers_folder, relation, used)
         weather = dict(
             zip(groups, pool.map(lambda k: choose_weather(k, place, groups[k], weather_folder), groups))
         )
@@ -77,6 +78,7 @@ def main():
     parser.add_argument("--weather", type=Path, required=True)
     parser.add_argument("--rivers", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--skip-nested", action="store_true", help="ask NLDI for gauges on one river")
     args = parser.parse_args()
     raw = [p.read_bytes() for p in (args.first, args.second, args.third)]
     first, second, third = (json.loads(data) for data in raw)
@@ -94,8 +96,10 @@ def main():
     place, groups = rules.weather_catalog(ghcn)
     catalogs = {r: rules.river_catalog(usgs, r) for r in rules.REGIONS}
     where = {s: row["where"] for part in catalogs.values() for s, row in part.items()}
-    taken = [where[s] for s in prior_rivers(first, second, third)]
-    weather, rivers = select(place, groups, catalogs, taken, args.weather, args.rivers)
+    used = prior_rivers(first, second, third)
+    taken = [where[s] for s in used]
+    relation = nested.relation if args.skip_nested else None
+    weather, rivers = select(place, groups, catalogs, taken, args.weather, args.rivers, relation, used)
     report = dict(
         salt=SALT,
         first_selection_sha256=h1,

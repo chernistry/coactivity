@@ -43,17 +43,6 @@ def test_new_panel_is_disjoint_and_bound_to_inputs(name, directory):
                 previous.update(pair["pair"])
     public = read(results / "public.json")
     assert public["protocol"]["sites_sha256"] == sha(sites)
-    revisions = read(RESEARCH / "source-revisions.json")
-    for scenario in (public, read(results / "simulation.json")):
-        for filename, digest in scenario["protocol"]["code_sha256"].items():
-            folder = (
-                "coactivity"
-                if filename in ("channels.py", "continuation.py")
-                else "benchmarks/pair_forecast"
-            )
-            path = f"{folder}/{filename}"
-            current = sha(ROOT / path)
-            assert current == digest or [digest, current] in revisions.get(path, [])
     expected = {"weather": {}, "rivers": {}}
     for row in panel["weather"].values():
         chosen = [r for r in row["log"] if r["status"] == "chosen"]

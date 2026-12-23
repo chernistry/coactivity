@@ -2,15 +2,19 @@
 
 ## Unreleased
 
-- `consensus_partition` divides weights by the largest one, so a change of
-  unit such as integer counts times 10 no longer changes the groups. Some
-  graphs with tied or integer weights get other groups than in 0.7.0. The
-  stored 0.7.0 comparison replays with the same scores.
+- `consensus_partition` uses weights as shares of the largest one, to twelve
+  significant digits, so multiplying all weights by a constant no longer
+  changes the groups. Some graphs with tied or integer weights get other
+  groups than in 0.7.0. The stored 0.7.0 comparison replays with the same
+  scores.
 - The GHCN-Daily parser is in a module without training dependencies, so
   the forecast replays run with the package dependencies.
 - Site selection downloads USGS daily values from `api.waterdata.usgs.gov`.
   Set `COACTIVITY_USGS_API=legacy` for the older service.
-- New site selections can exclude gauges that lie downstream of each other.
+- New site selections can exclude gauges that lie downstream of each other or
+  of an earlier panel (`--skip-nested`).
+- Every stored study report has a [record](research/replays.json) of the exact
+  sources that reproduce it. The tests compare it with the current files.
 - Study runners report a weather safeguard with no changed prediction as
   not tested.
 - Documentation states what the 0.7.0 forecast comparison does and does not
@@ -21,10 +25,12 @@
 - Use [continuation forecasts](research/forecast-screen.md) for rare,
   persistent events with comparable peers. Against the direct model
   (`all_signals`, the only baseline compared), log loss fell 13.8% on cold
-  months at 25 new river pairs. The scored years overlap development, the
-  99% interval includes zero when river regions are resampled, and about
-  73% of the gain comes from 2023 (about 5% without it). Five pairs
-  worsened. No weather prediction changed, so harm on weather was not tested.
+  months at 25 new river pairs, three of them with one gauge downstream of
+  the other. The scored years overlap development, and the 99% interval
+  includes zero when river regions are resampled. About 73% of the gain
+  comes from 2023 (about 5% without it, with a 95% interval that includes
+  zero) and 47% from one pair. Five pairs worsened. No weather prediction
+  changed, so harm on weather was not tested.
 - Use [consensus_partition](research/community-selection.md) with the
   community extra to combine five partitions and refit. Mean adjusted
   Rand index rose from 0.663 to 0.709 on 800 synthetic graphs at about

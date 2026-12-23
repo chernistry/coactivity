@@ -87,7 +87,11 @@ def _refine(graph, initial, mass):
 
 
 def _weighted_copy(graph):
-    """Keep only topology and explicit strengths. Divide by the largest one."""
+    """Keep only topology and explicit strengths, as shares of the largest one.
+
+    Twelve significant digits are kept. That drops the rounding error of a
+    change of unit, which would otherwise decide ties.
+    """
     if not isinstance(graph, nx.Graph) or graph.is_directed() or graph.is_multigraph():
         raise TypeError("Expected a simple undirected NetworkX graph")
     out = nx.Graph()
@@ -107,7 +111,7 @@ def _weighted_copy(graph):
         out.add_edge(u, v, weight=weight)
         maximum = max(maximum, weight)
     for _, _, data in out.edges(data=True):
-        data["weight"] /= maximum
+        data["weight"] = float(f"{data['weight'] / maximum:.12g}")
         if data["weight"] / (1 + len(_SEEDS)) == 0:
             raise ValueError("Edge weight range is too wide for consensus")
     return out
@@ -123,11 +127,10 @@ def consensus_partition(graph: nx.Graph) -> dict[Hashable, int]:
 
     For reproducibility keep node and edge insertion order and library
     versions fixed: the same graph built in another order can give other
-    groups. Weights are divided by the largest one, so a change of unit that
-    multiplies every weight exactly, such as integer counts times 10, keeps
-    the result. With inexact products, rounding can still decide a tie
-    differently. In 0.7.0 tied or integer weights could give other groups
-    in another unit.
+    groups. Weights are used as shares of the largest one, to twelve
+    significant digits, so multiplying all of them by a constant keeps the
+    result. In 0.7.0 tied or integer weights could give other groups in
+    another unit.
 
     Group numbers have no meaning across graphs. Even random graphs can yield
     groups. These labels carry no confidence or causal claim.

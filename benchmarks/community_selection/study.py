@@ -117,20 +117,8 @@ def paired_interval(deltas):
     return np.quantile(draws / len(deltas), [0.005, 0.995]).tolist()
 
 
-def same_source(recorded):
-    """Accept the recorded source, or a later one whose replay was checked."""
-    current = code_hashes()
-    revisions = json.loads(
-        (ROOT / "research/source-revisions.json").read_text(encoding="utf-8")
-    )
-    return recorded.keys() == current.keys() and all(
-        digest == current[path] or [digest, current[path]] in revisions.get(path, [])
-        for path, digest in recorded.items()
-    )
-
-
 def check_selection(receipt):
-    if not same_source(receipt["source_sha256"]):
+    if receipt["source_sha256"] != code_hashes():
         raise ValueError("Frozen community comparison source differs")
     scores = receipt["ari"]
     if set(scores) != {"baseline", *METHODS} or receipt["columns"] != [
@@ -151,8 +139,7 @@ def check_selection(receipt):
         raise ValueError("Frozen selection differs")
 
 
-def holdout():
-    receipt = ROOT / "research/community-selection-results/development.json"
+def holdout(receipt):
     check_selection(json.loads(receipt.read_text(encoding="utf-8")))
     methods = ("baseline", SELECTED)
     times = dict.fromkeys(methods, 0.0)
@@ -226,11 +213,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["development", "holdout"])
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--receipt",
+        type=Path,
+        default=ROOT / "research/community-selection-results/development.json",
+        help="development result made by the current sources",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output path to preserve existing results")
     start = time.perf_counter()
-    result = development() if args.stage == "development" else holdout()
+    result = development() if args.stage == "development" else holdout(args.receipt)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")
