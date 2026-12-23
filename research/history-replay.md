@@ -7,7 +7,7 @@
   commit `9fe856cf866f580f4100ab49f5a9ac26fafe4141`.
 - The second [protocol](two-signals.md) through the stress-test design,
   the draft four-factor implementation and [site manifest](channel-sites.json)
-  were frozen in local commit `4125f581eb85adb7a038f88811d309fbfedaac54`.
+  were frozen in local commit `1678cbfb085a602085ff112e4f4c08dc71700b29`.
   The development screen compared variants through 2019. Only the second
   panel provides new evidence about that choice.
 - The present runner includes a safeguard for fitting peers without
