@@ -1,9 +1,8 @@
 """Seasonal forecasts of a rare joint event from two separately recorded signals.
 
-A joint window needs both signals, so the joint record holds few events. Each
-signal alone occurs more often. Four logistic models estimate P(A) P(B | A) and
-P(B) P(A | B) from the season and the last 64 windows of each signal. Places in
-one declared group share information. The two orders are averaged in log odds.
+One logistic model predicts the joint outcome from seasonal terms and the
+last 64 windows of the joint record and both signals. Places in one declared
+group share information, with regularized deviations for each place.
 
 Experimental and for non-personal process signals only. Fits read complete
 windows before the cutoff and never need more inputs than forecast_next.
@@ -22,21 +21,20 @@ from .forecast import LENGTH, SUPPORT, _forecast
 from .provenance import content_hash
 from .schema import ContractError, Record, _label, utc_timestamp
 
-_FORMAT = "pair-channels-v1"
+_FORMAT = "pair-all-signals-v1"
 _EPOCH = datetime(2000, 1, 1, tzinfo=timezone.utc)
 _YEAR = timedelta(days=365.2425)
 _TICK = timedelta(microseconds=1)
 _LEAST = 180  # usable windows of every place
 _LIMIT = 20_000_000  # windows of all places
 _FRESH = timedelta(days=366)  # the longest tested distance from fit to forecast
-_PARTS = (("a", None), ("b", "a"), ("b", None), ("a", "b"))  # (target, given)
-_TERMS, _INPUTS = 5, 4  # seasonal terms, then own rate, pulse, run and other pulse
+_TERMS, _INPUTS = 5, 9  # seasonal terms, then rate, pulse and run for joint, A and B
 
 # Prior precisions. The annual wave has SD 1.5 and the half-year wave a quarter
 # of it. A place deviates with SD 2 in level, SD 0.3 in the annual wave and with
 # ten times the slope precision in each slope.
 _WAVES = np.array([1.0, 16.0, 1.0, 16.0])
-_RIDGE = np.array([1.0, 0.1, 1.0, 0.1])
+_RIDGE = np.tile([1.0, 0.1, 1.0], 3)
 _SHARED = np.concatenate([[0.0], _WAVES / 1.5**2])
 _PLACE = np.concatenate([[1 / 2.0**2], _WAVES / 0.3**2])
 _SLOPE = 10.0
@@ -155,30 +153,26 @@ def _fit(times, inputs, outcomes, ridge, slope=_SLOPE):
     return out
 
 
-def _probabilities(parts, t, a, b):
-    """Joint probability from the signals of both channels before each window."""
-    signals, season, logits = {"a": a, "b": b}, _season(t), []
-    for (target, _), v in zip(_PARTS, np.asarray(parts)):
-        other = signals["b" if target == "a" else "a"]
-        u = np.column_stack([signals[target], other[:, 1]])
-        level, center, slopes = np.split(v, [_TERMS, _TERMS + _INPUTS])
-        logits.append(season @ level + (u - center) @ slopes)
-    # The logit of p q from the logits of p and q, exact for tiny products.
-    first, second = (
-        -np.logaddexp(np.logaddexp(-x, -y), -x - y) for x, y in (logits[:2], logits[2:])
-    )
-    return expit((first + second) / 2)
+def _inputs(a, b):
+    return np.column_stack([_signals(x) for x in (_joint(a, b), a, b)])
+
+
+def _probability(place, t, inputs):
+    return expit(_season(t) @ place.season + (inputs - place.center) @ place.slopes)
 
 
 @dataclass(frozen=True)
 class ChannelPlace(Record):
-    """Fitted numbers of one place: 5 seasonal terms, 4 input means, 4 slopes per model."""
+    """A direct joint fit and observation counts on its training rows."""
 
     name: str
     windows: int
     joint: int
-    parts: tuple[tuple[float, ...], ...]
-    factor_rows: tuple[int, ...]
+    observed_a: int
+    observed_b: int
+    season: tuple[float, ...]
+    center: tuple[float, ...]
+    slopes: tuple[float, ...]
 
     def __post_init__(self):
         _label(self.name, "channel_place")
@@ -189,28 +183,23 @@ class ChannelPlace(Record):
             or not 0 <= self.joint <= self.windows
         ):
             raise ContractError("invalid_channel_counts")
-        counts = self.factor_rows
+        counts = self.observed_a, self.observed_b
         if (
-            not isinstance(counts, (list, tuple))
-            or len(counts) != len(_PARTS)
-            or not all(type(n) is int and self.joint <= n <= _LIMIT for n in counts)
-            or not counts[0] or not counts[2]
-            or max(counts[1], counts[3]) > min(counts[0], counts[2], self.windows)
+            self.windows > _LIMIT
+            or not all(type(n) is int and max(1, self.joint) <= n <= self.windows for n in counts)
+            or sum(counts) < self.windows + self.joint
         ):
             raise ContractError("invalid_channel_support")
-        object.__setattr__(self, "factor_rows", tuple(counts))
-        size = _TERMS + 2 * _INPUTS
-        if not isinstance(self.parts, (tuple, list)) or len(self.parts) != len(_PARTS):
-            raise ContractError("invalid_channel_parameters")
-        for part in self.parts:
+        for key, size in (("season", _TERMS), ("center", _INPUTS), ("slopes", _INPUTS)):
+            vector = getattr(self, key)
             if (
-                not isinstance(part, (tuple, list))
-                or len(part) != size
-                or not all(type(v) in (int, float) and abs(v) <= 1e3 for v in part)
-                or min(part[-_INPUTS:]) < 0
+                not isinstance(vector, (list, tuple))
+                or len(vector) != size
+                or not all(type(v) in (int, float) and abs(v) <= 1e3 for v in vector)
+                or (key == "slopes" and min(vector) < 0)
             ):
                 raise ContractError("invalid_channel_parameters")
-        object.__setattr__(self, "parts", tuple(tuple(float(v) for v in p) for p in self.parts))
+            object.__setattr__(self, key, tuple(float(v) for v in vector))
 
 
 @dataclass(frozen=True)
@@ -308,61 +297,30 @@ def fit_channels(histories, *, as_of, window=timedelta(days=1)):
     with a resolved joint outcome and enough context. Group places that share
     a climate or a process. A place without siblings can form its own group.
     """
-    return _fit_channels(histories, as_of, window, _SLOPE)
-
-
-def _fit_channels(histories, as_of, window, slope):
     cutoff = utc_timestamp(as_of)
     if not isinstance(window, timedelta) or window < _TICK:
         raise ContractError("invalid_channel_window")
     places, digest = _read(histories, cutoff, window)
-    prepared = []
+    dates, inputs, outcomes, counts = [], [], [], []
     for start, a, b in places.values():
         y = _joint(a, b)
-        prepared.append(
-            dict(
-                a=a,
-                b=b,
-                y=y,
-                ok=_supported(_contexts(y)),
-                t=(start - _EPOCH) / _YEAR + np.arange(len(a)) * (window / _YEAR),
-                signals=dict(a=_signals(_contexts(a)), b=_signals(_contexts(b))),
-            )
-        )
-    used = [s["ok"] & np.isfinite(s["y"]) for s in prepared]
-    if min(int(u.sum()) for u in used) < _LEAST:
-        raise ContractError("insufficient_channel_history")
-    fits, support = [], []
-    for target, given in _PARTS:
-        rows = [
-            np.flatnonzero(s["ok"] & np.isfinite(s[target]) & (True if given is None else s[given] == 1))
-            for s in prepared
-        ]
-        other = "b" if target == "a" else "a"
-        inputs = [
-            np.column_stack([s["signals"][target], s["signals"][other][:, 1]])[k]
-            for s, k in zip(prepared, rows)
-        ]
-        times, outcomes = ([s[c][k] for s, k in zip(prepared, rows)] for c in ("t", target))
-        if given is None and any(not len(k) for k in rows):
+        rows = np.flatnonzero(_supported(_contexts(y)) & np.isfinite(y))
+        if len(rows) < _LEAST:
+            raise ContractError("insufficient_channel_history")
+        observed = tuple(int(np.isfinite(x[rows]).sum()) for x in (a, b))
+        if min(observed) == 0:
             raise ContractError("unobserved_channel")
-        support.append([len(k) for k in rows])
-        fits.append(_fit(times, inputs, outcomes, _RIDGE, slope))
+        dates.append((start - _EPOCH) / _YEAR + rows * (window / _YEAR))
+        inputs.append(_inputs(_contexts(a)[rows], _contexts(b)[rows]))
+        outcomes.append(y[rows])
+        counts.append((len(rows), int(y[rows].sum()), *observed))
+
+    fits = _fit(dates, inputs, outcomes, _RIDGE)
     return ChannelModel(
-        _FORMAT,
-        cutoff,
-        window // _TICK,
-        digest,
+        _FORMAT, cutoff, window // _TICK, digest,
         tuple(
-            ChannelPlace(
-                name,
-                int(u.sum()),
-                int(s["y"][u].sum()),
-                # Store six decimals. Last-bit differences can still affect rounding.
-                tuple(tuple(round(float(v), 6) + 0.0 for v in np.concatenate(f[k])) for f in fits),
-                tuple(counts[k] for counts in support),
-            )
-            for k, (name, s, u) in enumerate(zip(places, prepared, used))
+            ChannelPlace(name, *support, *(tuple(map(float, v)) for v in fit))
+            for name, support, fit in zip(places, counts, fits)
         ),
     )
 
@@ -370,7 +328,7 @@ def _fit_channels(histories, as_of, window, slope):
 def forecast_channels(
     episodes, *, actors, as_of, model, place=None, namespace="local", access_tier="public"
 ):
-    """Forecast both signals in the next window with a model fitted by fit_channels.
+    """Forecast the joint event in the next window with a model fitted by fit_channels.
 
     Supply the same 64 adjacent windows as for forecast_next, of the fitted
     width. The model may be at most 366 days old. The shared rules for missing
@@ -383,6 +341,8 @@ def forecast_channels(
         raise ContractError("future_channel_model")
     if cutoff - model.as_of > _FRESH:
         raise ContractError("stale_channel_model")
+    if ((cutoff - model.as_of) // _TICK) % model.window_us:
+        raise ContractError("channel_grid_mismatch")
     named = {p.name: p for p in model.places}
     if place is None and len(named) == 1:
         place = model.places[0].name
@@ -391,7 +351,7 @@ def forecast_channels(
 
     def predict(a, b):
         t = np.array([(cutoff - _EPOCH) / _YEAR])
-        return _probabilities(named[place].parts, t, _signals(a), _signals(b))
+        return _probability(named[place], t, _inputs(a, b))
 
     return _forecast(
         episodes,

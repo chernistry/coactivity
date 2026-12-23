@@ -33,6 +33,8 @@ CONTRASTS = {  # name: (method, baseline)
     "alone_both_signals_vs_state": ("channels_alone", "state"),
     "pooled_state_vs_month": ("pooled_state", "month"),
     "network_as_in_060": ("local", "month"),
+    # Supplementary contrast after the frozen ladder chose the direct fit.
+    "direct_vs_pooled_state": ("all_signals", "pooled_state"),
 }
 LADDER = ("month", "pooled_season", "pooled_state", "own_slopes", "all_signals", "channels")
 TABLED = ("month", "local", "pooled_state", "all_signals", "channels_alone", "channels")
@@ -40,10 +42,16 @@ GROUPS = 4  # simulated groups per scenario and offset, ten places each
 
 
 SLOPES = (3, 30)
-PUBLIC = (*METHODS, *(f"slope_{s}" for s in SLOPES))
+PUBLIC = (*METHODS, *(f"slope_{s}" for s in SLOPES), *(f"direct_{s}" for s in SLOPES))
 COMPARISONS = CONTRASTS | {
     f"slope_{s}_vs_default": (f"slope_{s}", "channels") for s in SLOPES
-} | {"vs_default_mixture": ("channels", "mixture")}
+} | {
+    f"direct_{s}_vs_default": (f"direct_{s}", "all_signals") for s in SLOPES
+} | {"vs_default_mixture": ("channels", "mixture")} | {
+    # Supplementary contrasts after the frozen rule selected the direct fit.
+    "direct_vs_" + method: ("all_signals", method)
+    for method in ("local", "month", "mixture", "rare")
+}
 
 
 def signals(x):
@@ -126,13 +134,19 @@ def protocol(years):
     base = history_study.protocol(years)
     here, package = Path(__file__).parent, Path(channels.__file__).parent
     files = [*here.glob("history_*.py"), *here.glob("channel_*.py"), package / "channels.py", package / "forecast.py"]
-    names = "_SHARED _PLACE _SLOPE _RIDGE".split()
+    files += [here / "external.py", here / "rare_metrics.py"]
+    files += [package / n for n in ("rare_network.json", "rare.py", "online.py")]
+    names = "_SHARED _PLACE _SLOPE".split()
     return base | dict(
         code_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(files)},
         methods=list(METHODS),
         constants=dict(
             joint_record=base["constants"],
-            both_signals={n.strip("_").lower(): np.asarray(getattr(channels, n)).tolist() for n in names},
+            direct_ridge=channels._RIDGE.tolist(),
+            both_signals=dict(
+                ridge=[1.0, 0.1, 1.0, 0.1],
+                **{n.strip("_").lower(): np.asarray(getattr(channels, n)).tolist() for n in names},
+            ),
         ),
         contrasts={k: list(v) for k, v in CONTRASTS.items()},
         ladder=list(LADDER),
@@ -166,7 +180,7 @@ def support(data, years):
     return out
 
 
-def cluster_checks(t, kind, regions):
+def cluster_checks(t, kind, regions, method="channels"):
     """Secondary checks only. Do not change training membership or the choice."""
     from history_study import interval
 
@@ -188,7 +202,7 @@ def cluster_checks(t, kind, regions):
     for label, (reduce, strata) in blocks.items():
         out[label] = {}
         for i, measure in enumerate(("logloss", "brier")):
-            d = t.sums(t.difference("channels", "pooled_state", LENGTHS, i))
+            d = t.sums(t.difference(method, "pooled_state", LENGTHS, i))
             out[label][measure] = interval(reduce(d), reduce(n), strata)
     return out
 
@@ -208,6 +222,7 @@ def public(plan, pool, years, out, regions=None):
         body["training_support"] = support(data, years)
         if regions is not None:
             body["cluster_checks"] = cluster_checks(tables[kind], kind, regions)
+            body["direct_cluster_checks"] = cluster_checks(tables[kind], kind, regions, "all_signals")
         write(out / f"{kind}.json", dict(protocol=spec, **body))
         print(kind, "rows", body["rows"], "events", body["positive"], flush=True)
     write(out / "selection.json", choose(tables, LADDER))
@@ -237,7 +252,10 @@ def main():
             body = aggregate(
                 pool.map(simulate, jobs), args.offsets, METHODS, CONTRASTS, "eight_rare_scenarios", cluster=True
             )
-            write(args.out / "simulation.json", dict(protocol=protocol(years) | seeds, **body))
+            spec = protocol(years) | seeds
+            spec["bootstrap"]["unit"] = "whole group within offset"
+            del spec["fixed_split_years"]
+            write(args.out / "simulation.json", dict(protocol=spec, **body))
             return
         sites = json.loads(args.sites.read_text(encoding="utf-8"))
         plan = {"weather": {}, "rivers": {"united_states": {}}}

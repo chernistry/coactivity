@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fit an optional direct seasonal model with `coactivity.channels.fit_channels`
+  and reuse the JSON model with `forecast --method all_signals --model FILE`.
+  The online mixture remains the default.
+- Compare [local history lengths](research/history-length.md) and
+  [separate process signals](research/two-signals.md) with paired intervals,
+  zero-event cells and synthetic controls. README links use absolute URLs
+  for the package index.
+
 ## 0.6.0
 
 - Use `coactivity forecast --method rare` or `coactivity.rare.forecast_rare`

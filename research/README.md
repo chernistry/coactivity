@@ -4,12 +4,30 @@
 signals will both occur in the next one? The output is a probability, with an
 explicit abstention when too little history is observed. It cannot identify a
 cause, a person or an intent. All experiments use synthetic processes or public
-weather measurements.
+weather and streamflow measurements.
 
 [Reproduction guide](../docs/pair-forecast.md) · [Aggregate results](metrics.json) ·
 [Experiments](../benchmarks/pair_forecast/)
 
-## Latest experiment
+## Latest experiments
+
+[How much history?](history-length.md) compares 1, 3, 5 and 10 years on
+48 weather stations, 18 river pairs and 960 synthetic streams. Recent
+joint history and shared seasonality helped. The network had no clear
+incremental advantage over recent-state features.
+
+[Do both signals help?](two-signals.md) tests 64 other weather stations,
+35 other pairs and 1,080 synthetic streams. The selection rule chose
+`all_signals`, a direct logistic model. The strongest evidence for improvement
+over the previous selection was on river pairs. The four-factor comparator
+had lower mean loss but did not displace the direct fit at the declared
+threshold. The next question is how to recognize groups that should not
+share a fit when observation gaps depend on the event.
+
+[Fit and use the model](../docs/pair-forecast.md#two-separately-observed-signals)
+· [Repeat both studies](history-replay.md)
+
+## The 0.6.0 reference
 
 [Training and calibrating a rare-event network](rare-events.md) compares
 a 701-parameter specialist against previous estimators and seasonal rates.

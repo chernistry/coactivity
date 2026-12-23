@@ -85,7 +85,7 @@ class TestChannelStudy(unittest.TestCase):
         members, streams = data("hidden_gaps")
         group = packaged(streams, STARTS[18], STARTS[21], 2021)
         rows = [between(s["eligible"], 2021, 2022) for s in streams]
-        ours = predict(streams, 2021, 3, rows)["channels"]
+        ours = predict(streams, 2021, 3, rows)["all_signals"]
         compared = 0
         for i, (a, b, *_) in enumerate(members):
             for j in range(0, len(rows[i]), 40):
@@ -104,7 +104,7 @@ class TestChannelStudy(unittest.TestCase):
         swapped = [paired(s["b"], s["a"], 2021) for s in streams]
         rows = [between(s["eligible"], 2021, 2022) for s in streams]
         one, two = predict(streams, 2021, 1, rows), predict(swapped, 2021, 1, rows)
-        for m in ("channels", "channels_alone", "pooled_state"):
+        for m in ("channels", "channels_alone", "all_signals", "pooled_state"):
             for x, y in zip(one[m], two[m]):
                 np.testing.assert_allclose(x, y, rtol=1e-4, err_msg=m)
 

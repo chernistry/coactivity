@@ -20,7 +20,8 @@ coactivity forecast --method history benchmarks/pair_forecast/example.json
 coactivity forecast --method boosted - < benchmarks/pair_forecast/example.json
 ```
 
-Use `mixture` (default), `changepoint`, `history`, `boosted` or `rare`. History gives
+Use `mixture` (default), `changepoint`, `history`, `boosted`, `rare` or a fitted
+[`all_signals` model](#two-separately-observed-signals). History gives
 the smoothed reference rate below. The boosted option reads a fixed numeric
 asset trained on synthetic streams. It overpredicted in the
 [rare-pair test](../research/joint-outcomes.md). No threshold is implied.
@@ -136,6 +137,57 @@ local map. A future cutoff or mismatched model digest fails validation.
 The caller must verify the dates, source, group and provenance of any
 calibration records. The supplied timestamp and parameter hash alone cannot
 establish this. Keep calibration files local and protect aggregate counts.
+
+## Two separately observed signals
+
+Use `all_signals` for non-personal processes with local training data.
+One logistic model predicts **both** events in the next window. It uses
+seasonal terms and the smoothed frequency, recency and run length of A,
+B and their joint occurrence. Group only comparable places. Each has its
+own coefficients, regularized towards a common fit.
+
+This fictional hourly example exercises the interface. The
+[public evaluation](../research/two-signals.md) used daily measurements.
+
+```python
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import json
+from coactivity.channels import ChannelModel, fit_channels, forecast_channels
+
+payload = json.loads(Path("examples/rare.json").read_text())
+cut = datetime(2000, 1, 1, tzinfo=timezone.utc)  # first example window
+width = timedelta(hours=1)
+past = {
+    "demo": {
+        "start": cut - 512 * width,
+        "a": [int(i % 13 == 0) for i in range(512)],
+        "b": [None if i % 41 == 0 else int(i % 17 == 0) for i in range(512)],
+    }
+}
+model = fit_channels(past, as_of=cut, window=width)
+path = Path("signals.json")
+path.write_text(json.dumps(model.to_dict(), allow_nan=False))
+loaded = ChannelModel(**json.loads(path.read_text()))
+print(forecast_channels(**payload, model=loaded, place="demo").probability)
+```
+
+```sh
+coactivity forecast --method all_signals --model signals.json --place demo examples/rare.json
+```
+
+Use aligned windows of one width ending at the fit cutoff. Keep channel
+order. Use 1 for an event, 0 for a covered absence and `None` for an unknown
+reading. A zero on either side resolves a joint absence. After 64 initial
+context windows each place needs 180 supported, resolved outcomes and some
+observations on both sides. Check fitted counts for sparsity.
+
+Forecast from 64 windows ending at `as_of` on the fitted grid. The same
+abstention rules as for `rare` apply. Refit at least annually. Future models
+and models older than 366 days are rejected. Specify a place for grouped
+models. The data-only JSON format is `pair-all-signals-v1`. The digest
+binds the model to its receipt without authenticating its author.
+The four-factor research comparator `channels` remains a benchmark.
 
 ## Reproduce the experiments
 
