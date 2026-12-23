@@ -137,6 +137,7 @@ def test_frozen_development_receipt_and_blind_graph(study):
 @pytest.mark.parametrize("counts", [1, 5])
 def test_tied_weights_do_not_depend_on_their_unit(counts, factor):
     """Exact and rounded changes of unit. 0.7.0 fails for both, division by the largest weight for the second."""
+    pytest.importorskip("community.community_louvain")
     for seed in range(40):
         graph = nx.gnp_random_graph(30, 0.15, seed=seed)
         draw = np.random.default_rng(seed)

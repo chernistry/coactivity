@@ -74,6 +74,10 @@ with the current files, so a changed source needs a new run:
 python -m benchmarks.replays --archives "$DATA" --out "$OUT/replays"
 ```
 
+Add `--only NAME` for a single study. The [onset study](onset-feedback.md)
+reads version 1 of its data set from `$DATA/onset/climateshift75.zip` and
+needs only the package dependencies.
+
 `verify_history.py` checks inputs and results, not sources. The scripts that
 select later panels are not part of these runs. Tests cover their rules.
 

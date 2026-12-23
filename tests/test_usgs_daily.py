@@ -84,7 +84,7 @@ def broken(status, wait=None):
     headers = Message()
     if wait:
         headers["Retry-After"] = wait
-    return urllib.error.HTTPError("https://example.org", status, "", headers, None)
+    return urllib.error.HTTPError("https://example.org", status, "", headers, io.BytesIO())
 
 
 @pytest.mark.parametrize(

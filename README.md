@@ -14,14 +14,14 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
-**Experimental in this checkout.** The opt-in daily correction reduced
-annual count error for episode starts by 44% and for all events by 46%
-against the previous research model on four historical weather panels.
-Continuation probabilities stayed unchanged. The new graph estimators
-can abstain, including on every panel in two real specimen datasets.
-Keep the existing consensus method available. See
-`research/onset-and-partitions.md` in the checkout for the procedure,
-inputs, examples and limits. These APIs are absent from the 0.7.0 wheel.
+**In this checkout, not in the 0.7.0 wheel.** An opt-in
+[daily correction](https://github.com/chernistry/coactivity/blob/main/docs/daily-feedback.md) learns from past errors. On 74
+weather stations that took no part in its design it lowered the annual count
+error of episode starts by 44% against the same forecasts without the last
+step. Log loss in one of the four regions got 0.15% worse
+([study](https://github.com/chernistry/coactivity/blob/main/research/onset-feedback.md)). New graph estimators can abstain,
+including on every panel in two real specimen datasets
+([note](https://github.com/chernistry/coactivity/blob/main/research/small-communities.md)). Keep the consensus method available.
 
 **New in 0.7.0.** For persistent processes with little history, the optional
 [continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)

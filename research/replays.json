@@ -203,6 +203,27 @@
    "coactivity/schema.py": "e623dee299d887298770a54762c2eb0e7b060caa13bb5f760aefc7591c4e9f3a"
   }
  },
+ "onset-results/public.json": {
+  "report_sha256": "a2f9c7332a6ddf5e97b14da09219ca54fbaf5ac42ceae04dad990944c68d1c2d",
+  "script": "benchmarks/onset_feedback/study.py",
+  "python": "3.12.15",
+  "source_sha256": {
+   "benchmarks/onset_feedback/feedback_batch.py": "ad8421a13f973c233ef9096c639866aa3a358a1213c968c7dac690d0d71c76f3",
+   "benchmarks/onset_feedback/onset_data.py": "77776703c5258114f7d5f9db3da0dad0fe3f8a39cfc1bfc7831052a336bd5729",
+   "benchmarks/onset_feedback/onset_score.py": "7f46d292df3c8ab6dc21641f54e8351b59c0068d6f7815ac4a916efaa1d5bc11",
+   "benchmarks/onset_feedback/study.py": "cf37ac861c58502940226757edbac0153f536cd95e724878fbad43f7462d4501",
+   "benchmarks/onset_feedback/upstream.py": "97babb2cee6c651214f03102ff5945d4db28af557e723c24fc835a42d0222baf",
+   "coactivity/calibration/conserved.py": "5eaba728b212eae0715b0856f387647e7debaa0a033b0621f2a3c532a338484d",
+   "coactivity/calibration/feedback.py": "70646316ccc53098f7f249797ddffc05f5540f981e9e61c08b20076e88a0675c",
+   "coactivity/calibration/onset.py": "87f72ea453806f321ee5bb626c3e4d4b8b83028a40e229efc8d6919a631e0a3b",
+   "coactivity/channels.py": "a10ae40d923cd6752abfdb42354121874583e3605185034b718cc0dc1b59d90b",
+   "coactivity/continuation.py": "588f03dbdb311c9aff39e9269d5868709fdee3866699cb005605b97de99a3995",
+   "coactivity/coverage.py": "f35d24a2ad8286aeaaaae011b3a09e309f985f9618489da94cef540fe64f57bd",
+   "coactivity/forecast.py": "333a9c64484cc626245acd4314f279ca63bb7b3b6bdbb3a9726d4a1950926a95",
+   "coactivity/provenance.py": "9f609faa31f3710499643afb67f384c2abf8a0d5d90bb1be743916882e6f1705",
+   "coactivity/schema.py": "e623dee299d887298770a54762c2eb0e7b060caa13bb5f760aefc7591c4e9f3a"
+  }
+ },
  "repeat-results/development.json": {
   "report_sha256": "6c76dd5bc3b3a59e414cff52b4da62ac82c2bb5170d5558e20a07b4fae206a0d",
   "script": "benchmarks/pair_forecast/repeat_screen.py",

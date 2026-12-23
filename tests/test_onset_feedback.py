@@ -23,13 +23,13 @@ def test_residual_is_charged_only_after_close():
     after = pending.advance(DAY, [1, 0, 0], [True] * 3)
     # The total residual is 0.1, the onset residual is 0.8.
     delta = 0.625 * 0.1 + 0.375 * 0.8
-    assert after.integral == pytest.approx(delta / 80)
-    assert after.recent == pytest.approx(delta / 10)
+    assert after.integral == pytest.approx(delta / 160)
+    assert after.recent == pytest.approx(delta / 20)
     state = [0, 3, -1]
     before = after.prior.issue(NEXT, [0.2, 0.2, 0.5], state)[0]
     q, open_day = after.issue(NEXT, [0.2, 0.2, 0.5], state)
     assert q[0] == pytest.approx(
-        before[0] + delta * (1 / 80 + 1 / 10) * before[0] * (1 - before[0])
+        before[0] + delta * (1 / 160 + 1 / 20) * before[0] * (1 - before[0])
     )
     assert before[1:].tobytes() == q[1:].tobytes()
     assert after.last == DAY
@@ -46,12 +46,55 @@ def test_restart_and_explicit_gap():
         np.testing.assert_equal(copy.forecast(day), q)
         if j == 12:
             b = copy.advance(day, [np.nan] * 4, [False] * 4)
-            assert b.recent == pytest.approx(a.recent * math.exp(-1 / 30))
+            assert b.recent == pytest.approx(a.recent * math.exp(-1 / 60))
             assert b.integral == a.integral
         else:
             b = copy.advance(day, [float(j % 2), 0, 1, np.nan], [True] * 3 + [False])
         assert OnsetFeedback.loads(b.dumps()) == b
         a = b
+
+
+def stream(p, y, observed, state, reload_every=None):
+    current = OnsetFeedback.start(p.shape[0])
+    issued, before = np.empty_like(p), np.empty_like(p)
+    for j in range(p.shape[1]):
+        day = DAY + timedelta(days=j)
+        issued[:, j], pending = current.issue(day, p[:, j], state[:, j])
+        if reload_every and j % reload_every == 0:
+            pending = OnsetFeedback.loads(pending.dumps())
+        before[:, j] = pending.prior.forecast(day)
+        current = pending.advance(day, y[:, j], observed[:, j])
+    return issued, before, current
+
+
+def test_later_outcomes_do_not_change_issued_forecasts():
+    rng = np.random.default_rng(13)
+    p = rng.uniform(0, 0.3, (8, 120))
+    p[rng.random(p.shape) < 0.05] = np.nan
+    state = rng.integers(-1, 3, p.shape)
+    observed = (rng.random(p.shape) < 0.9) & np.isfinite(p)
+    y = np.where(observed, (rng.random(p.shape) < np.nan_to_num(p)).astype(float), np.nan)
+    issued, before, last = stream(p, y, observed, state)
+    again, _, restarted = stream(p, y, observed, state, reload_every=7)
+    np.testing.assert_equal(again, issued)
+    assert restarted == last
+    changed = y.copy()
+    changed[:, 60:] = np.where(observed[:, 60:], 1.0, np.nan)
+    other = stream(p, changed, observed, state)[0]
+    np.testing.assert_equal(other[:, :61], issued[:, :61])
+    assert np.nanmax(np.abs(other[:, 61:] - issued[:, 61:])) > 0
+    # Only starts are changed. Repeats and unknown states keep the earlier forecast.
+    assert issued[state != 0].tobytes() == before[state != 0].tobytes()
+
+
+def test_a_wide_panel_caps_the_daily_step():
+    p = np.full(600, 0.5)
+    pending = OnsetFeedback.start(600).issue(DAY, p, np.zeros(600, int))[1]
+    after = pending.advance(DAY, np.ones(600), np.ones(600, bool))
+    # Uncapped, the sum of residuals, 300, would be divided by 160 and by 20.
+    step = 300 / ((1 / 160 + 1 / 20) * 600 * 0.25)
+    assert after.integral == pytest.approx(step / 160)
+    assert after.recent == pytest.approx(step / 20)
 
 
 def test_cannot_skip_or_overwrite_a_day():

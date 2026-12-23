@@ -93,6 +93,12 @@ STUDIES = {
         "community-selection-results",
         ("development.json", "holdout.json"),
     ),
+    "onset": (
+        "benchmarks/onset_feedback/study.py",
+        "--archive {data}/onset/climateshift75.zip --sites research/onset-sites.json --out {out}",
+        "onset-results",
+        ("public.json",),
+    ),
 }
 
 

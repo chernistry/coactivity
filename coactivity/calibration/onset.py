@@ -9,8 +9,9 @@ import numpy as np
 from .conserved import ConservedFeedback, MINIMUM, MAXIMUM
 from .feedback import _unique_fields
 
-SCHEMA = "onset-80-10-30-v1"
-DECAY = math.exp(-1.0 / 30)
+SCHEMA = "onset-160-20-60-v2"
+PERSISTENT, RECENT = 160.0, 20.0
+DECAY = math.exp(-1.0 / 60)
 
 
 def _clamp(x):
@@ -78,10 +79,12 @@ class OnsetFeedback:
         total = float((y[paired] - q[paired]).sum())
         first = float((y[starts] - q[starts]).sum())
         d = (0.625 * total + 0.375 * first) / max(
-            1.0, (1.0 / 80 + 1.0 / 10) * float(v[starts].sum())
+            1.0, (1.0 / PERSISTENT + 1.0 / RECENT) * float(v[starts].sum())
         )
         return type(self)(
-            prior, _clamp(self.integral + d / 80), _clamp(DECAY * self.recent + d / 10)
+            prior,
+            _clamp(self.integral + d / PERSISTENT),
+            _clamp(DECAY * self.recent + d / RECENT),
         )
 
     def dumps(self):
