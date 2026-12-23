@@ -51,3 +51,61 @@ six groups of ten per scenario, same years, scoring against known
 conditional probabilities on supported days. Simulations cannot select
 the rule. A small number of groups limits precision. No inference about
 causes, people or other domains follows.
+
+## Held-out results
+
+[Site manifest](short-sites.json) · [Paired scores](short-results/public.json)
+· [Simulation](short-results/simulation.json) · [Replay](history-replay.md#reproduce-the-one-year-experiment)
+
+**The general correction failed the weather safeguard.** The original
+decision stands. Both proper scores improved for rivers and worsened
+for weather. These data cannot justify applying the rule across domains.
+
+There were 31 new river pairs and 48 new weather stations. Of the 67,952
+river days, seven had unresolved outcomes. Of 105,216 weather days, 836
+were unresolved and 69 lacked recent support. No additional days were
+lost to the previous-year rule. All methods scored the same days.
+
+### Months without events in the preceding year
+
+| Domain | Days | Observed | Expected, direct → corrected | Log loss | Brier score | ECE |
+|---|---:|---:|---:|---:|---:|---:|
+| Rivers | 61,290 | 417 | 294.64 → 425.27 | .020691 → .017627 | .004996 → .003804 | .002731 → .000998 |
+| Weather | 95,799 | 252 | 218.05 → 224.00 | .014507 → .014586 | .002575 → .002605 | .000585 → .000650 |
+
+The paired river log-loss difference was −.003063 (99% interval
+[−.009161, −.000163]). Brier changed by −.001193 (95% interval
+[−.002797, −.000163]). Resampling hydrologic regions instead of
+individual pairs retained the log-loss improvement at 99%.
+Weather log loss increased by .000078 (95% interval [.000004, .000221])
+and Brier by .000030 (95% interval [.000001, .000083]). The 99% weather
+log-loss interval includes zero. The safety check used 95% as specified.
+
+Only 415 river forecasts changed. They followed a confirmed event, with
+275 actual repeats and expectations of 136.44 and 267.07. Of 23 changed
+weather forecasts, the additional predicted mass increased error despite
+a closer total count across all cold days. Neither method predicts an
+onset better than the other by construction. No forecasts changed for
+months with earlier events or the 89 weather days with no training
+exposure. There were no such river days.
+
+With no event in the **entire training year**, the 25,933 river days had
+174 events, compared with expectations of 53.07 and 135.52. Weather had
+44 events in 58,652 days against 33.87 and 35.65. Remaining shortfalls
+and the variability of sparse counts limit interpretation.
+
+Seven river pairs worsened, most for 01667500-01673800 (+.001768).
+Six weather stations worsened, most for ASN00015666 (+.001550).
+Prior weights 4 and 16 gave river differences of −.003100 and −.003011
+and weather differences of +.000071 and +.000084. Neither diagnostic
+changed the decision or the weight.
+
+### Known probabilities
+
+On the 540 simulated series, the cold-day mean excess log loss fell from
+.005404 to .004748 for persistent events and from .022087 to .021611
+with selective gaps. Large error remained with selective gaps. In the
+frequent-event control it rose from .002834 to .008040. The other six
+scenarios, including near-zero rates and unrelated groups, triggered no
+changes. The correction relies on comparable, persistent processes and
+can be harmful outside that setting.

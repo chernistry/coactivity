@@ -83,3 +83,38 @@ The manifests preserve public station and gauge identifiers, selection
 decisions and content digests. They cannot recover older versions of
 third-party archives. Source measurements and local caches are excluded
 from the distribution.
+
+## Reproduce the one-year experiment
+
+The [protocol](short-history.md) was committed at
+`e8d60bffd098bca35f7ed4cdc454447ffa2a1b07`. The scoring code and estimator
+were committed at `cd7c65ac1e51956dad9f8e4fca80a63dda80d5ae`.
+The [third manifest](short-sites.json) binds the earlier two selections,
+38 catalog snapshots and each selected daily file. It contains no
+event-based screening. Use the same environment and thread limits as
+the first two panels. The new data directory holds `weather/*.dly` and
+`rivers/*.rdb`. The replay checks each selected file before use. It
+does not fetch missing data.
+
+```sh
+B=benchmarks/pair_forecast
+python "$B/short_study.py" public --data "$DATA/short" --out "$OUT/third"
+python "$B/short_study.py" simulation --workers 4 --out "$OUT/third"
+python -m pytest -q tests/test_short_reports.py tests/test_continuation.py
+```
+
+The tests check the committed aggregates. Compare the two regenerated
+JSON files with [the saved results](short-results/). The simulation's
+group arrays contain eligible days, changed days, true probability mass,
+then sums of predicted probabilities, excess log loss and squared error
+for the direct and continuation fits in that order. No raw measurements
+are distributed. To rebuild the selection with the original catalog
+snapshots and the public providers, use the following command. It may
+download daily records. Check for archive changes before comparing runs.
+
+```sh
+python "$B/short_sites.py" --first research/history-sites.json \
+  --second research/channel-sites.json --catalogs "$DATA/catalogs" \
+  --weather "$DATA/short/weather" --rivers "$DATA/short/rivers" \
+  --out "$OUT/short-sites.json"
+```
