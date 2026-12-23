@@ -1,7 +1,7 @@
 {
  "protocol": {
   "code_sha256": {
-   "short_study.py": "b01c12cae1753d57c1f4169cd1218d517932a8350c5c7a0302901ed4353b2e7c",
+   "short_study.py": "e35cb25cd7f82f64ccbbedb56e6158a28c2ef453e681658c4f007f8e8942d4c3",
    "channel_study.py": "09bc6954407fed091b76892ac3fcdf190e75aab80731b886133340ff4563294e",
    "channel_sim.py": "c2371386142c1765cf87768727b26c3df07683d86597d787e2cf3f81df04ba37",
    "history_data.py": "9a841964fbdc9d75dd28b9cc09672e9a616a86481da5b90b2c56f7a622cff7dc",
@@ -10,7 +10,7 @@
    "external.py": "ffabd7b774f6a5b18df2df99c52b06724c436936acc6722b6645d05358889e55",
    "rare_metrics.py": "bb66c7165b7056925fce1e7ec704b9522f4add4a475bed6187eeaa82d66c39e0",
    "channels.py": "a10ae40d923cd6752abfdb42354121874583e3605185034b718cc0dc1b59d90b",
-   "continuation.py": "5a800aa5d10df14151324c856594e9154b3f03f1d8b9d9a7ea669e5b6c62e6e4"
+   "continuation.py": "d1722780ddfb5c56506282dcc665a6adec962ec9ab51ff10f29b3d96893de7d2"
   },
   "years": [2020, 2021, 2022, 2023, 2024, 2025],
   "prior_weights": [4, 8, 16],
