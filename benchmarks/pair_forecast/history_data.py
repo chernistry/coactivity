@@ -1,8 +1,9 @@
 """Daily joint outcomes from public weather and river archives, one row per day.
 
 Weather: maximum temperature >= 25 C and precipitation >= 25 mm at one station,
-the target of the 0.6.0 study. Rivers: daily mean flow at two gauges in
-different basins, each at or above its own high-flow level for 2000-2009.
+the target of the 0.6.0 study. Rivers: daily mean flow at two gauges with
+different HUC8 codes, each at or above its own high-flow level for 2000-2009.
+One gauge of a pair can still lie downstream of the other (see nested.py).
 """
 
 from datetime import date, timedelta
@@ -21,8 +22,7 @@ RATE, PULSE, NETWORK = range(3)  # columns of a stream's inputs
 
 
 def weather(folder, station, stop=STOP):
-    from external import daily
-    from rare_weather import joint
+    from ghcn import daily, joint
 
     raw = (folder / f"{station}.dly").read_bytes()
     _, _, high, rain = daily(raw.decode("ascii"), station, stop, return_channels=True)

@@ -70,7 +70,7 @@ def paired(a, b, first):
 
 def weather(folder, station):
     """Maximum temperature >= 25 C, and precipitation >= 25 mm."""
-    from external import daily
+    from ghcn import daily
 
     raw = (folder / f"{station}.dly").read_bytes()
     _, _, high, rain = daily(raw.decode("ascii"), station, STOP, return_channels=True)
@@ -134,7 +134,7 @@ def protocol(years):
     base = history_study.protocol(years)
     here, package = Path(__file__).parent, Path(channels.__file__).parent
     files = [*here.glob("history_*.py"), *here.glob("channel_*.py"), package / "channels.py", package / "forecast.py"]
-    files += [here / "external.py", here / "rare_metrics.py"]
+    files += [here / "external.py", here / "ghcn.py", here / "rare_metrics.py"]
     files += [package / n for n in ("rare_network.json", "rare.py", "online.py")]
     names = "_SHARED _PLACE _SLOPE".split()
     return base | dict(

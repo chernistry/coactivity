@@ -10,10 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from external import daily
+from ghcn import daily, joint
 from rare_metrics import metrics, paired
-from rare_weather import ORIGIN, STOP, joint, reference
-from train import save
+from rare_weather import ORIGIN, STOP, reference
 
 STATIONS = (
     "USW00014732",
@@ -170,6 +169,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     report = run(args.noaa)
+    from train import save
+
     save(args.out, report)
     print(report["counts"], report["primary"])
 

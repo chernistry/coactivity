@@ -11,8 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from external import daily
-from train import save
+from ghcn import daily, joint
 from coactivity.boost import _predict as boosted
 from coactivity.online import online_predictions
 
@@ -28,17 +27,6 @@ STATIONS = (
 )
 ORIGIN = date(2020, 1, 1)
 STOP = date(2026, 1, 1)
-
-
-def joint(high, rain):
-    """One measured failure resolves the conjunction even if its peer is absent."""
-    if np.any(rain < 0):
-        raise ValueError("Unexpected negative precipitation")
-    return np.where(
-        (high < 25) | (rain < 25),
-        0.0,
-        np.where((high >= 25) & (rain >= 25), 1.0, np.nan),
-    )
 
 
 def reference(y, month):
@@ -162,6 +150,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     report = run(args.noaa)
+    from train import save
+
     save(args.out, report)
     print(
         report["counts"], {k: round(v["brier"], 8) for k, v in report["models"].items()}

@@ -11,11 +11,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 import hashlib
 import json
+import os
 from pathlib import Path
 import urllib.error
 import urllib.request
 
 import numpy as np
+
+import usgs_daily
 
 SALT = "coactivity-history-study-1"
 FIRST, WARM, SPLIT, STOP = (
@@ -27,6 +30,9 @@ FIRST, WARM, SPLIT, STOP = (
 SHARE = 0.9  # both measurements present, separately before and after SPLIT
 NOAA = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
 USGS = "https://waterservices.usgs.gov/nwis/dv/?format=rdb&parameterCd=00060&statCd=00003"
+# Daily values come from api.waterdata.usgs.gov. "legacy" selects the service
+# above until it is shut down on 22 February 2027.
+DAILY_API = os.environ.get("COACTIVITY_USGS_API", "ogc")
 GAUGES = (
     "https://waterservices.usgs.gov/nwis/site/?format=rdb&siteType=ST"
     "&parameterCd=00060&hasDataTypeCd=dv&siteStatus=active"
@@ -123,7 +129,7 @@ def weather_catalog(folder):
 
 def weather_share(raw, station):
     """Share of days with both channels, before and after SPLIT. No labels."""
-    from external import daily
+    from ghcn import daily
 
     dates, _, high, rain = daily(raw.decode("ascii"), station, STOP, return_channels=True)
     both = np.isfinite(high) & np.isfinite(rain)
@@ -211,12 +217,25 @@ def flow(raw, stop):
     return np.where(values >= 0, values, np.nan)
 
 
+def daily_file(site, path, stop):
+    """Keep an existing file of either service."""
+    end = date.fromordinal(stop.toordinal() - 1)
+    if DAILY_API == "legacy":
+        return download(f"{USGS}&sites={site}&startDT={FIRST}&endDT={end}", path)
+    if DAILY_API != "ogc":
+        raise ValueError("COACTIVITY_USGS_API must be ogc or legacy")
+    if not path.exists():
+        raw = usgs_daily.fetch(site, FIRST, end)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    return path.read_bytes()
+
+
 def river_share(pair, folder, stop):
     """Both gauges present in 2000-2009, 2010-2019 and, if allowed, 2020-2025."""
     flows = []
     for site in pair:
-        url = f"{USGS}&sites={site}&startDT={FIRST}&endDT={date.fromordinal(stop.toordinal() - 1)}"
-        raw = download(url, folder / f"{site}.rdb")
+        raw = daily_file(site, folder / f"{site}.rdb", stop)
         try:
             flows.append(flow(raw, stop))
         except (TypeError, ValueError):
