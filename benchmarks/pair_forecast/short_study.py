@@ -58,7 +58,20 @@ def series(a, b, truth=None):
     )
 
 
-def score_group(data):
+def historical(counts, site, month, previous, direct, weight=8):
+    """Original fixed-prior rule, retained only for reproducing the failed study."""
+    here = counts[site]
+    peers = [c for i, c in enumerate(counts) if i != site and c.opportunities]
+    total = sum(c.opportunities for c in peers)
+    rate = (sum(c.repeats for c in peers) + 0.5) / (total + 1)
+    if len(peers) < 2 or total < 20 or rate < 1 / 3:
+        return direct
+    eligible = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
+    repeat = (here.repeats + weight * rate) / (here.opportunities + weight)
+    return np.where(eligible[np.asarray(month) - 1] & (previous == 1), repeat, direct)
+
+
+def score_group(data, adjust=historical):
     """Score only eligible days. Simulation has an oracle even on unresolved days."""
     names = list(data)
     out = []
@@ -97,7 +110,7 @@ def score_group(data):
                 place, r * (timedelta(days=1) / channels._YEAR), u
             )
             lag, mo = s["y"][r - 1], MONTH[r]
-            alt = [continuation._adjust(fit.counts, i, mo, lag, p, w) for w in WEIGHTS]
+            alt = [adjust(fit.counts, i, mo, lag, p, w) for w in WEIGHTS]
             row = fit.counts[i]
             n, k = np.asarray(row.days)[mo - 1], np.asarray(row.hits)[mo - 1]
             cols = [
@@ -175,7 +188,7 @@ def describe(t, p, q, mask, full=False):
     return item
 
 
-def public(kind, groups, expected, folder, regions):
+def public(kind, groups, expected, folder, regions, adjust=historical):
     blocks, strata, names, support = [], [], [], {}
     for g, sites in groups.items():
         data = {}
@@ -203,7 +216,7 @@ def public(kind, groups, expected, folder, regions):
                 if s["usable"][lo:cut].sum() < 180:
                     support[name]["thin"] += (known & ok).sum()
         if data:
-            block = score_group(data)
+            block = score_group(data, adjust)
             block[:, 0] += len(names)
             blocks.append(block)
             strata.extend([g] * len(sites))
@@ -251,12 +264,12 @@ def decision(rivers, weather_panel):
 
 
 def simulated(job):
-    name, index = job
-    members = channel_sim.group(name, channel_sim.SCENARIOS[name] + 70000, index)
+    name, index, offset, adjust = job
+    members = channel_sim.group(name, channel_sim.SCENARIOS[name] + offset, index)
     data = {
         str(i): series(a, b, truth) for i, (a, b, _, _, truth) in enumerate(members)
     }
-    t, masks, p, q, _ = table(score_group(data), [0] * len(data), list(data))
+    t, masks, p, q, _ = table(score_group(data, adjust), [0] * len(data), list(data))
     out = {}
     for key in ("all_days", "cold", "zero_year"):
         mask = masks[key]
@@ -270,12 +283,12 @@ def simulated(job):
     return out
 
 
-def simulations(pool):
+def simulations(pool, offset=70000, adjust=historical):
     out = {}
     for name, seed in channel_sim.SCENARIOS.items():
-        rows = list(pool.map(simulated, [(name, i) for i in range(6)]))
+        rows = list(pool.map(simulated, [(name, i, offset, adjust) for i in range(6)]))
         panel = dict(
-            seed=seed + 70000, groups=len(rows), streams=len(rows) * channel_sim.GROUP
+            seed=seed + offset, groups=len(rows), streams=len(rows) * channel_sim.GROUP
         )
         for key in rows[0]:
             data = np.array([r[key] for r in rows])

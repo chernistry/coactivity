@@ -97,7 +97,7 @@ class ContinuationModel(Record):
                 or sum(c.days) != p.windows
                 or sum(c.hits) != p.joint
                 or any(n > cap for n, cap in zip(c.days, limits))
-                or c.opportunities > p.joint + sum(limits) - p.windows + 1
+                or abs(c.opportunities - p.joint) > sum(limits) - p.windows + 1
             ):
                 raise ContractError("invalid_continuation_counts")
         object.__setattr__(self, "counts", rows)
@@ -144,17 +144,33 @@ def fit_continuation(histories, *, as_of):
     return ContinuationModel(_FORMAT, base, tuple(counts))
 
 
-def _adjust(counts, site, month, previous, direct, weight=8):
-    """Return aligned probabilities. Also used by the offline replay."""
+def _adjust(counts, site, month, previous, direct, weight=None):
+    """Recalibrate an eligible repeat only when peers show robust persistence."""
     here = counts[site]
-    peers = [c for i, c in enumerate(counts) if i != site and c.opportunities]
-    total = sum(c.opportunities for c in peers)
-    rate = (sum(c.repeats for c in peers) + 0.5) / (total + 1)
-    if len(peers) < 2 or total < 20 or rate < 1 / 3:
+    peers = [c for j, c in enumerate(counts) if j != site and c.opportunities]
+    if len(peers) < 2 or 20 * sum(sum(c.hits) for c in counts) > sum(
+        sum(c.days) for c in counts
+    ):
         return direct
-    eligible = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
+    total = sum(c.opportunities for c in peers)
+    events = sum(c.repeats for c in peers)
+    rate = (events + 0.5) / (total + 1)
+    # Counts are in sorted place order, including ties for first.
+    busiest = max(peers, key=lambda c: c.opportunities)
+    rest = total - busiest.opportunities
+    if (
+        rest < 20
+        or rate < 1 / 3
+        or (events - busiest.repeats + 0.5) / (rest + 1) <= 1 / 3
+    ):
+        return direct
+    if weight is None:
+        rates = [(c.repeats + 0.5) / (c.opportunities + 1) for c in peers]
+        strength = rate * (1 - rate) / max(float(np.var(rates)), 1e-12) - 1
+        weight = min(32.0, max(2.0, strength))
     repeat = (here.repeats + weight * rate) / (here.opportunities + weight)
-    return np.where(eligible[np.asarray(month) - 1] & (previous == 1), repeat, direct)
+    cold = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
+    return np.where(cold[np.asarray(month) - 1] & (previous == 1), repeat, direct)
 
 
 def forecast_continuation(
