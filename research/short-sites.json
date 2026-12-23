@@ -1,0 +1,5172 @@
+{
+ "salt": "coactivity-short-history-1",
+ "first_selection_sha256": "794e0cf1c6e0163668cd28c8a8e7cc69d62efc7c96097113a3782ac1fa4dcb67",
+ "second_selection_sha256": "5009c2d17d916f54ea8069478711821a58534a3220a3c6c82d397849da31f395",
+ "rule": {
+  "minimum_share": 0.9,
+  "weather": {
+   "quota": 12,
+   "km_apart": 150,
+   "highest_m": 1000,
+   "strata": {
+    "united_states": {
+     "prefix": [
+      "USW"
+     ],
+     "lat": [
+      25,
+      49
+     ],
+     "lon": [
+      -125,
+      -66
+     ],
+     "country": 12
+    },
+    "australia": {
+     "prefix": [
+      "ASN"
+     ],
+     "lat": [
+      -44,
+      -10
+     ],
+     "lon": [
+      112,
+      154
+     ],
+     "country": 12
+    },
+    "europe": {
+     "prefix": [
+      "AU",
+      "BE",
+      "DA",
+      "EI",
+      "EZ",
+      "FR",
+      "GM",
+      "HR",
+      "HU",
+      "IT",
+      "LO",
+      "LU",
+      "NL",
+      "PL",
+      "PO",
+      "RO",
+      "SI",
+      "SP",
+      "SZ",
+      "UK"
+     ],
+     "lat": [
+      36,
+      55
+     ],
+     "lon": [
+      -11,
+      30
+     ],
+     "country": 3
+    },
+    "canada": {
+     "prefix": [
+      "CA"
+     ],
+     "lat": [
+      42,
+      52
+     ],
+     "lon": [
+      -125,
+      -52
+     ],
+     "country": 12
+    }
+   }
+  },
+  "rivers": {
+   "area_sq_mi": [
+    50,
+    5000
+   ],
+   "pair_km": 150,
+   "used_km": 100,
+   "pairs_per_region": 2
+  }
+ },
+ "catalogs": {
+  "ghcnd-inventory.txt": "6d5df5bb5c4f204591afa00e528df531f914fc48dff797c5540259c62801143c",
+  "ghcnd-stations.txt": "c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056",
+  "series_01.rdb": "3ae447feda0f6a481cc21116e8c27451524882becf5deafd4b9c3239ef1efc14",
+  "series_02.rdb": "4e7188b4daa1c1ee64d2b5668fc50f96934e7c3d2bd060b086751ff2be8474de",
+  "series_03.rdb": "5af9c335eb310abf7df6eaba0dd762c9f81f7a32527ddbec73aed112ad7d4f05",
+  "series_04.rdb": "e587ba209e3f0a11790685510107a97c837b38c29a1e4a5cb280dcc063af03dc",
+  "series_05.rdb": "cd4dc7b226e73ec6e0f6ad4f9f2e17c8749d25c4f8d07ce87bbb0d33d0cddffd",
+  "series_06.rdb": "673f0700368622e7ebf523724ea08e7ce2400bf6ef4abdca3a769026f551d479",
+  "series_07.rdb": "fe353318e23c492f1d483f7911bd13fbef7b67849d1f31f819b16bfceb4b8d2c",
+  "series_08.rdb": "f2e90e8a2ae9fce2107c151dd7f03864a21fa5c8f120fd241583a2feb13bb7cd",
+  "series_09.rdb": "d41d08b0970882dc595e99cf42c506788c4c2f6a04b23d0e7d4fbe9b1def8616",
+  "series_10.rdb": "6e915828ac2b275bead98dde358475322326f324c1697f18f853dad41ea9f265",
+  "series_11.rdb": "348294c3e305e8519ec8a4b5efac10b19519bf9618ba3944244c2f71ace72f47",
+  "series_12.rdb": "51898642895b14c137130362c5c0ed7db0bdec663e2b0eec429e3dbe0a00577c",
+  "series_13.rdb": "686d108b7531f927d9d33b62c26d8f234aa48fae7544307012b24f8833c32f94",
+  "series_14.rdb": "960f3fb6ee1815de73ba4d759a78412dda591b36465115af4b66ae1b68f9398f",
+  "series_15.rdb": "fdbc7673acca0c79ce1423110980297c57f893a7d0a372a1034ff66bbf15dd5e",
+  "series_16.rdb": "d6e5f96a4842ef3a7e899498de8cdd8e0972ff6b3e052c2f7b0b453c86fd235d",
+  "series_17.rdb": "31faf50205fabd09973b1169b4b920638970489e3ce36cef412f9fdb086a770e",
+  "series_18.rdb": "4b3076f6bf6492051c4fc8b8fae9a0acca15e36f905f44da955416a7203147ba",
+  "sites_01.rdb": "4ca6710c391abf040e80e81dc8086073afafe93612809afc8fa64d0d42e06e9e",
+  "sites_02.rdb": "2f1c842d35514064c86d90a518a2265e48faac39fed47d51d279364f8f9f746a",
+  "sites_03.rdb": "0b5577b1f093d1f10e4fdab544e03c8aca07ae429291fcecf22e1569a4144ee5",
+  "sites_04.rdb": "18bc8604f0ced8e0d779a9dbe0921381862294e972f3ac917780d973f6523a80",
+  "sites_05.rdb": "03a51f6ac8c78221c2a9d26a001b6e3f647b69950011d2932f92bf969dfa1c22",
+  "sites_06.rdb": "bb298b9cb0c0ec81799bbb53a6703abeac46a03d536799e8a60747327657ff7a",
+  "sites_07.rdb": "683c088398ecc7ab258489b05f3aeea01b22a7795d319c8b0f1e3a0f47543698",
+  "sites_08.rdb": "7894efb372092a105ebafb33842426a54fe325c361f270db5b40085de7954d1c",
+  "sites_09.rdb": "181e37c57691e57b632bcd524420cc5ddc52071ce51ef0f74865e93479a6cf85",
+  "sites_10.rdb": "c99706e501f9cbf4c1515399ee58f33c8a6c1a873ad0c2ced06977ce5aa358ed",
+  "sites_11.rdb": "1fdf383489a21d71c755231be4c91c384e57b00a76509da56aadfbfe87f926c1",
+  "sites_12.rdb": "9582bc9b36cfdc1adb8f12b2f9e4ff38794c38f8d3d5f932ad069250c5ca0504",
+  "sites_13.rdb": "460da27d20f86b973a01040a5093d37d86e097b5530cf3b234825edd120a6b83",
+  "sites_14.rdb": "6dbd93e6cdd531b34c1437f8f1ccad1b23ea3ead3158c15af498cffcbf926a65",
+  "sites_15.rdb": "3670e94d1e33678b342ad1c0d7868dff37d857cfafe32aff590bc9209347ddd2",
+  "sites_16.rdb": "c7db95411047b15b327c9459540d9a704845317d8838cfec449670bb8e5a706b",
+  "sites_17.rdb": "4f65981c52e631053167b6ecfd9f1833f765bbca2855b1a9e98e0db2b90bdbbd",
+  "sites_18.rdb": "0979f360811bf8aa4c26835804c0091f854eae14cc7323ed1b5146640236849d"
+ },
+ "weather": {
+  "united_states": {
+   "candidates": 662,
+   "chosen": [
+    "USW00093808",
+    "USW00094240",
+    "USW00013975",
+    "USW00003963",
+    "USW00003131",
+    "USW00003125",
+    "USW00094971",
+    "USW00003031",
+    "USW00024243",
+    "USW00004804",
+    "USW00014916",
+    "USW00094055"
+   ],
+   "log": [
+    {
+     "station": "USW00013987",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00023285",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093808",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9995
+     ],
+     "file_sha256": "93c3b300865dd9dded7f11c547b88c9737fb402e003d4c7af8555c803ad0a24d"
+    },
+    {
+     "station": "USW00093104",
+     "status": "incomplete",
+     "share": [
+      0.9381,
+      0.7915
+     ]
+    },
+    {
+     "station": "USW00003969",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00024136",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094051",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094989",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00013870",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003888",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094893",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00053904",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014737",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00012976",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094240",
+     "status": "chosen",
+     "share": [
+      0.9989,
+      0.9662
+     ],
+     "file_sha256": "676feff63b97a209c989a73b48e3b708a376c8bea697424f50ef282bd3651ce8"
+    },
+    {
+     "station": "USW00003102",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00013975",
+     "status": "chosen",
+     "share": [
+      0.9954,
+      0.9863
+     ],
+     "file_sha256": "247d5820820694e6987533107774dba973162e7e299a7d4b47483cf609784296"
+    },
+    {
+     "station": "USW00003963",
+     "status": "chosen",
+     "share": [
+      0.9774,
+      0.9754
+     ],
+     "file_sha256": "ea77f3a509703e7d6b4dfe55a849d5047be5064099f7f954dbbf3c5990d77161"
+    },
+    {
+     "station": "USW00014753",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00053867",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093738",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003952",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003131",
+     "status": "chosen",
+     "share": [
+      0.9962,
+      0.9881
+     ],
+     "file_sha256": "5f3b2efafff6ebd5b309dbc678188ff794b96665189a9300e6bf4cf1561a97ea"
+    },
+    {
+     "station": "USW00023191",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00013997",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00023130",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003125",
+     "status": "chosen",
+     "share": [
+      0.9704,
+      0.9977
+     ],
+     "file_sha256": "fbfe15821010f294d2a5342ef0e8de90796ccd95417162c7acb69a4e24c88639"
+    },
+    {
+     "station": "USW00014895",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093736",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003178",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014852",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094971",
+     "status": "chosen",
+     "share": [
+      0.9831,
+      0.9425
+     ],
+     "file_sha256": "56680d5568824c181078df938498f24f8e4c430c1cac62b48a4c6ff351081bab"
+    },
+    {
+     "station": "USW00053838",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014825",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094911",
+     "status": "incomplete",
+     "share": [
+      0.2432,
+      0.9316
+     ]
+    },
+    {
+     "station": "USW00053910",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00053915",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00003031",
+     "status": "chosen",
+     "share": [
+      0.9782,
+      0.9735
+     ],
+     "file_sha256": "7c439f12a892e1ca7c4bc769ac447b24b884a779f180ac4e34070e2319817f14"
+    },
+    {
+     "station": "USW00053120",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00024220",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014920",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094040",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00092806",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00024243",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9986
+     ],
+     "file_sha256": "0ca2392df28af0552ddc86c07f69bfca3c40d14146b6dda1198f395cf6ea2f4f"
+    },
+    {
+     "station": "USW00004804",
+     "status": "chosen",
+     "share": [
+      0.9965,
+      0.9968
+     ],
+     "file_sha256": "41069393b9d6e8ca04618c329ddb59117f4d1a42d1406740b6d8c8fb354767c4"
+    },
+    {
+     "station": "USW00004851",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014747",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00013963",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00014916",
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": "2a438818b1771ff89c261d8180ccc34795592e53d37f1f29bec98ffc488f4e66"
+    },
+    {
+     "station": "USW00094055",
+     "status": "chosen",
+     "share": [
+      0.9989,
+      0.9945
+     ],
+     "file_sha256": "dce2dcda643e3f937e595e58bbab1806ec5f1d2f562db0e6285c86eacdb41739"
+    }
+   ]
+  },
+  "australia": {
+   "candidates": 424,
+   "chosen": [
+    "ASN00020028",
+    "ASN00086038",
+    "ASN00039326",
+    "ASN00015666",
+    "ASN00094041",
+    "ASN00031011",
+    "ASN00022841",
+    "ASN00029127",
+    "ASN00030161",
+    "ASN00013011",
+    "ASN00035069",
+    "ASN00018116"
+   ],
+   "log": [
+    {
+     "station": "ASN00090184",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00033307",
+     "status": "incomplete",
+     "share": [
+      0.9225,
+      0.8339
+     ]
+    },
+    {
+     "station": "ASN00026091",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00023887",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00020028",
+     "status": "chosen",
+     "share": [
+      0.9836,
+      0.9977
+     ],
+     "file_sha256": "f124ec885b0266ffcee9a030c882b00a17baa98d5ada0f235cbc2715a5b69df5"
+    },
+    {
+     "station": "ASN00086038",
+     "status": "chosen",
+     "share": [
+      0.9954,
+      0.9936
+     ],
+     "file_sha256": "ce23a2c3bbb25d3f9886f0becc135de60c6e81955ec25bccabc1cd1d0455c4eb"
+    },
+    {
+     "station": "ASN00039326",
+     "status": "chosen",
+     "share": [
+      0.9892,
+      0.9881
+     ],
+     "file_sha256": "f8c9b6dfa09a0ebb0ab5af43eef847f854d7b9264076250a298690e3aa6c5755"
+    },
+    {
+     "station": "ASN00085072",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00054104",
+     "status": "incomplete",
+     "share": [
+      0.46,
+      0.4484
+     ]
+    },
+    {
+     "station": "ASN00072160",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00015666",
+     "status": "chosen",
+     "share": [
+      0.9927,
+      0.9585
+     ],
+     "file_sha256": "707c104f1ffacd9fc6b3a5f326e02b1f4427f025446a9ceb83a4e81bc08a1ed1"
+    },
+    {
+     "station": "ASN00010905",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00058158",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00048079",
+     "status": "incomplete",
+     "share": [
+      0.9233,
+      0.7432
+     ]
+    },
+    {
+     "station": "ASN00070263",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00091107",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00077094",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00094041",
+     "status": "chosen",
+     "share": [
+      0.9925,
+      0.9941
+     ],
+     "file_sha256": "4b5d4de8ae2e5375d310e715a5b329ac2128b969db64faa83edc6847891c4665"
+    },
+    {
+     "station": "ASN00022008",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00024521",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00040082",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00039104",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00031011",
+     "status": "chosen",
+     "share": [
+      0.936,
+      0.9776
+     ],
+     "file_sha256": "433ea04bfe24daa0e6b32e1bd4c9b47d21a99386e55d480be33a6c445d2739da"
+    },
+    {
+     "station": "ASN00010568",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00022841",
+     "status": "chosen",
+     "share": [
+      0.9909,
+      0.9868
+     ],
+     "file_sha256": "5e392373fdb49d3fa6a299991cebad429ed7a6169bfc6fd4ce340f5590925644"
+    },
+    {
+     "station": "ASN00091293",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00040211",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00009500",
+     "status": "incomplete",
+     "share": [
+      0.9518,
+      0.8723
+     ]
+    },
+    {
+     "station": "ASN00072150",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00029127",
+     "status": "chosen",
+     "share": [
+      0.9478,
+      0.9922
+     ],
+     "file_sha256": "74ba66bc6f4e202e1d06179dca60ecb3aa28694247efbce917873f5f7093be25"
+    },
+    {
+     "station": "ASN00030161",
+     "status": "chosen",
+     "share": [
+      0.9796,
+      0.964
+     ],
+     "file_sha256": "f134995ce56c6a95ca071da70b8d2a3cea4257f7ce80ce40529ea381a00681df"
+    },
+    {
+     "station": "ASN00009581",
+     "status": "incomplete",
+     "share": [
+      0.3465,
+      0.1715
+     ]
+    },
+    {
+     "station": "ASN00013015",
+     "status": "incomplete",
+     "share": [
+      0.9064,
+      0.8499
+     ]
+    },
+    {
+     "station": "ASN00013011",
+     "status": "chosen",
+     "share": [
+      0.9602,
+      0.9585
+     ],
+     "file_sha256": "22d22fad1eafb26bed477a323ea86c08154f043295cff37d98d7cd6de21b94f7"
+    },
+    {
+     "station": "ASN00035069",
+     "status": "chosen",
+     "share": [
+      0.9946,
+      0.9001
+     ],
+     "file_sha256": "003247980a1a554a0e4a107d1b03b90655038a60cb13a13c01e1f402db13312c"
+    },
+    {
+     "station": "ASN00018116",
+     "status": "chosen",
+     "share": [
+      0.9693,
+      0.9672
+     ],
+     "file_sha256": "7944d90b638b4a936ca84db624f56d18a20ba164f471ba552b07dc000a599f4e"
+    }
+   ]
+  },
+  "europe": {
+   "candidates": 538,
+   "chosen": [
+    "FR000007255",
+    "GME00131746",
+    "UKE00105923",
+    "FRE00104116",
+    "GME00123058",
+    "GME00130582",
+    "SPE00120323",
+    "UKE00156884",
+    "SPE00120305",
+    "UKE00105903",
+    "FRE00106209",
+    "SPE00119954"
+   ],
+   "log": [
+    {
+     "station": "PL000012120",
+     "status": "incomplete",
+     "share": [
+      0.6099,
+      0.4808
+     ]
+    },
+    {
+     "station": "FR000007255",
+     "status": "chosen",
+     "share": [
+      0.9927,
+      0.9941
+     ],
+     "file_sha256": "c13a9ecfc4eac93efbfb36dc5fcd89dbe0b2a2c06f21b74bbfd713af6a14227c"
+    },
+    {
+     "station": "GME00122410",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GMW00035032",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00131746",
+     "status": "chosen",
+     "share": [
+      0.9957,
+      0.9982
+     ],
+     "file_sha256": "d3c4052f5636212a54499b4ea5703ebe96df76cf9fdd082499d540fbc2364772"
+    },
+    {
+     "station": "GME00128650",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00102364",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105923",
+     "status": "chosen",
+     "share": [
+      0.9726,
+      0.9795
+     ],
+     "file_sha256": "2eff9c89692379bea96afc2d7814d0e861335ac742f3406391da016136d6b634"
+    },
+    {
+     "station": "FRE00104044",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00119909",
+     "status": "incomplete",
+     "share": [
+      0.9112,
+      0.8996
+     ]
+    },
+    {
+     "station": "GME00122650",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00126226",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00123838",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00125230",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121666",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121126",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00132346",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FR000007130",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00127438",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UK000003377",
+     "status": "incomplete",
+     "share": [
+      0.9384,
+      0.8371
+     ]
+    },
+    {
+     "station": "FRE00104116",
+     "status": "chosen",
+     "share": [
+      0.9962,
+      0.995
+     ],
+     "file_sha256": "62ce9de1dab1939681b624a74674e53a84b10a364daf9d4a932925c42728f0ce"
+    },
+    {
+     "station": "ROE00108893",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FRE00106190",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120134",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120359",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00129214",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "AU000005010",
+     "status": "incomplete",
+     "share": [
+      1.0,
+      0.885
+     ]
+    },
+    {
+     "station": "GMM00010963",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00123058",
+     "status": "chosen",
+     "share": [
+      0.9995,
+      0.9891
+     ],
+     "file_sha256": "f7e50ec5c90c38f83d4ca89740465c629bc64ed1b62e69090c8841482addc46c"
+    },
+    {
+     "station": "FRE00106205",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GM000003342",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00125794",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122746",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GMM00010827",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SP000009981",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00123142",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00132634",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00130582",
+     "status": "chosen",
+     "share": [
+      0.9981,
+      0.9977
+     ],
+     "file_sha256": "e33b82bcedffd2f7605d4928325dc5be4a4674ca8e4b57240a5889bab8aa12ec"
+    },
+    {
+     "station": "GME00111445",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121018",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00126058",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00129574",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FRE00104036",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00127930",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00130906",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00124594",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120161",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "LU000006590",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00127114",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "AU000005901",
+     "status": "incomplete",
+     "share": [
+      1.0,
+      0.8873
+     ]
+    },
+    {
+     "station": "GME00121162",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120323",
+     "status": "chosen",
+     "share": [
+      0.936,
+      0.9754
+     ],
+     "file_sha256": "d784c0d07933546b3cccad16feab7c3d6a216e0b76a9e52eb9f8bbe700a67179"
+    },
+    {
+     "station": "GME00121582",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00127318",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00123730",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128554",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00130738",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "NLE00152479",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105897",
+     "status": "incomplete",
+     "share": [
+      0.8432,
+      0.0671
+     ]
+    },
+    {
+     "station": "PLM00012497",
+     "status": "incomplete",
+     "share": [
+      0.6026,
+      0.4973
+     ]
+    },
+    {
+     "station": "GME00125434",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00156884",
+     "status": "chosen",
+     "share": [
+      0.9309,
+      0.9776
+     ],
+     "file_sha256": "5d927494a82d2eb7160c725b5fc77918a96335faf03986c1071ea94779909ff2"
+    },
+    {
+     "station": "NLE00152478",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121930",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00124762",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122002",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128038",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122782",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00126694",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00102356",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128818",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00124546",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GMM00010579",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128350",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00124606",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00129202",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00102308",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121714",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120305",
+     "status": "chosen",
+     "share": [
+      0.9779,
+      0.9658
+     ],
+     "file_sha256": "9d882aecaac4e12db9d73ed75293a6a814a324b0a12696770491f7ebd3067fd1"
+    },
+    {
+     "station": "FRE00106184",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105902",
+     "status": "incomplete",
+     "share": [
+      0.8437,
+      0.2199
+     ]
+    },
+    {
+     "station": "GME00125326",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00126430",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128926",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "EI000003953",
+     "status": "incomplete",
+     "share": [
+      0.0301,
+      0.0
+     ]
+    },
+    {
+     "station": "UKE00105903",
+     "status": "chosen",
+     "share": [
+      0.9814,
+      0.9339
+     ],
+     "file_sha256": "ea6af3d87c0910b138fbd808269c6a9aff01fe76a83a23ddddbf5a9372a150a5"
+    },
+    {
+     "station": "GM000010393",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00129166",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FRE00106209",
+     "status": "chosen",
+     "share": [
+      0.9987,
+      1.0
+     ],
+     "file_sha256": "50cd980243ab4520948247e9f107e81a7a1c37f142442d5e0d09f3cb2eafe476"
+    },
+    {
+     "station": "FR000007650",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121978",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121042",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00127030",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "NLE00152498",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "AU000006306",
+     "status": "incomplete",
+     "share": [
+      0.8442,
+      0.6766
+     ]
+    },
+    {
+     "station": "GME00125698",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122602",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00125146",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105869",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00120296",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FR000007190",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GMW00034068",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122566",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105898",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00124522",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105901",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105905",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00119954",
+     "status": "chosen",
+     "share": [
+      0.9422,
+      0.958
+     ],
+     "file_sha256": "d95d196547ba7b39f326fd777352b185b81f205585f4b51a77970cc88770699c"
+    }
+   ]
+  },
+  "canada": {
+   "candidates": 227,
+   "chosen": [
+    "CAN06117684",
+    "CAN01173210",
+    "CAN06041110",
+    "CAN07056202",
+    "CAN040190LN",
+    "CAN05012469",
+    "CAN0616I001",
+    "CAN07080468",
+    "CAN07015791",
+    "CAN08401300",
+    "CAN06016525",
+    "CAN06049095"
+   ],
+   "log": [
+    {
+     "station": "CAN06020559",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN03030QLP",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04024714",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01106200",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06117684",
+     "status": "chosen",
+     "share": [
+      0.9879,
+      0.9986
+     ],
+     "file_sha256": "42c6a08df2fa9af0885dcaf8105bbb43a979d0a991098383731546b232766669"
+    },
+    {
+     "station": "CAN01125766",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0503B1ER",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01173210",
+     "status": "chosen",
+     "share": [
+      0.9833,
+      0.9954
+     ],
+     "file_sha256": "b7b188348d2b4ee5d63d9a7bfc12f411e5b6de9c0c216896350f2c517ac0dc90"
+    },
+    {
+     "station": "CAN06068145",
+     "status": "incomplete",
+     "share": [
+      0.8666,
+      0.9877
+     ]
+    },
+    {
+     "station": "CAN05021220",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0704C64L",
+     "status": "incomplete",
+     "share": [
+      0.6758,
+      0.5479
+     ]
+    },
+    {
+     "station": "CAN06103024",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05012654",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01141457",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04013480",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04020560",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0705S002",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0402DAF0",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07060400",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06115811",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN040318MN",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04018642",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06136699",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06149625",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06142803",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0707DBD4",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01022689",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01145297",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06041110",
+     "status": "chosen",
+     "share": [
+      0.9591,
+      0.9859
+     ],
+     "file_sha256": "06d924c175553150d54c78c21ebb3f2f799b47def820a7aa18f7957624341f9b"
+    },
+    {
+     "station": "CAN01021988",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07056202",
+     "status": "chosen",
+     "share": [
+      0.9693,
+      0.964
+     ],
+     "file_sha256": "71c5dc1aee0c8afc269206b74c1a29937ecc6db6e5f15d20deaab183f74fdda0"
+    },
+    {
+     "station": "CAN01142574",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06151309",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06101335",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN040190LN",
+     "status": "chosen",
+     "share": [
+      0.986,
+      0.9895
+     ],
+     "file_sha256": "dd4341329acc6ec03678bac680106055fe3b4bb9060b7a4506fb4fea47b3288d"
+    },
+    {
+     "station": "CAN07027039",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06122847",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08403399",
+     "status": "incomplete",
+     "share": [
+      0.5327,
+      0.4516
+     ]
+    },
+    {
+     "station": "CAN06142402",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06134190",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01114619",
+     "status": "incomplete",
+     "share": [
+      0.3659,
+      0.6442
+     ]
+    },
+    {
+     "station": "CAN06119055",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01015638",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0706Q001",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01108446",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06153301",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08402544",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06136606",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08403619",
+     "status": "incomplete",
+     "share": [
+      0.9408,
+      0.8786
+     ]
+    },
+    {
+     "station": "CAN01046391",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01103332",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0615S001",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN010476F0",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05032360",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06148122",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01026565",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01101708",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01126070",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06103367",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07041312",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08401538",
+     "status": "incomplete",
+     "share": [
+      0.7062,
+      0.4261
+     ]
+    },
+    {
+     "station": "CAN04028060",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06130257",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01125079",
+     "status": "incomplete",
+     "share": [
+      0.9769,
+      0.3326
+     ]
+    },
+    {
+     "station": "CAN05012469",
+     "status": "chosen",
+     "share": [
+      0.9411,
+      0.9827
+     ],
+     "file_sha256": "55d696c79f804f36cf5a759282463f8cc17540a2003b1c172261bb3557f9e174"
+    },
+    {
+     "station": "CAN01106CL2",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07044328",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05010QFQ",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0706I001",
+     "status": "incomplete",
+     "share": [
+      0.315,
+      0.4252
+     ]
+    },
+    {
+     "station": "CAN01113581",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01125852",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06137362",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07018001",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07043BP9",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0616I001",
+     "status": "chosen",
+     "share": [
+      0.9718,
+      0.9918
+     ],
+     "file_sha256": "19c6db93c510067940a744571e3c26c545ea5b2df2c643086f1909245ee73880"
+    },
+    {
+     "station": "CAN08400812",
+     "status": "incomplete",
+     "share": [
+      0.5356,
+      0.9808
+     ]
+    },
+    {
+     "station": "CAN0112G8L1",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01017254",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08202810",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04055736",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01086082",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06152695",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0502S001",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04016322",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01106178",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06147188",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01045100",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01108395",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0704S001",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04010879",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN010459NN",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04034910",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07080468",
+     "status": "chosen",
+     "share": [
+      0.9333,
+      0.99
+     ],
+     "file_sha256": "c90aa460d759a67da6983576239a13e346472c33f045e0e205b42d4eb96ee74b"
+    },
+    {
+     "station": "CAN0704Q003",
+     "status": "incomplete",
+     "share": [
+      0.4853,
+      0.3166
+     ]
+    },
+    {
+     "station": "CAN08400301",
+     "status": "incomplete",
+     "share": [
+      0.8066,
+      0.8476
+     ]
+    },
+    {
+     "station": "CAN06102J13",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04013660",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07015791",
+     "status": "chosen",
+     "share": [
+      0.9699,
+      0.9535
+     ],
+     "file_sha256": "f5cc63e9d9863c85e865c4ccf4394122c9ec9f01f38db25b514ff4cfd6b5ff1c"
+    },
+    {
+     "station": "CAN08104201",
+     "status": "incomplete",
+     "share": [
+      0.876,
+      0.7874
+     ]
+    },
+    {
+     "station": "CAN04015800",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0701Q009",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01018598",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08401300",
+     "status": "chosen",
+     "share": [
+      0.9995,
+      0.9991
+     ],
+     "file_sha256": "0725422c19c875387aa6b0d8bde866025c760a9679bf3259354e88caedd77a3a"
+    },
+    {
+     "station": "CAN03044923",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07041JG6",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07094637",
+     "status": "incomplete",
+     "share": [
+      0.7452,
+      0.99
+     ]
+    },
+    {
+     "station": "CAN03033890",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01017101",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06100285",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN03036682",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08400104",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04038412",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08200774",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07022579",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08402520",
+     "status": "incomplete",
+     "share": [
+      0.4092,
+      0.9042
+     ]
+    },
+    {
+     "station": "CAN01018611",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01141455",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01145M29",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01107785",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07034482",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08101746",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01123721",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07025442",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05022791",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN03036360",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06145504",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07056616",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04014322",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06104027",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06135583",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06041222",
+     "status": "incomplete",
+     "share": [
+      0.1238,
+      0.4416
+     ]
+    },
+    {
+     "station": "CAN07061541",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04026847",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04014156",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05021695",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08102536",
+     "status": "incomplete",
+     "share": [
+      0.5964,
+      0.588
+     ]
+    },
+    {
+     "station": "CAN06148105",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0112FN0M",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01153034",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0706I155",
+     "status": "incomplete",
+     "share": [
+      0.7611,
+      0.0497
+     ]
+    },
+    {
+     "station": "CAN01154203",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0504K0NM",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0702FHL8",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0114EMDM",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01108910",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06111769",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06158875",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07086716",
+     "status": "incomplete",
+     "share": [
+      0.9726,
+      0.8974
+     ]
+    },
+    {
+     "station": "CAN01140876",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01030230",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08206495",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06137161",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08100467",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06156559",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01012055",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05022759",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05022125",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07024745",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01145460",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05013117",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06101874",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06150689",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04015322",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01102425",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01036B06",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01035612",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06016525",
+     "status": "chosen",
+     "share": [
+      0.9564,
+      0.9863
+     ],
+     "file_sha256": "4f08692a443a3dd8fc540e9ae4a7b5334202581e607306da52ed9979c4b5e627"
+    },
+    {
+     "station": "CAN07060826",
+     "status": "incomplete",
+     "share": [
+      0.7019,
+      0.4069
+     ]
+    },
+    {
+     "station": "CAN08204453",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08103050",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05010140",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06151684",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06107276",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06036904",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0116C8P0",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05021849",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07061288",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05040681",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06040325",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01017099",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08300590",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN07065012",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04014040",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0702FQLF",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01108824",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN030221LG",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0704F0PN",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06049095",
+     "status": "chosen",
+     "share": [
+      0.9481,
+      0.9872
+     ],
+     "file_sha256": "934752345115f0f98de2c33f8e99e4db44a7065324d76a698b0d60bbf9ea2d16"
+    }
+   ]
+  }
+ },
+ "rivers": {
+  "01": {
+   "candidates": 100,
+   "chosen": [
+    {
+     "pair": [
+      "01029200",
+      "01015800"
+     ],
+     "km": 46.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "6fa6037e31b2b14bda13bdaf2037eae192c921efa867279f407ca0d35c44481c",
+      "ba5514ae1cbba8c1c74adedb4db96e0027893fc8b1232bd82c3d5879033b0c37"
+     ]
+    },
+    {
+     "pair": [
+      "01022500",
+      "01019000"
+     ],
+     "km": 64.1,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "db9c9aed03b533a0ad3c8dee751f785f890c13775c4aabea54457d0901ee09d6",
+      "51dc0ceec330f03a6a0f22a4b2b9239340dc1de8826def0d44030e30c538d19e"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "01100000",
+      "01099500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01204000",
+      "01196500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01029200",
+      "01015800"
+     ],
+     "km": 46.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "6fa6037e31b2b14bda13bdaf2037eae192c921efa867279f407ca0d35c44481c",
+      "ba5514ae1cbba8c1c74adedb4db96e0027893fc8b1232bd82c3d5879033b0c37"
+     ]
+    },
+    {
+     "pair": [
+      "01177000",
+      "01183500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01175500",
+      "01171500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01166500",
+      "01161000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01205500",
+      "01196500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01144000",
+      "01144500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01104200",
+      "01098530"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01173500",
+      "01171500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01199000",
+      "01185500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01151500",
+      "01144500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01010000",
+      "01029200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01138500",
+      "01139000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01139000",
+      "01138500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01176000",
+      "01124000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01197000",
+      "01168500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01153550",
+      "01152500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01109403",
+      "01112500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01044550",
+      "01042500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01137500",
+      "01074520"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01144500",
+      "01151500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01124000",
+      "01176000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01183500",
+      "01177000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01118500",
+      "01118000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01112500",
+      "01103280"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01010070",
+      "01015800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01015800",
+      "01029200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01116000",
+      "01118000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01064801",
+      "01076500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01094400",
+      "01172500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01098530",
+      "01103500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01172500",
+      "01094400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01066000",
+      "01059000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01168500",
+      "01197000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01052500",
+      "01129200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01173000",
+      "01094500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01073500",
+      "01092000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01127500",
+      "01127000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01017000",
+      "01029200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01116500",
+      "01112500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01092000",
+      "01096500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01073587",
+      "01092000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01094500",
+      "01097000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01031500",
+      "01042500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01031450",
+      "01042500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01169000",
+      "01166500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01055000",
+      "01052500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01074520",
+      "01137500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01031300",
+      "01042500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01054200",
+      "01053500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01096500",
+      "01099500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01019000",
+      "01030500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01196500",
+      "01205500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01022500",
+      "01019000"
+     ],
+     "km": 64.1,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "db9c9aed03b533a0ad3c8dee751f785f890c13775c4aabea54457d0901ee09d6",
+      "51dc0ceec330f03a6a0f22a4b2b9239340dc1de8826def0d44030e30c538d19e"
+     ]
+    }
+   ]
+  },
+  "02": {
+   "candidates": 254,
+   "chosen": [
+    {
+     "pair": [
+      "01667500",
+      "01673800"
+     ],
+     "km": 38.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9b8ef2221e1ab09588504dd6734298acfb67c0815a49a764a2064273f309fee9",
+      "17bed64f43e8ce5724c52fadd3bca8c70a35039b33d1387ef8af90a4eeac04b3"
+     ]
+    },
+    {
+     "pair": [
+      "02026000",
+      "02039000"
+     ],
+     "km": 43.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f39de853400545395307eab026923a32966b02fa9388c2c0a58aaee5fc55799e",
+      "b8e34c935ca373ee89f35eb75046e4a686b816246acaabaf60d99071dcef042d"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "01632900",
+      "01628500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "01667500",
+      "01673800"
+     ],
+     "km": 38.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9b8ef2221e1ab09588504dd6734298acfb67c0815a49a764a2064273f309fee9",
+      "17bed64f43e8ce5724c52fadd3bca8c70a35039b33d1387ef8af90a4eeac04b3"
+     ]
+    },
+    {
+     "pair": [
+      "01372500",
+      "01371500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "02026000",
+      "02039000"
+     ],
+     "km": 43.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f39de853400545395307eab026923a32966b02fa9388c2c0a58aaee5fc55799e",
+      "b8e34c935ca373ee89f35eb75046e4a686b816246acaabaf60d99071dcef042d"
+     ]
+    }
+   ]
+  },
+  "03": {
+   "candidates": 314,
+   "chosen": [
+    {
+     "pair": [
+      "02134500",
+      "02105500"
+     ],
+     "km": 45.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "43de374f4519b110f53c721bf9fd3d50acb3b9e9d1c2b8c5839d042dbc36c425",
+      "e01194b1b481897933a01bbf581f4f0822a4f9c77e1572c7be11ee6ace9c25dd"
+     ]
+    },
+    {
+     "pair": [
+      "02091500",
+      "02089500"
+     ],
+     "km": 19.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d0eb88f5a29591c7d629436d29d051415649ae1d6b90808baf4b2d41a9399541",
+      "431861cf308bc678b9e5dbd6d1b0c00faaae1d1caeec17f1405155168a833ee1"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "02134500",
+      "02105500"
+     ],
+     "km": 45.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "43de374f4519b110f53c721bf9fd3d50acb3b9e9d1c2b8c5839d042dbc36c425",
+      "e01194b1b481897933a01bbf581f4f0822a4f9c77e1572c7be11ee6ace9c25dd"
+     ]
+    },
+    {
+     "pair": [
+      "02091500",
+      "02089500"
+     ],
+     "km": 19.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d0eb88f5a29591c7d629436d29d051415649ae1d6b90808baf4b2d41a9399541",
+      "431861cf308bc678b9e5dbd6d1b0c00faaae1d1caeec17f1405155168a833ee1"
+     ]
+    }
+   ]
+  },
+  "04": {
+   "candidates": 160,
+   "chosen": [
+    {
+     "pair": [
+      "04260500",
+      "04250200"
+     ],
+     "km": 51.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f9c2d51b3c11baea75912770208e75058ba966afddc31f3db6c29ac90182a8e8",
+      "2a1d33c5fef245b304d8b716c1bb335419a5d92ff9cfe191183d7b0dcadca6d4"
+     ]
+    },
+    {
+     "pair": [
+      "04069500",
+      "04066030"
+     ],
+     "km": 48.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8806ad5a9de1bde28806fb4e349b046fb71e56cb215b1b9bd37d3c077bb7dcc5",
+      "493c8a9a963ef673155bc34df3cdbe9892eafa76eeebba6ddd67cebbcb9d0ff1"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "04041500",
+      "04040000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04065106",
+      "04062011"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04164000",
+      "04166500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04288000",
+      "04282780"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04108800",
+      "04108600"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04235440",
+      "04247000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "04260500",
+      "04250200"
+     ],
+     "km": 51.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f9c2d51b3c11baea75912770208e75058ba966afddc31f3db6c29ac90182a8e8",
+      "2a1d33c5fef245b304d8b716c1bb335419a5d92ff9cfe191183d7b0dcadca6d4"
+     ]
+    },
+    {
+     "pair": [
+      "04069500",
+      "04066030"
+     ],
+     "km": 48.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8806ad5a9de1bde28806fb4e349b046fb71e56cb215b1b9bd37d3c077bb7dcc5",
+      "493c8a9a963ef673155bc34df3cdbe9892eafa76eeebba6ddd67cebbcb9d0ff1"
+     ]
+    }
+   ]
+  },
+  "05": {
+   "candidates": 209,
+   "chosen": [
+    {
+     "pair": [
+      "03346000",
+      "03379500"
+     ],
+     "km": 51.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ee218df3f344d0ebd63b3c6be52f53c2f5a9b9dcaabb1da20902dc02645675cc",
+      "a3056880ac56474fdd8237c960f4834a9cd20ab5103a0e583963bd38c2619b1f"
+     ]
+    },
+    {
+     "pair": [
+      "03324300",
+      "03324000"
+     ],
+     "km": 21.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d5593c4c6f6609474c4b2a04cea2d2e2a85d6f737188c7ea505ec62130e94c02",
+      "6f8a6db302a73c54b3fbdea8cee163a996ab8fa9818726f72269d80c12dec7ad"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "03072000",
+      "03070500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03056250",
+      "03069500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03333050",
+      "03329700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03349000",
+      "03361650"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03346000",
+      "03379500"
+     ],
+     "km": 51.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ee218df3f344d0ebd63b3c6be52f53c2f5a9b9dcaabb1da20902dc02645675cc",
+      "a3056880ac56474fdd8237c960f4834a9cd20ab5103a0e583963bd38c2619b1f"
+     ]
+    },
+    {
+     "pair": [
+      "03180500",
+      "03051000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03285000",
+      "03300400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03015000",
+      "03015500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03331500",
+      "03328500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03324300",
+      "03324000"
+     ],
+     "km": 21.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d5593c4c6f6609474c4b2a04cea2d2e2a85d6f737188c7ea505ec62130e94c02",
+      "6f8a6db302a73c54b3fbdea8cee163a996ab8fa9818726f72269d80c12dec7ad"
+     ]
+    }
+   ]
+  },
+  "06": {
+   "candidates": 31,
+   "chosen": [
+    {
+     "pair": [
+      "03610200",
+      "03604000"
+     ],
+     "km": 138.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "e8d7dc764003ec4310a6620fee0768ce64c0ffd1a14a2ecf9d53248de034181b",
+      "867ef1ce86ad69b7973f61c0a09f27c0b2acbbf62cf67806a68fd6f9fc787189"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "03574500",
+      "03568933"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03443000",
+      "03456500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03513000",
+      "03503000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03540500",
+      "03498850"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03473000",
+      "03524000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03575100",
+      "03598000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03456991",
+      "03451500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03498500",
+      "0351706800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03604000",
+      "03598000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03453500",
+      "03456991"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03456500",
+      "03443000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03512000",
+      "03503000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03479000",
+      "03473000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03531500",
+      "03528000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03467609",
+      "03460795"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03528000",
+      "03531500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03498850",
+      "0351706800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03500000",
+      "03513000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03610200",
+      "03604000"
+     ],
+     "km": 138.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "e8d7dc764003ec4310a6620fee0768ce64c0ffd1a14a2ecf9d53248de034181b",
+      "867ef1ce86ad69b7973f61c0a09f27c0b2acbbf62cf67806a68fd6f9fc787189"
+     ]
+    },
+    {
+     "pair": [
+      "03539778",
+      "03498850"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03568933",
+      "03574500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03460795",
+      "03467609"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03524000",
+      "03473000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "0351706800",
+      "03497300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03497300",
+      "0351706800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03503000",
+      "03513000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03451500",
+      "03456991"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03456100",
+      "03443000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03459500",
+      "03453500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03504000",
+      "03513000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "03598000",
+      "03575100"
+     ],
+     "status": "near_used"
+    }
+   ]
+  },
+  "07": {
+   "candidates": 193,
+   "chosen": [
+    {
+     "pair": [
+      "05555300",
+      "05552500"
+     ],
+     "km": 22.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "22e5862c045fc0184dce21064eb6708fc733611696e04570e58f6c0801e0dfd3",
+      "2a5da3c1dd9a504bfc43076a1c5384abedb3f88d81041bde65b967714f77094e"
+     ]
+    },
+    {
+     "pair": [
+      "05473400",
+      "05455700"
+     ],
+     "km": 57.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9977
+     ],
+     "file_sha256": [
+      "703a016bcc31b666c064de1985f3371fc83f7e15b581983e341bde5f325cc4da",
+      "d041973a20ea89383d9b01f23752d3cb36aa25f6cdc1d1558b79e5c46d016d53"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "05419000",
+      "05418500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05536290",
+      "05532500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05292000",
+      "05304500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05484650",
+      "05486000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05555300",
+      "05552500"
+     ],
+     "km": 22.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "22e5862c045fc0184dce21064eb6708fc733611696e04570e58f6c0801e0dfd3",
+      "2a5da3c1dd9a504bfc43076a1c5384abedb3f88d81041bde65b967714f77094e"
+     ]
+    },
+    {
+     "pair": [
+      "05391000",
+      "05357335"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05473400",
+      "05455700"
+     ],
+     "km": 57.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9977
+     ],
+     "file_sha256": [
+      "703a016bcc31b666c064de1985f3371fc83f7e15b581983e341bde5f325cc4da",
+      "d041973a20ea89383d9b01f23752d3cb36aa25f6cdc1d1558b79e5c46d016d53"
+     ]
+    }
+   ]
+  },
+  "08": {
+   "candidates": 45,
+   "chosen": [
+    {
+     "pair": [
+      "07373000",
+      "08013000"
+     ],
+     "km": 65.1,
+     "status": "chosen",
+     "share": [
+      0.9959,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4ec0f713c43d742aa2c545a8e8218f8894d5c28c87c62f055587a82827968767",
+      "4bf1fcf6a0956cfdc2bed82ffd4791683a9cf26476522458f02e43de1db572d3"
+     ]
+    },
+    {
+     "pair": [
+      "07274000",
+      "07268000"
+     ],
+     "km": 35.8,
+     "status": "chosen",
+     "share": [
+      0.9978,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "a7d27b43758bed29015e8a42efe664890dedbe6d04bc8c39826bfb26da62e5dc",
+      "0133fb5d63e170c7f8bf7aa915e2920951d10d6fba545c7801caa28a826ff1e3"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "07373000",
+      "08013000"
+     ],
+     "km": 65.1,
+     "status": "chosen",
+     "share": [
+      0.9959,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4ec0f713c43d742aa2c545a8e8218f8894d5c28c87c62f055587a82827968767",
+      "4bf1fcf6a0956cfdc2bed82ffd4791683a9cf26476522458f02e43de1db572d3"
+     ]
+    },
+    {
+     "pair": [
+      "07363400",
+      "07359002"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07274000",
+      "07268000"
+     ],
+     "km": 35.8,
+     "status": "chosen",
+     "share": [
+      0.9978,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "a7d27b43758bed29015e8a42efe664890dedbe6d04bc8c39826bfb26da62e5dc",
+      "0133fb5d63e170c7f8bf7aa915e2920951d10d6fba545c7801caa28a826ff1e3"
+     ]
+    }
+   ]
+  },
+  "09": {
+   "candidates": 30,
+   "chosen": [
+    {
+     "pair": [
+      "05120500",
+      "05123400"
+     ],
+     "km": 50.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ec30dc01775875867ed94bf6e87bfa90a0a8c80ad915da906092503f2fc11e09",
+      "723271550e7068830daf80a38bd95b5d941e27d9a6c23e62eeae72b587b812ad"
+     ]
+    },
+    {
+     "pair": [
+      "05104500",
+      "05078000"
+     ],
+     "km": 99.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8571633410a4d59d220fa9a134bfbe10c4a2389b886031fc8bdbccf23bc92f52",
+      "394098fbb91d0f5b40910f693004752c538e491e6cf04781c1741069bf5e3ba2"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "05058000",
+      "05057200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05057000",
+      "05058000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05062000",
+      "05051522"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05120500",
+      "05123400"
+     ],
+     "km": 50.5,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ec30dc01775875867ed94bf6e87bfa90a0a8c80ad915da906092503f2fc11e09",
+      "723271550e7068830daf80a38bd95b5d941e27d9a6c23e62eeae72b587b812ad"
+     ]
+    },
+    {
+     "pair": [
+      "05053000",
+      "05051522"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05058700",
+      "05059700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05050000",
+      "05046000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05124480",
+      "05129115"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05051300",
+      "05046000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05069000",
+      "05066500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05066500",
+      "05069000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05057200",
+      "05058000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05123400",
+      "05120500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05078230",
+      "05069000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05061000",
+      "05051522"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05084000",
+      "05082625"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05090000",
+      "05085000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05127500",
+      "05129115"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05085000",
+      "05090000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05078000",
+      "05069000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05056000",
+      "05084000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05059700",
+      "05058700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05046000",
+      "05051300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05054500",
+      "05120500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05129115",
+      "05127500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05060500",
+      "05062000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05082625",
+      "05084000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05113600"
+     ],
+     "status": "no_neighbour"
+    },
+    {
+     "pair": [
+      "05051522",
+      "05053000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "05104500",
+      "05078000"
+     ],
+     "km": 99.4,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8571633410a4d59d220fa9a134bfbe10c4a2389b886031fc8bdbccf23bc92f52",
+      "394098fbb91d0f5b40910f693004752c538e491e6cf04781c1741069bf5e3ba2"
+     ]
+    }
+   ]
+  },
+  "10": {
+   "candidates": 225,
+   "chosen": [
+    {
+     "pair": [
+      "06359500",
+      "06355500"
+     ],
+     "km": 69.1,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "2f98314e01f7efa5afc921ab25e5815f6b4234730c930d7f2a400886b6a97af9",
+      "1391454e67f8d2b53e90f61c6d6c403d243cd6c9565be365df07755b75e55f9f"
+     ]
+    },
+    {
+     "pair": [
+      "06889500",
+      "06890900"
+     ],
+     "km": 27.8,
+     "status": "chosen",
+     "share": [
+      0.9975,
+      0.989,
+      0.9995
+     ],
+     "file_sha256": [
+      "04eacf0b998558900636a96539dda1bba49eece44dd9a202647c9c09d77c9908",
+      "ba4a04390806a146fafb1cecc118b05ed22bdb136c2c272874211785d15e3028"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "06359500",
+      "06355500"
+     ],
+     "km": 69.1,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "2f98314e01f7efa5afc921ab25e5815f6b4234730c930d7f2a400886b6a97af9",
+      "1391454e67f8d2b53e90f61c6d6c403d243cd6c9565be365df07755b75e55f9f"
+     ]
+    },
+    {
+     "pair": [
+      "06414000",
+      "06425100"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "06803555",
+      "06806500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "06889500",
+      "06890900"
+     ],
+     "km": 27.8,
+     "status": "chosen",
+     "share": [
+      0.9975,
+      0.989,
+      0.9995
+     ],
+     "file_sha256": [
+      "04eacf0b998558900636a96539dda1bba49eece44dd9a202647c9c09d77c9908",
+      "ba4a04390806a146fafb1cecc118b05ed22bdb136c2c272874211785d15e3028"
+     ]
+    }
+   ]
+  },
+  "11": {
+   "candidates": 149,
+   "chosen": [
+    {
+     "pair": [
+      "07147800",
+      "07145700"
+     ],
+     "km": 36.2,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "6c464ad50e7d7d74fca3a53b6565cda133dad7fdc5fbabc78ba5e5e89c538f92",
+      "40fe4c914453c1216393b24f7718608e546eb70e66d639f394f4d2d9cfffd456"
+     ]
+    },
+    {
+     "pair": [
+      "07063000",
+      "07068000"
+     ],
+     "km": 43.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "dd289d0ed3c7220b63ffbeb407b093d784c92a392216506e832e577f564c52b6",
+      "d5cd5430df0edaa215283f30df4571b526fef3d6a0dd07236bafb3f5efd67bb4"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "07197360",
+      "07249800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07263300",
+      "07261000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07182250",
+      "07179730"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07147800",
+      "07145700"
+     ],
+     "km": 36.2,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "6c464ad50e7d7d74fca3a53b6565cda133dad7fdc5fbabc78ba5e5e89c538f92",
+      "40fe4c914453c1216393b24f7718608e546eb70e66d639f394f4d2d9cfffd456"
+     ]
+    },
+    {
+     "pair": [
+      "07312100",
+      "07312200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07249400",
+      "07249800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "07063000",
+      "07068000"
+     ],
+     "km": 43.7,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "dd289d0ed3c7220b63ffbeb407b093d784c92a392216506e832e577f564c52b6",
+      "d5cd5430df0edaa215283f30df4571b526fef3d6a0dd07236bafb3f5efd67bb4"
+     ]
+    }
+   ]
+  },
+  "12": {
+   "candidates": 135,
+   "chosen": [
+    {
+     "pair": [
+      "08168500",
+      "08185000"
+     ],
+     "km": 23.6,
+     "status": "chosen",
+     "share": [
+      0.9784,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "47c32c0dcf37823ada8792e69dacc5387afc360914d818774b7e9dd179b25862",
+      "2f0f7a85795e9d74f561737a2c6ccfc8e0230c9d760636f485bc6d1155c5ac07"
+     ]
+    },
+    {
+     "pair": [
+      "08211520",
+      "08189700"
+     ],
+     "km": 64.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f4cfb7d871fd6c5ee8b9acef6f73094a06d09730738aaa9d7c4e8953abe026af",
+      "2996feb851dc021a21a2176d638c2adbe905e405b2d6f42102091d7d29de2811"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "08168500",
+      "08185000"
+     ],
+     "km": 23.6,
+     "status": "chosen",
+     "share": [
+      0.9784,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "47c32c0dcf37823ada8792e69dacc5387afc360914d818774b7e9dd179b25862",
+      "2f0f7a85795e9d74f561737a2c6ccfc8e0230c9d760636f485bc6d1155c5ac07"
+     ]
+    },
+    {
+     "pair": [
+      "08211520",
+      "08189700"
+     ],
+     "km": 64.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f4cfb7d871fd6c5ee8b9acef6f73094a06d09730738aaa9d7c4e8953abe026af",
+      "2996feb851dc021a21a2176d638c2adbe905e405b2d6f42102091d7d29de2811"
+     ]
+    }
+   ]
+  },
+  "13": {
+   "candidates": 29,
+   "chosen": [],
+   "log": [
+    {
+     "pair": [
+      "08405500",
+      "08408500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08277470",
+      "08377900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08276300",
+      "08289000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08387000",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08285500",
+      "08266820"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08380500",
+      "08277470"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08255500",
+      "08289000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08384500",
+      "08383500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08405150",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08266820",
+      "08289000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08382600",
+      "08384500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08390800",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08289000",
+      "08276300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08382830",
+      "08384500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08377900",
+      "08291000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08284100",
+      "08266820"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08291000",
+      "08377900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08383500",
+      "08384500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08408500",
+      "08405500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08382500",
+      "08384500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08287000",
+      "08291000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08400000",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08393610",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08401900",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08390500",
+      "08398500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08317950",
+      "08377900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08382650",
+      "08384500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08398500",
+      "08400000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "08286500",
+      "08291000"
+     ],
+     "status": "near_used"
+    }
+   ]
+  },
+  "14": {
+   "candidates": 90,
+   "chosen": [
+    {
+     "pair": [
+      "09188500",
+      "09205000"
+     ],
+     "km": 52.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "a1b05b485fee25efa19651fa34a0d9e1b9e6c2b6576d49bb91d4dad41572df30",
+      "88233b64ac842b5d98f71d78f2657fc65666e2220ed2f62cbeb614bdac562f61"
+     ]
+    },
+    {
+     "pair": [
+      "09246200",
+      "09255000"
+     ],
+     "km": 43.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "0cf81d487d1585e14eee625b12ce98559d0b90be62fb788bbdb41c52b1c4b716",
+      "d158cbafe2f765d7d9eec9c61ed1c375e63d97bf96fb09a19be8f8c3f8e1c3d5"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "09066510",
+      "09059500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09292000",
+      "09288180"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09279000",
+      "09288180"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09312600",
+      "09288000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09304200",
+      "09306200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09109000",
+      "09113980"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09291000",
+      "09288180"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09046600",
+      "09036000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09073300",
+      "09109000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09113980",
+      "09119000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09147500",
+      "09126000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09358000",
+      "09352900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09080400",
+      "09070000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09355500",
+      "09363500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09059500",
+      "09067020"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09132500",
+      "09081600"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09363500",
+      "09354500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09067020",
+      "09059500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09118450",
+      "09113980"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09349800",
+      "09346400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09188500",
+      "09205000"
+     ],
+     "km": 52.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "a1b05b485fee25efa19651fa34a0d9e1b9e6c2b6576d49bb91d4dad41572df30",
+      "88233b64ac842b5d98f71d78f2657fc65666e2220ed2f62cbeb614bdac562f61"
+     ]
+    },
+    {
+     "pair": [
+      "09211200",
+      "09209400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09354500",
+      "09349800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09342500",
+      "09349800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09246200",
+      "09255000"
+     ],
+     "km": 43.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "0cf81d487d1585e14eee625b12ce98559d0b90be62fb788bbdb41c52b1c4b716",
+      "d158cbafe2f765d7d9eec9c61ed1c375e63d97bf96fb09a19be8f8c3f8e1c3d5"
+     ]
+    }
+   ]
+  },
+  "15": {
+   "candidates": 49,
+   "chosen": [
+    {
+     "pair": [
+      "09386950",
+      "09386030"
+     ],
+     "km": 82.9,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "32169818aa3ea1e35651379be2d78219c2ba4727c4fc22b955b2c1175315447f",
+      "b8386d72ac6e605e3acd48d3768717e0bf201dbf604b8f77536718d17daf4f74"
+     ]
+    },
+    {
+     "pair": [
+      "09426000",
+      "09424450"
+     ],
+     "km": 25.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "313d3df3bf157deb287b95b57641ed7d4f610bba6e7d083b6ddeaf77eb57a485",
+      "1667622cd9d55b29c53d3a2903324a117822b0d74f4e36026ba79a2952d84102"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "09504420",
+      "09505800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09513780",
+      "09510200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09505350",
+      "09505800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09512280",
+      "09510200"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09504500",
+      "09505800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09497980",
+      "09499000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09419665",
+      "09404222"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09386950",
+      "09386030"
+     ],
+     "km": 82.9,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9995
+     ],
+     "file_sha256": [
+      "32169818aa3ea1e35651379be2d78219c2ba4727c4fc22b955b2c1175315447f",
+      "b8386d72ac6e605e3acd48d3768717e0bf201dbf604b8f77536718d17daf4f74"
+     ]
+    },
+    {
+     "pair": [
+      "09419756",
+      "09404222"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09404208",
+      "09404222"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "09426000",
+      "09424450"
+     ],
+     "km": 25.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "313d3df3bf157deb287b95b57641ed7d4f610bba6e7d083b6ddeaf77eb57a485",
+      "1667622cd9d55b29c53d3a2903324a117822b0d74f4e36026ba79a2952d84102"
+     ]
+    }
+   ]
+  },
+  "16": {
+   "candidates": 56,
+   "chosen": [],
+   "log": [
+    {
+     "pair": [
+      "10217000",
+      "10145400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10321940",
+      "10319900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10154200",
+      "10128500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10134500",
+      "10131000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10194200",
+      "10234500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10344400",
+      "10311000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10205030",
+      "10145400"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10308200",
+      "10296000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10128500",
+      "10155000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10321590",
+      "10319900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10329500",
+      "10352500"
+     ],
+     "km": 59.0,
+     "status": "incomplete",
+     "share": [
+      1.0,
+      1.0,
+      0.8905
+     ]
+    },
+    {
+     "pair": [
+      "10136500",
+      "10131000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10131000",
+      "10134500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10145400",
+      "10217000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10092700",
+      "10109001"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10302002",
+      "10312000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10173450",
+      "10189000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10321000",
+      "10319900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10146400",
+      "10217000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10312000",
+      "10312150"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10140100",
+      "10105900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10171000",
+      "10134500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10321950",
+      "10319900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10293000",
+      "10296000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10351700",
+      "10351600"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10234500",
+      "10183500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10183500",
+      "10189000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10020300",
+      "10137500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10347460",
+      "10311000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10319900",
+      "10321000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10349300",
+      "10311000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10351600",
+      "10351700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10155000",
+      "10128500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10170490",
+      "10134500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10348200",
+      "10312000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10137500",
+      "10105900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10109000",
+      "10092700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10315500",
+      "10319900"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10011500",
+      "10128500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10312150",
+      "10312000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10346000",
+      "10311000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10105900",
+      "10140100"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10352500",
+      "10329500"
+     ],
+     "km": 59.0,
+     "status": "incomplete",
+     "share": [
+      1.0,
+      1.0,
+      0.8905
+     ]
+    },
+    {
+     "pair": [
+      "10340500",
+      "10311000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10032000",
+      "10020300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10350340",
+      "10351700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10109001",
+      "10092700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10189000",
+      "10183500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10311000",
+      "10349300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10039500",
+      "10092700"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10157500",
+      "10128500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10038000",
+      "10020300"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10296000",
+      "10293000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10130500",
+      "10134500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10020100",
+      "10137500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10141000",
+      "10105900"
+     ],
+     "status": "near_used"
+    }
+   ]
+  },
+  "17": {
+   "candidates": 208,
+   "chosen": [
+    {
+     "pair": [
+      "12409000",
+      "12404500"
+     ],
+     "km": 44.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "1d4e66f2ddc0f4941d61628071f7100904615cf61f157003f8966db2b3a7b99b",
+      "a4fd850facf221ffb6f7d400efc897eee190c1bdbcdca166d36f113917ff18ad"
+     ]
+    },
+    {
+     "pair": [
+      "14377100",
+      "14361500"
+     ],
+     "km": 36.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9992,
+      1.0
+     ],
+     "file_sha256": [
+      "b5ee848706871749e20d85570af29c9c1c9eeb085671060b8cf954bc48e757f3",
+      "c354f5e33e755a05f0bfa72313441f5f84976c397ecf30c4c42128e528f61d55"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "13302005",
+      "13305310"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "12409000",
+      "12404500"
+     ],
+     "km": 44.8,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "1d4e66f2ddc0f4941d61628071f7100904615cf61f157003f8966db2b3a7b99b",
+      "a4fd850facf221ffb6f7d400efc897eee190c1bdbcdca166d36f113917ff18ad"
+     ]
+    },
+    {
+     "pair": [
+      "14377100",
+      "14361500"
+     ],
+     "km": 36.0,
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9992,
+      1.0
+     ],
+     "file_sha256": [
+      "b5ee848706871749e20d85570af29c9c1c9eeb085671060b8cf954bc48e757f3",
+      "c354f5e33e755a05f0bfa72313441f5f84976c397ecf30c4c42128e528f61d55"
+     ]
+    }
+   ]
+  },
+  "18": {
+   "candidates": 129,
+   "chosen": [
+    {
+     "pair": [
+      "10259300",
+      "10254050"
+     ],
+     "km": 48.6,
+     "status": "chosen",
+     "share": [
+      0.9912,
+      0.9893,
+      0.9968
+     ],
+     "file_sha256": [
+      "27baba361bb2b1eac53e344dfc130867aa4d67b7518f04c05cf9d7e0d0543245",
+      "2af6a733aca1b79ffe8c4e282fbe47bf2f1647f7ea7129e30139b05d226d50c3"
+     ]
+    },
+    {
+     "pair": [
+      "10265150",
+      "11264500"
+     ],
+     "km": 65.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9562
+     ],
+     "file_sha256": [
+      "4af52787f705fc1d6f74963aab1c7b84f6f9e6e0849cd428c96c9313b8eb4537",
+      "7e65f269403134ba0558004e8340b818e5f79ff4169cbec11da7facf11651ef1"
+     ]
+    }
+   ],
+   "log": [
+    {
+     "pair": [
+      "11303000",
+      "11274630"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "11066460",
+      "11070500"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10259300",
+      "10254050"
+     ],
+     "km": 48.6,
+     "status": "chosen",
+     "share": [
+      0.9912,
+      0.9893,
+      0.9968
+     ],
+     "file_sha256": [
+      "27baba361bb2b1eac53e344dfc130867aa4d67b7518f04c05cf9d7e0d0543245",
+      "2af6a733aca1b79ffe8c4e282fbe47bf2f1647f7ea7129e30139b05d226d50c3"
+     ]
+    },
+    {
+     "pair": [
+      "11070500",
+      "11042800"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "11441900",
+      "11427000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "11289651",
+      "11303000"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10254050",
+      "10259540"
+     ],
+     "status": "near_used"
+    },
+    {
+     "pair": [
+      "10265150",
+      "11264500"
+     ],
+     "km": 65.6,
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0,
+      0.9562
+     ],
+     "file_sha256": [
+      "4af52787f705fc1d6f74963aab1c7b84f6f9e6e0849cd428c96c9313b8eb4537",
+      "7e65f269403134ba0558004e8340b818e5f79ff4169cbec11da7facf11651ef1"
+     ]
+    }
+   ]
+  }
+ }
+}

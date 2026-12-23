@@ -1,0 +1,2519 @@
+{
+ "protocol": {
+  "code_sha256": {
+   "short_study.py": "e35cb25cd7f82f64ccbbedb56e6158a28c2ef453e681658c4f007f8e8942d4c3",
+   "channel_study.py": "09bc6954407fed091b76892ac3fcdf190e75aab80731b886133340ff4563294e",
+   "channel_sim.py": "c2371386142c1765cf87768727b26c3df07683d86597d787e2cf3f81df04ba37",
+   "history_data.py": "9a841964fbdc9d75dd28b9cc09672e9a616a86481da5b90b2c56f7a622cff7dc",
+   "history_sites.py": "f5587f368e9c19a038a83eaf1a6a48df8f71991cdc85ed93c9a19d8c8f5333ad",
+   "history_study.py": "0c85cee05fcb1b78a8b70c488bc5a6799af769a47c1aa16d49b8da587fcb6b7e",
+   "external.py": "ffabd7b774f6a5b18df2df99c52b06724c436936acc6722b6645d05358889e55",
+   "rare_metrics.py": "bb66c7165b7056925fce1e7ec704b9522f4add4a475bed6187eeaa82d66c39e0",
+   "channels.py": "a10ae40d923cd6752abfdb42354121874583e3605185034b718cc0dc1b59d90b",
+   "continuation.py": "588f03dbdb311c9aff39e9269d5868709fdee3866699cb005605b97de99a3995"
+  },
+  "years": [2020, 2021, 2022, 2023, 2024, 2025],
+  "prior_weights": [4, 8, 16],
+  "selected_weight": 8,
+  "sites_sha256": "a02aadf305902a6696580d37af91c0031163cdfbb0bea32e8e348f32742686d9",
+  "draws": 2000,
+  "seed": 3201
+ },
+ "weather": {
+  "all_days": {
+   "days": 104311,
+   "observed": 507,
+   "changed": 23,
+   "all_signals": {
+    "expected": 521.17285,
+    "logloss": 0.022734858,
+    "brier": 0.004554096,
+    "ece": 0.0009989779,
+    "ece_low": 0.0010523663,
+    "bins": [[0.0, 0.0025, 80778, 48, 37.746117], [0.0025, 0.005, 7275, 23, 25.085546], [0.005, 0.01, 4638, 43, 33.680142], [0.01, 0.02, 4911, 95, 69.557974], [0.02, 0.04, 3953, 102, 109.06131], [0.04, 0.08, 1843, 67, 101.54398], [0.08, 0.16, 681, 65, 72.723818], [0.16, 0.32, 143, 30, 31.647289], [0.32, 0.64, 85, 34, 37.461343], [0.64, 1.0, 4, 0, 2.6653339]]
+   },
+   "continuation": {
+    "expected": 527.12417,
+    "logloss": 0.022806802,
+    "brier": 0.0045813344,
+    "ece": 0.0010564523,
+    "ece_low": 0.0011099149,
+    "bins": [[0.0, 0.0025, 80777, 48, 37.744923], [0.0025, 0.005, 7274, 23, 25.081674], [0.005, 0.01, 4638, 43, 33.680142], [0.01, 0.02, 4909, 95, 69.537224], [0.02, 0.04, 3952, 102, 109.03037], [0.04, 0.08, 1839, 67, 101.33509], [0.08, 0.16, 680, 65, 72.590135], [0.16, 0.32, 134, 29, 29.609176], [0.32, 0.64, 104, 35, 45.850104], [0.64, 1.0, 4, 0, 2.6653339]]
+   },
+   "difference": {
+    "logloss_99": [7.1943734e-05, -2.4180361e-06, 0.00025470599],
+    "logloss_95": [7.1943734e-05, 3.9923854e-06, 0.00020039066],
+    "brier_95": [2.7238333e-05, 1.3434352e-06, 7.513422e-05]
+   }
+  },
+  "cold": {
+   "days": 95799,
+   "observed": 252,
+   "changed": 23,
+   "all_signals": {
+    "expected": 218.049,
+    "logloss": 0.014507415,
+    "brier": 0.0025754139,
+    "ece": 0.00058492632,
+    "ece_low": 0.00061449425,
+    "bins": [[0.0, 0.0025, 80028, 48, 36.829719], [0.0025, 0.005, 6573, 18, 22.496403], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3167, 71, 44.611343], [0.02, 0.04, 1843, 52, 49.954703], [0.04, 0.08, 397, 19, 20.874421], [0.08, 0.16, 72, 6, 7.9290926], [0.16, 0.32, 28, 5, 5.9377333], [0.32, 0.64, 6, 1, 2.804526]]
+   },
+   "continuation": {
+    "expected": 224.00032,
+    "logloss": 0.014585751,
+    "brier": 0.0026050725,
+    "ece": 0.00065024883,
+    "ece_low": 0.00067707539,
+    "bins": [[0.0, 0.0025, 80027, 48, 36.828526], [0.0025, 0.005, 6572, 18, 22.492531], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3165, 71, 44.590593], [0.02, 0.04, 1842, 52, 49.923773], [0.04, 0.08, 393, 19, 20.665526], [0.08, 0.16, 71, 6, 7.7954096], [0.16, 0.32, 19, 4, 3.8996206], [0.32, 0.64, 25, 2, 11.193287]]
+   },
+   "difference": {
+    "logloss_99": [7.8336129e-05, -2.6367477e-06, 0.00027386899],
+    "logloss_95": [7.8336129e-05, 4.2219143e-06, 0.00022092695],
+    "brier_95": [2.9658532e-05, 1.4573882e-06, 8.2890896e-05]
+   }
+  },
+  "warm": {
+   "days": 8512,
+   "observed": 255,
+   "changed": 0,
+   "all_signals": {
+    "expected": 303.12385,
+    "logloss": 0.11533129,
+    "brier": 0.026823336,
+    "ece": 0.0071437254,
+    "ece_low": 0.0075132612
+   },
+   "continuation": {
+    "expected": 303.12385,
+    "logloss": 0.11533129,
+    "brier": 0.026823336,
+    "ece": 0.0071437254,
+    "ece_low": 0.0075132612
+   }
+  },
+  "zero_year": {
+   "days": 58652,
+   "observed": 44,
+   "changed": 4,
+   "all_signals": {
+    "expected": 33.865788,
+    "logloss": 0.0057917515,
+    "brier": 0.00074904859,
+    "ece": 0.00031897411,
+    "ece_low": 0.00036941267
+   },
+   "continuation": {
+    "expected": 35.648213,
+    "logloss": 0.0058334344,
+    "brier": 0.00076413151,
+    "ece": 0.00034940464,
+    "ece_low": 0.0003998432
+   }
+  },
+  "no_exposure": {
+   "days": 89,
+   "observed": 2,
+   "changed": 0,
+   "all_signals": {
+    "expected": 2.0883782,
+    "logloss": 0.078078234,
+    "brier": 0.020355996,
+    "ece": 0.0045280581,
+    "ece_low": 0.00834964
+   },
+   "continuation": {
+    "expected": 2.0883782,
+    "logloss": 0.078078234,
+    "brier": 0.020355996,
+    "ece": 0.0045280581,
+    "ece_low": 0.00834964
+   }
+  },
+  "after_event": {
+   "days": 247,
+   "observed": 25,
+   "changed": 23,
+   "all_signals": {
+    "expected": 17.317278,
+    "logloss": 0.37396436,
+    "brier": 0.09539525,
+    "ece": 0.0735247,
+    "ece_low": 0.06433524
+   },
+   "continuation": {
+    "expected": 23.268601,
+    "logloss": 0.40434705,
+    "brier": 0.10689832,
+    "ece": 0.10201282,
+    "ece_low": 0.090549258
+   }
+  },
+  "after_absence": {
+   "days": 95096,
+   "observed": 226,
+   "changed": 0,
+   "all_signals": {
+    "expected": 199.147,
+    "logloss": 0.013578028,
+    "brier": 0.0023358513,
+    "ece": 0.00052176543,
+    "ece_low": 0.00058786031
+   },
+   "continuation": {
+    "expected": 199.147,
+    "logloss": 0.013578028,
+    "brier": 0.0023358513,
+    "ece": 0.00052176543,
+    "ece_low": 0.00058786031
+   }
+  },
+  "after_unknown": {
+   "days": 456,
+   "observed": 1,
+   "changed": 0,
+   "all_signals": {
+    "expected": 1.5847143,
+    "logloss": 0.013619457,
+    "brier": 0.0022573089,
+    "ece": 0.0046098441,
+    "ece_low": 0.0052384101
+   },
+   "continuation": {
+    "expected": 1.5847143,
+    "logloss": 0.013619457,
+    "brier": 0.0022573089,
+    "ece": 0.0046098441,
+    "ece_low": 0.0052384101
+   }
+  },
+  "sensitivity": {
+   "4": {
+    "days": 95799,
+    "observed": 252,
+    "changed": 23,
+    "all_signals": {
+     "expected": 218.049,
+     "logloss": 0.014507415,
+     "brier": 0.0025754139,
+     "ece": 0.00058492632,
+     "ece_low": 0.00061449425,
+     "bins": [[0.0, 0.0025, 80028, 48, 36.829719], [0.0025, 0.005, 6573, 18, 22.496403], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3167, 71, 44.611343], [0.02, 0.04, 1843, 52, 49.954703], [0.04, 0.08, 397, 19, 20.874421], [0.08, 0.16, 72, 6, 7.9290926], [0.16, 0.32, 28, 5, 5.9377333], [0.32, 0.64, 6, 1, 2.804526]]
+    },
+    "continuation": {
+     "expected": 223.50589,
+     "logloss": 0.014578129,
+     "brier": 0.0026016068,
+     "ece": 0.00064299213,
+     "ece_low": 0.00067191431,
+     "bins": [[0.0, 0.0025, 80027, 48, 36.828526], [0.0025, 0.005, 6572, 18, 22.492531], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3165, 71, 44.590593], [0.02, 0.04, 1842, 52, 49.923773], [0.04, 0.08, 393, 19, 20.665526], [0.08, 0.16, 71, 6, 7.7954096], [0.16, 0.32, 24, 4, 5.3728348], [0.32, 0.64, 20, 2, 9.2256465]]
+    },
+    "difference": {
+     "logloss_99": [7.0714235e-05, -2.4990527e-06, 0.00026712702],
+     "logloss_95": [7.0714235e-05, 2.5891991e-06, 0.00020360111],
+     "brier_95": [2.6192864e-05, 7.3581467e-07, 7.4164323e-05]
+    }
+   },
+   "16": {
+    "days": 95799,
+    "observed": 252,
+    "changed": 23,
+    "all_signals": {
+     "expected": 218.049,
+     "logloss": 0.014507415,
+     "brier": 0.0025754139,
+     "ece": 0.00058492632,
+     "ece_low": 0.00061449425,
+     "bins": [[0.0, 0.0025, 80028, 48, 36.829719], [0.0025, 0.005, 6573, 18, 22.496403], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3167, 71, 44.611343], [0.02, 0.04, 1843, 52, 49.954703], [0.04, 0.08, 397, 19, 20.874421], [0.08, 0.16, 72, 6, 7.9290926], [0.16, 0.32, 28, 5, 5.9377333], [0.32, 0.64, 6, 1, 2.804526]]
+    },
+    "continuation": {
+     "expected": 224.26923,
+     "logloss": 0.014591317,
+     "brier": 0.0026077511,
+     "ece": 0.00065305584,
+     "ece_low": 0.0006798824,
+     "bins": [[0.0, 0.0025, 80027, 48, 36.828526], [0.0025, 0.005, 6572, 18, 22.492531], [0.005, 0.01, 3685, 32, 26.611054], [0.01, 0.02, 3165, 71, 44.590593], [0.02, 0.04, 1842, 52, 49.923773], [0.04, 0.08, 393, 19, 20.665526], [0.08, 0.16, 71, 6, 7.7954096], [0.16, 0.32, 19, 4, 3.8996206], [0.32, 0.64, 25, 2, 11.462195]]
+    },
+    "difference": {
+     "logloss_99": [8.390276e-05, -2.707263e-06, 0.00028819033],
+     "logloss_95": [8.390276e-05, 3.2614193e-06, 0.00023547377],
+     "brier_95": [3.2337201e-05, 1.5564303e-06, 9.0867207e-05]
+    }
+   }
+  },
+  "series": {
+   "USW00093808": {
+    "file_sha256": ["93c3b300865dd9dded7f11c547b88c9737fb402e003d4c7af8555c803ad0a24d"],
+    "unresolved": 1,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2191,
+    "cold": {
+     "days": 1517,
+     "observed": 11,
+     "changed": 0,
+     "all_signals": {
+      "expected": 9.4513627,
+      "logloss": 0.039679189,
+      "brier": 0.0071691261,
+      "ece": 0.0040302711,
+      "ece_low": 0.0066649997
+     },
+     "continuation": {
+      "expected": 9.4513627,
+      "logloss": 0.039679189,
+      "brier": 0.0071691261,
+      "ece": 0.0040302711,
+      "ece_low": 0.0066649997
+     }
+    }
+   },
+   "USW00094240": {
+    "file_sha256": ["676feff63b97a209c989a73b48e3b708a376c8bea697424f50ef282bd3651ce8"],
+    "unresolved": 12,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2180,
+    "cold": {
+     "days": 2180,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.6830321,
+      "logloss": 0.00077330382,
+      "brier": 2.5302654e-06,
+      "ece": 0.00077203306,
+      "ece_low": 0.00077203306
+     },
+     "continuation": {
+      "expected": 1.6830321,
+      "logloss": 0.00077330382,
+      "brier": 2.5302654e-06,
+      "ece": 0.00077203306,
+      "ece_low": 0.00077203306
+     }
+    }
+   },
+   "USW00013975": {
+    "file_sha256": ["247d5820820694e6987533107774dba973162e7e299a7d4b47483cf609784296"],
+    "unresolved": 17,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2175,
+    "cold": {
+     "days": 1750,
+     "observed": 9,
+     "changed": 0,
+     "all_signals": {
+      "expected": 7.7751522,
+      "logloss": 0.027619248,
+      "brier": 0.0050893012,
+      "ece": 0.0037329323,
+      "ece_low": 0.0047063287
+     },
+     "continuation": {
+      "expected": 7.7751522,
+      "logloss": 0.027619248,
+      "brier": 0.0050893012,
+      "ece": 0.0037329323,
+      "ece_low": 0.0047063287
+     }
+    }
+   },
+   "USW00003963": {
+    "file_sha256": ["ea77f3a509703e7d6b4dfe55a849d5047be5064099f7f954dbbf3c5990d77161"],
+    "unresolved": 13,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2179,
+    "cold": {
+     "days": 1570,
+     "observed": 10,
+     "changed": 0,
+     "all_signals": {
+      "expected": 9.2391792,
+      "logloss": 0.03291275,
+      "brier": 0.0061957966,
+      "ece": 0.0038452978,
+      "ece_low": 0.0045995108
+     },
+     "continuation": {
+      "expected": 9.2391792,
+      "logloss": 0.03291275,
+      "brier": 0.0061957966,
+      "ece": 0.0038452978,
+      "ece_low": 0.0045995108
+     }
+    }
+   },
+   "USW00003131": {
+    "file_sha256": ["5f3b2efafff6ebd5b309dbc678188ff794b96665189a9300e6bf4cf1561a97ea"],
+    "unresolved": 3,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2189,
+    "cold": {
+     "days": 2189,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.8979301,
+      "logloss": 0.00086821727,
+      "brier": 2.3671021e-06,
+      "ece": 0.00086703064,
+      "ece_low": 0.00086703064
+     },
+     "continuation": {
+      "expected": 1.8979301,
+      "logloss": 0.00086821727,
+      "brier": 2.3671021e-06,
+      "ece": 0.00086703064,
+      "ece_low": 0.00086703064
+     }
+    }
+   },
+   "USW00003125": {
+    "file_sha256": ["fbfe15821010f294d2a5342ef0e8de90796ccd95417162c7acb69a4e24c88639"],
+    "unresolved": 2,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2190,
+    "cold": {
+     "days": 2160,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.3795501,
+      "logloss": 0.0044460036,
+      "brier": 0.00046613153,
+      "ece": 0.00063868062,
+      "ece_low": 0.0013456476
+     },
+     "continuation": {
+      "expected": 2.3795501,
+      "logloss": 0.0044460036,
+      "brier": 0.00046613153,
+      "ece": 0.00063868062,
+      "ece_low": 0.0013456476
+     }
+    }
+   },
+   "USW00094971": {
+    "file_sha256": ["56680d5568824c181078df938498f24f8e4c430c1cac62b48a4c6ff351081bab"],
+    "unresolved": 2,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2190,
+    "cold": {
+     "days": 1762,
+     "observed": 12,
+     "changed": 0,
+     "all_signals": {
+      "expected": 9.1488184,
+      "logloss": 0.032296821,
+      "brier": 0.0066414085,
+      "ece": 0.0039169026,
+      "ece_low": 0.0047678611
+     },
+     "continuation": {
+      "expected": 9.1488184,
+      "logloss": 0.032296821,
+      "brier": 0.0066414085,
+      "ece": 0.0039169026,
+      "ece_low": 0.0047678611
+     }
+    }
+   },
+   "USW00003031": {
+    "file_sha256": ["7c439f12a892e1ca7c4bc769ac447b24b884a779f180ac4e34070e2319817f14"],
+    "unresolved": 34,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2158,
+    "cold": {
+     "days": 2007,
+     "observed": 4,
+     "changed": 0,
+     "all_signals": {
+      "expected": 6.1990205,
+      "logloss": 0.01430501,
+      "brier": 0.0020187637,
+      "ece": 0.0025288566,
+      "ece_low": 0.0032469388
+     },
+     "continuation": {
+      "expected": 6.1990205,
+      "logloss": 0.01430501,
+      "brier": 0.0020187637,
+      "ece": 0.0025288566,
+      "ece_low": 0.0032469388
+     }
+    }
+   },
+   "USW00024243": {
+    "file_sha256": ["0ca2392df28af0552ddc86c07f69bfca3c40d14146b6dda1198f395cf6ea2f4f"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2192,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.0502794,
+      "logloss": 0.00093657859,
+      "brier": 2.4592163e-06,
+      "ece": 0.00093534646,
+      "ece_low": 0.00093534646
+     },
+     "continuation": {
+      "expected": 2.0502794,
+      "logloss": 0.00093657859,
+      "brier": 2.4592163e-06,
+      "ece": 0.00093534646,
+      "ece_low": 0.00093534646
+     }
+    }
+   },
+   "USW00004804": {
+    "file_sha256": ["41069393b9d6e8ca04618c329ddb59117f4d1a42d1406740b6d8c8fb354767c4"],
+    "unresolved": 2,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2190,
+    "cold": {
+     "days": 1762,
+     "observed": 10,
+     "changed": 0,
+     "all_signals": {
+      "expected": 8.8536693,
+      "logloss": 0.031790129,
+      "brier": 0.005656399,
+      "ece": 0.0036268146,
+      "ece_low": 0.0045910864
+     },
+     "continuation": {
+      "expected": 8.8536693,
+      "logloss": 0.031790129,
+      "brier": 0.005656399,
+      "ece": 0.0036268146,
+      "ece_low": 0.0045910864
+     }
+    }
+   },
+   "USW00014916": {
+    "file_sha256": ["2a438818b1771ff89c261d8180ccc34795592e53d37f1f29bec98ffc488f4e66"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1917,
+     "observed": 7,
+     "changed": 0,
+     "all_signals": {
+      "expected": 5.3551424,
+      "logloss": 0.01838575,
+      "brier": 0.0035839651,
+      "ece": 0.0023408215,
+      "ece_low": 0.0027667105
+     },
+     "continuation": {
+      "expected": 5.3551424,
+      "logloss": 0.01838575,
+      "brier": 0.0035839651,
+      "ece": 0.0023408215,
+      "ece_low": 0.0027667105
+     }
+    }
+   },
+   "USW00094055": {
+    "file_sha256": ["dce2dcda643e3f937e595e58bbab1806ec5f1d2f562db0e6285c86eacdb41739"],
+    "unresolved": 4,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2188,
+    "cold": {
+     "days": 2004,
+     "observed": 6,
+     "changed": 0,
+     "all_signals": {
+      "expected": 4.9499943,
+      "logloss": 0.016496815,
+      "brier": 0.0029693296,
+      "ece": 0.0022225345,
+      "ece_low": 0.0030616529
+     },
+     "continuation": {
+      "expected": 4.9499943,
+      "logloss": 0.016496815,
+      "brier": 0.0029693296,
+      "ece": 0.0022225345,
+      "ece_low": 0.0030616529
+     }
+    }
+   },
+   "ASN00020028": {
+    "file_sha256": ["f124ec885b0266ffcee9a030c882b00a17baa98d5ada0f235cbc2715a5b69df5"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2132,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.5454665,
+      "logloss": 0.0048200232,
+      "brier": 0.00047591018,
+      "ece": 0.0011939336,
+      "ece_low": 0.0016859045
+     },
+     "continuation": {
+      "expected": 3.5454665,
+      "logloss": 0.0048200232,
+      "brier": 0.00047591018,
+      "ece": 0.0011939336,
+      "ece_low": 0.0016859045
+     }
+    }
+   },
+   "ASN00086038": {
+    "file_sha256": ["ce23a2c3bbb25d3f9886f0becc135de60c6e81955ec25bccabc1cd1d0455c4eb"],
+    "unresolved": 4,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2188,
+    "cold": {
+     "days": 2188,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.3267425,
+      "logloss": 0.0038484808,
+      "brier": 0.00045888563,
+      "ece": 0.00060637226,
+      "ece_low": 0.00089135037
+     },
+     "continuation": {
+      "expected": 2.3267425,
+      "logloss": 0.0038484808,
+      "brier": 0.00045888563,
+      "ece": 0.00060637226,
+      "ece_low": 0.00089135037
+     }
+    }
+   },
+   "ASN00039326": {
+    "file_sha256": ["f8c9b6dfa09a0ebb0ab5af43eef847f854d7b9264076250a298690e3aa6c5755"],
+    "unresolved": 16,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2176,
+    "cold": {
+     "days": 1476,
+     "observed": 28,
+     "changed": 5,
+     "all_signals": {
+      "expected": 14.696249,
+      "logloss": 0.088699825,
+      "brier": 0.018314465,
+      "ece": 0.013093503,
+      "ece_low": 0.015066213
+     },
+     "continuation": {
+      "expected": 15.712618,
+      "logloss": 0.089636826,
+      "brier": 0.018665791,
+      "ece": 0.014141765,
+      "ece_low": 0.014894516
+     }
+    }
+   },
+   "ASN00015666": {
+    "file_sha256": ["707c104f1ffacd9fc6b3a5f326e02b1f4427f025446a9ceb83a4e81bc08a1ed1"],
+    "unresolved": 63,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2128,
+    "cold": {
+     "days": 1624,
+     "observed": 26,
+     "changed": 5,
+     "all_signals": {
+      "expected": 15.436833,
+      "logloss": 0.068330826,
+      "brier": 0.014938516,
+      "ece": 0.0069064904,
+      "ece_low": 0.0088721855
+     },
+     "continuation": {
+      "expected": 17.301532,
+      "logloss": 0.069880364,
+      "brier": 0.015495432,
+      "ece": 0.0084145111,
+      "ece_low": 0.0086657964
+     }
+    }
+   },
+   "ASN00094041": {
+    "file_sha256": ["4b5d4de8ae2e5375d310e715a5b329ac2128b969db64faa83edc6847891c4665"],
+    "unresolved": 1,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2191,
+    "cold": {
+     "days": 2191,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.1993404,
+      "logloss": 0.0010050623,
+      "brier": 2.4990762e-06,
+      "ece": 0.0010038067,
+      "ece_low": 0.0010038067
+     },
+     "continuation": {
+      "expected": 2.1993404,
+      "logloss": 0.0010050623,
+      "brier": 2.4990762e-06,
+      "ece": 0.0010038067,
+      "ece_low": 0.0010038067
+     }
+    }
+   },
+   "ASN00031011": {
+    "file_sha256": ["433ea04bfe24daa0e6b32e1bd4c9b47d21a99386e55d480be33a6c445d2739da"],
+    "unresolved": 39,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2152,
+    "cold": {
+     "days": 1089,
+     "observed": 20,
+     "changed": 0,
+     "all_signals": {
+      "expected": 15.06025,
+      "logloss": 0.080386985,
+      "brier": 0.017884958,
+      "ece": 0.0099968087,
+      "ece_low": 0.012473704
+     },
+     "continuation": {
+      "expected": 15.06025,
+      "logloss": 0.080386985,
+      "brier": 0.017884958,
+      "ece": 0.0099968087,
+      "ece_low": 0.012473704
+     }
+    }
+   },
+   "ASN00022841": {
+    "file_sha256": ["5e392373fdb49d3fa6a299991cebad429ed7a6169bfc6fd4ce340f5590925644"],
+    "unresolved": 5,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2187,
+    "cold": {
+     "days": 2187,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.2462179,
+      "logloss": 0.0010285282,
+      "brier": 2.8793488e-06,
+      "ece": 0.0010270772,
+      "ece_low": 0.0010270772
+     },
+     "continuation": {
+      "expected": 2.2462179,
+      "logloss": 0.0010285282,
+      "brier": 2.8793488e-06,
+      "ece": 0.0010270772,
+      "ece_low": 0.0010270772
+     }
+    }
+   },
+   "ASN00029127": {
+    "file_sha256": ["74ba66bc6f4e202e1d06179dca60ecb3aa28694247efbce917873f5f7093be25"],
+    "unresolved": 12,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2180,
+    "cold": {
+     "days": 1731,
+     "observed": 19,
+     "changed": 5,
+     "all_signals": {
+      "expected": 12.219694,
+      "logloss": 0.04984816,
+      "brier": 0.010612289,
+      "ece": 0.0068575666,
+      "ece_low": 0.0080564844
+     },
+     "continuation": {
+      "expected": 13.252249,
+      "logloss": 0.050276225,
+      "brier": 0.010800394,
+      "ece": 0.0074540744,
+      "ece_low": 0.0086529921
+     }
+    }
+   },
+   "ASN00030161": {
+    "file_sha256": ["f134995ce56c6a95ca071da70b8d2a3cea4257f7ce80ce40529ea381a00681df"],
+    "unresolved": 54,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2137,
+    "cold": {
+     "days": 1633,
+     "observed": 20,
+     "changed": 4,
+     "all_signals": {
+      "expected": 15.59157,
+      "logloss": 0.055992792,
+      "brier": 0.011921523,
+      "ece": 0.0073935921,
+      "ece_low": 0.0080803619
+     },
+     "continuation": {
+      "expected": 15.846845,
+      "logloss": 0.056249557,
+      "brier": 0.012048904,
+      "ece": 0.0075499146,
+      "ece_low": 0.0082366844
+     }
+    }
+   },
+   "ASN00013011": {
+    "file_sha256": ["22d22fad1eafb26bed477a323ea86c08154f043295cff37d98d7cd6de21b94f7"],
+    "unresolved": 34,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2157,
+    "cold": {
+     "days": 2033,
+     "observed": 6,
+     "changed": 1,
+     "all_signals": {
+      "expected": 5.4651269,
+      "logloss": 0.019212077,
+      "brier": 0.0029457151,
+      "ece": 0.0013230028,
+      "ece_low": 0.0034039258
+     },
+     "continuation": {
+      "expected": 5.9264451,
+      "logloss": 0.019520692,
+      "brier": 0.0030549835,
+      "ece": 0.001559864,
+      "ece_low": 0.0036407871
+     }
+    }
+   },
+   "ASN00035069": {
+    "file_sha256": ["003247980a1a554a0e4a107d1b03b90655038a60cb13a13c01e1f402db13312c"],
+    "unresolved": 21,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2171,
+    "cold": {
+     "days": 1814,
+     "observed": 14,
+     "changed": 3,
+     "all_signals": {
+      "expected": 10.34656,
+      "logloss": 0.043841468,
+      "brier": 0.0076649771,
+      "ece": 0.0037818516,
+      "ece_low": 0.0048069471
+     },
+     "continuation": {
+      "expected": 11.667667,
+      "logloss": 0.044843325,
+      "brier": 0.0080301925,
+      "ece": 0.0045114509,
+      "ece_low": 0.0056366485
+     }
+    }
+   },
+   "ASN00018116": {
+    "file_sha256": ["7944d90b638b4a936ca84db624f56d18a20ba164f471ba552b07dc000a599f4e"],
+    "unresolved": 34,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2158,
+    "cold": {
+     "days": 2131,
+     "observed": 2,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.3340393,
+      "logloss": 0.0068730297,
+      "brier": 0.00093958501,
+      "ece": 0.0010137391,
+      "ece_low": 0.0017113999
+     },
+     "continuation": {
+      "expected": 3.3340393,
+      "logloss": 0.0068730297,
+      "brier": 0.00093958501,
+      "ece": 0.0010137391,
+      "ece_low": 0.0017113999
+     }
+    }
+   },
+   "FR000007255": {
+    "file_sha256": ["c13a9ecfc4eac93efbfb36dc5fcd89dbe0b2a2c06f21b74bbfd713af6a14227c"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2041,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 4.3007347,
+      "logloss": 0.0097663437,
+      "brier": 0.0014745563,
+      "ece": 0.0014843912,
+      "ece_low": 0.0021969179
+     },
+     "continuation": {
+      "expected": 4.3007347,
+      "logloss": 0.0097663437,
+      "brier": 0.0014745563,
+      "ece": 0.0014843912,
+      "ece_low": 0.0021969179
+     }
+    }
+   },
+   "GME00131746": {
+    "file_sha256": ["d3c4052f5636212a54499b4ea5703ebe96df76cf9fdd082499d540fbc2364772"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2131,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.6083314,
+      "logloss": 0.010169815,
+      "brier": 0.0014137576,
+      "ece": 0.001417324,
+      "ece_low": 0.0016032673
+     },
+     "continuation": {
+      "expected": 1.6083314,
+      "logloss": 0.010169815,
+      "brier": 0.0014137576,
+      "ece": 0.001417324,
+      "ece_low": 0.0016032673
+     }
+    }
+   },
+   "UKE00105923": {
+    "file_sha256": ["2eff9c89692379bea96afc2d7814d0e861335ac742f3406391da016136d6b634"],
+    "unresolved": 1,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2191,
+    "cold": {
+     "days": 2191,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.76504605,
+      "logloss": 0.00034962364,
+      "brier": 8.9062141e-07,
+      "ece": 0.00034917665,
+      "ece_low": 0.00034917665
+     },
+     "continuation": {
+      "expected": 0.76504605,
+      "logloss": 0.00034962364,
+      "brier": 8.9062141e-07,
+      "ece": 0.00034917665,
+      "ece_low": 0.00034917665
+     }
+    }
+   },
+   "FRE00104116": {
+    "file_sha256": ["62ce9de1dab1939681b624a74674e53a84b10a364daf9d4a932925c42728f0ce"],
+    "unresolved": 1,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2191,
+    "cold": {
+     "days": 2069,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.2708103,
+      "logloss": 0.010899052,
+      "brier": 0.0014596693,
+      "ece": 0.0015854573,
+      "ece_low": 0.0022180014
+     },
+     "continuation": {
+      "expected": 3.2708103,
+      "logloss": 0.010899052,
+      "brier": 0.0014596693,
+      "ece": 0.0015854573,
+      "ece_low": 0.0022180014
+     }
+    }
+   },
+   "GME00123058": {
+    "file_sha256": ["f7e50ec5c90c38f83d4ca89740465c629bc64ed1b62e69090c8841482addc46c"],
+    "unresolved": 24,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2167,
+    "cold": {
+     "days": 2044,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.3794329,
+      "logloss": 0.0035177174,
+      "brier": 0.00049069992,
+      "ece": 0.00096035757,
+      "ece_low": 0.0010500731
+     },
+     "continuation": {
+      "expected": 1.3794329,
+      "logloss": 0.0035177174,
+      "brier": 0.00049069992,
+      "ece": 0.00096035757,
+      "ece_low": 0.0010500731
+     }
+    }
+   },
+   "GME00130582": {
+    "file_sha256": ["e33b82bcedffd2f7605d4928325dc5be4a4674ca8e4b57240a5889bab8aa12ec"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2008,
+     "observed": 6,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.7753448,
+      "logloss": 0.018546404,
+      "brier": 0.0029975903,
+      "ece": 0.0028057504,
+      "ece_low": 0.0041322915
+     },
+     "continuation": {
+      "expected": 3.7753448,
+      "logloss": 0.018546404,
+      "brier": 0.0029975903,
+      "ece": 0.0028057504,
+      "ece_low": 0.0041322915
+     }
+    }
+   },
+   "SPE00120323": {
+    "file_sha256": ["d784c0d07933546b3cccad16feab7c3d6a216e0b76a9e52eb9f8bbe700a67179"],
+    "unresolved": 32,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2160,
+    "cold": {
+     "days": 2040,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.7767914,
+      "logloss": 0.010656989,
+      "brier": 0.0014718506,
+      "ece": 0.0016005688,
+      "ece_low": 0.0020495669
+     },
+     "continuation": {
+      "expected": 2.7767914,
+      "logloss": 0.010656989,
+      "brier": 0.0014718506,
+      "ece": 0.0016005688,
+      "ece_low": 0.0020495669
+     }
+    }
+   },
+   "UKE00156884": {
+    "file_sha256": ["5d927494a82d2eb7160c725b5fc77918a96335faf03986c1071ea94779909ff2"],
+    "unresolved": 2,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2190,
+    "cold": {
+     "days": 2190,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.96227998,
+      "logloss": 0.00044009426,
+      "brier": 1.3887105e-06,
+      "ece": 0.00043939725,
+      "ece_low": 0.00043939725
+     },
+     "continuation": {
+      "expected": 0.96227998,
+      "logloss": 0.00044009426,
+      "brier": 1.3887105e-06,
+      "ece": 0.00043939725,
+      "ece_low": 0.00043939725
+     }
+    }
+   },
+   "SPE00120305": {
+    "file_sha256": ["9d882aecaac4e12db9d73ed75293a6a814a324b0a12696770491f7ebd3067fd1"],
+    "unresolved": 18,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2174,
+    "cold": {
+     "days": 2115,
+     "observed": 2,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.02983,
+      "logloss": 0.0085325344,
+      "brier": 0.00096054473,
+      "ece": 0.0017988874,
+      "ece_low": 0.002150824
+     },
+     "continuation": {
+      "expected": 3.02983,
+      "logloss": 0.0085325344,
+      "brier": 0.00096054473,
+      "ece": 0.0017988874,
+      "ece_low": 0.002150824
+     }
+    }
+   },
+   "UKE00105903": {
+    "file_sha256": ["ea6af3d87c0910b138fbd808269c6a9aff01fe76a83a23ddddbf5a9372a150a5"],
+    "unresolved": 46,
+    "abstained": 32,
+    "thin": 0,
+    "scored": 2114,
+    "cold": {
+     "days": 2114,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.61456112,
+      "logloss": 0.00029099364,
+      "brier": 5.648661e-07,
+      "ece": 0.00029071009,
+      "ece_low": 0.00029071009
+     },
+     "continuation": {
+      "expected": 0.61456112,
+      "logloss": 0.00029099364,
+      "brier": 5.648661e-07,
+      "ece": 0.00029071009,
+      "ece_low": 0.00029071009
+     }
+    }
+   },
+   "FRE00106209": {
+    "file_sha256": ["50cd980243ab4520948247e9f107e81a7a1c37f142442d5e0d09f3cb2eafe476"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2130,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.5539978,
+      "logloss": 0.0033306031,
+      "brier": 0.00047110828,
+      "ece": 0.0013142918,
+      "ece_low": 0.0013142918
+     },
+     "continuation": {
+      "expected": 2.5539978,
+      "logloss": 0.0033306031,
+      "brier": 0.00047110828,
+      "ece": 0.0013142918,
+      "ece_low": 0.0013142918
+     }
+    }
+   },
+   "SPE00119954": {
+    "file_sha256": ["d95d196547ba7b39f326fd777352b185b81f205585f4b51a77970cc88770699c"],
+    "unresolved": 24,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2168,
+    "cold": {
+     "days": 2168,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.1487499,
+      "logloss": 0.00053029079,
+      "brier": 8.4808419e-07,
+      "ece": 0.00052986617,
+      "ece_low": 0.00052986617
+     },
+     "continuation": {
+      "expected": 1.1487499,
+      "logloss": 0.00053029079,
+      "brier": 8.4808419e-07,
+      "ece": 0.00052986617,
+      "ece_low": 0.00052986617
+     }
+    }
+   },
+   "CAN06117684": {
+    "file_sha256": ["42c6a08df2fa9af0885dcaf8105bbb43a979d0a991098383731546b232766669"],
+    "unresolved": 3,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2189,
+    "cold": {
+     "days": 1974,
+     "observed": 10,
+     "changed": 0,
+     "all_signals": {
+      "expected": 4.6756947,
+      "logloss": 0.035140402,
+      "brier": 0.0050295428,
+      "ece": 0.0039530536,
+      "ece_low": 0.0045813788
+     },
+     "continuation": {
+      "expected": 4.6756947,
+      "logloss": 0.035140402,
+      "brier": 0.0050295428,
+      "ece": 0.0039530536,
+      "ece_low": 0.0045813788
+     }
+    }
+   },
+   "CAN01173210": {
+    "file_sha256": ["b7b188348d2b4ee5d63d9a7bfc12f411e5b6de9c0c216896350f2c517ac0dc90"],
+    "unresolved": 9,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2183,
+    "cold": {
+     "days": 2183,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.92466614,
+      "logloss": 0.00042398716,
+      "brier": 8.2086435e-07,
+      "ece": 0.00042357588,
+      "ece_low": 0.00042357588
+     },
+     "continuation": {
+      "expected": 0.92466614,
+      "logloss": 0.00042398716,
+      "brier": 8.2086435e-07,
+      "ece": 0.00042357588,
+      "ece_low": 0.00042357588
+     }
+    }
+   },
+   "CAN06041110": {
+    "file_sha256": ["06d924c175553150d54c78c21ebb3f2f799b47def820a7aa18f7957624341f9b"],
+    "unresolved": 29,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2163,
+    "cold": {
+     "days": 2163,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.78928119,
+      "logloss": 0.0035120666,
+      "brier": 0.0004618752,
+      "ece": 0.00026035948,
+      "ece_low": 0.00065788939
+     },
+     "continuation": {
+      "expected": 0.78928119,
+      "logloss": 0.0035120666,
+      "brier": 0.0004618752,
+      "ece": 0.00026035948,
+      "ece_low": 0.00065788939
+     }
+    }
+   },
+   "CAN07056202": {
+    "file_sha256": ["71c5dc1aee0c8afc269206b74c1a29937ecc6db6e5f15d20deaab183f74fdda0"],
+    "unresolved": 77,
+    "abstained": 31,
+    "thin": 0,
+    "scored": 2084,
+    "cold": {
+     "days": 2084,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.64903811,
+      "logloss": 0.00031163168,
+      "brier": 3.853566e-07,
+      "ece": 0.00031143863,
+      "ece_low": 0.00031143863
+     },
+     "continuation": {
+      "expected": 0.64903811,
+      "logloss": 0.00031163168,
+      "brier": 3.853566e-07,
+      "ece": 0.00031143863,
+      "ece_low": 0.00031143863
+     }
+    }
+   },
+   "CAN040190LN": {
+    "file_sha256": ["dd4341329acc6ec03678bac680106055fe3b4bb9060b7a4506fb4fea47b3288d"],
+    "unresolved": 17,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2175,
+    "cold": {
+     "days": 2175,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 0.89744081,
+      "logloss": 0.00041301462,
+      "brier": 7.9440946e-07,
+      "ece": 0.00041261646,
+      "ece_low": 0.00041261646
+     },
+     "continuation": {
+      "expected": 0.89744081,
+      "logloss": 0.00041301462,
+      "brier": 7.9440946e-07,
+      "ece": 0.00041261646,
+      "ece_low": 0.00041261646
+     }
+    }
+   },
+   "CAN05012469": {
+    "file_sha256": ["55d696c79f804f36cf5a759282463f8cc17540a2003b1c172261bb3557f9e174"],
+    "unresolved": 37,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2155,
+    "cold": {
+     "days": 2125,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.3638837,
+      "logloss": 0.0040661875,
+      "brier": 0.00047433478,
+      "ece": 0.00058156997,
+      "ece_low": 0.001029493
+     },
+     "continuation": {
+      "expected": 1.3638837,
+      "logloss": 0.0040661875,
+      "brier": 0.00047433478,
+      "ece": 0.00058156997,
+      "ece_low": 0.001029493
+     }
+    }
+   },
+   "CAN0616I001": {
+    "file_sha256": ["19c6db93c510067940a744571e3c26c545ea5b2df2c643086f1909245ee73880"],
+    "unresolved": 17,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2175,
+    "cold": {
+     "days": 2084,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.644257,
+      "logloss": 0.013290059,
+      "brier": 0.0014555471,
+      "ece": 0.0020142342,
+      "ece_low": 0.0021901568
+     },
+     "continuation": {
+      "expected": 2.644257,
+      "logloss": 0.013290059,
+      "brier": 0.0014555471,
+      "ece": 0.0020142342,
+      "ece_low": 0.0021901568
+     }
+    }
+   },
+   "CAN07080468": {
+    "file_sha256": ["c90aa460d759a67da6983576239a13e346472c33f045e0e205b42d4eb96ee74b"],
+    "unresolved": 20,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2172,
+    "cold": {
+     "days": 2110,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.6567738,
+      "logloss": 0.0038384032,
+      "brier": 0.00047583778,
+      "ece": 0.00067785153,
+      "ece_low": 0.0010586647
+     },
+     "continuation": {
+      "expected": 1.6567738,
+      "logloss": 0.0038384032,
+      "brier": 0.00047583778,
+      "ece": 0.00067785153,
+      "ece_low": 0.0010586647
+     }
+    }
+   },
+   "CAN07015791": {
+    "file_sha256": ["f5cc63e9d9863c85e865c4ccf4394122c9ec9f01f38db25b514ff4cfd6b5ff1c"],
+    "unresolved": 50,
+    "abstained": 1,
+    "thin": 0,
+    "scored": 2141,
+    "cold": {
+     "days": 2114,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.101232,
+      "logloss": 0.0043253754,
+      "brier": 0.00047513846,
+      "ece": 0.00050110689,
+      "ece_low": 0.00066693208
+     },
+     "continuation": {
+      "expected": 1.101232,
+      "logloss": 0.0043253754,
+      "brier": 0.00047513846,
+      "ece": 0.00050110689,
+      "ece_low": 0.00066693208
+     }
+    }
+   },
+   "CAN08401300": {
+    "file_sha256": ["0725422c19c875387aa6b0d8bde866025c760a9679bf3259354e88caedd77a3a"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2131,
+     "observed": 2,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.6977809,
+      "logloss": 0.0074118776,
+      "brier": 0.00094861986,
+      "ece": 0.0011359863,
+      "ece_low": 0.001471995
+     },
+     "continuation": {
+      "expected": 1.6977809,
+      "logloss": 0.0074118776,
+      "brier": 0.00094861986,
+      "ece": 0.0011359863,
+      "ece_low": 0.001471995
+     }
+    }
+   },
+   "CAN06016525": {
+    "file_sha256": ["4f08692a443a3dd8fc540e9ae4a7b5334202581e607306da52ed9979c4b5e627"],
+    "unresolved": 29,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2163,
+    "cold": {
+     "days": 2133,
+     "observed": 1,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.0652965,
+      "logloss": 0.0047531071,
+      "brier": 0.00047148129,
+      "ece": 0.00033700527,
+      "ece_low": 0.00074042567
+     },
+     "continuation": {
+      "expected": 1.0652965,
+      "logloss": 0.0047531071,
+      "brier": 0.00047148129,
+      "ece": 0.00033700527,
+      "ece_low": 0.00074042567
+     }
+    }
+   },
+   "CAN06049095": {
+    "file_sha256": ["934752345115f0f98de2c33f8e99e4db44a7065324d76a698b0d60bbf9ea2d16"],
+    "unresolved": 27,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2165,
+    "cold": {
+     "days": 2043,
+     "observed": 3,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.9465208,
+      "logloss": 0.011242422,
+      "brier": 0.0014671616,
+      "ece": 0.001178939,
+      "ece_low": 0.002104034
+     },
+     "continuation": {
+      "expected": 2.9465208,
+      "logloss": 0.011242422,
+      "brier": 0.0014671616,
+      "ece": 0.001178939,
+      "ece_low": 0.002104034
+     }
+    }
+   }
+  }
+ },
+ "rivers": {
+  "all_days": {
+   "days": 67945,
+   "observed": 629,
+   "changed": 415,
+   "all_signals": {
+    "expected": 514.0836,
+    "logloss": 0.025346187,
+    "brier": 0.0061456354,
+    "ece": 0.0021957048,
+    "ece_low": 0.0023224936,
+    "bins": [[0.0, 0.0025, 50529, 37, 44.25082], [0.0025, 0.005, 9377, 23, 32.884562], [0.005, 0.01, 4295, 32, 29.477454], [0.01, 0.02, 1531, 27, 21.222836], [0.02, 0.04, 726, 26, 19.722483], [0.04, 0.08, 467, 37, 26.428752], [0.08, 0.16, 332, 90, 38.487306], [0.16, 0.32, 282, 113, 60.483038], [0.32, 0.64, 242, 112, 111.48835], [0.64, 1.0, 164, 132, 129.63801]]
+   },
+   "continuation": {
+    "expected": 644.71546,
+    "logloss": 0.0225829,
+    "brier": 0.005069835,
+    "ece": 0.00090319669,
+    "ece_low": 0.00095934006,
+    "bins": [[0.0, 0.0025, 50529, 37, 44.25082], [0.0025, 0.005, 9377, 23, 32.884562], [0.005, 0.01, 4295, 32, 29.477454], [0.01, 0.02, 1529, 26, 21.197124], [0.02, 0.04, 725, 26, 19.698179], [0.04, 0.08, 451, 27, 25.535571], [0.08, 0.16, 250, 28, 27.795267], [0.16, 0.32, 150, 17, 33.109824], [0.32, 0.64, 338, 183, 188.29637], [0.64, 1.0, 301, 230, 222.47029]]
+   },
+   "difference": {
+    "logloss_99": [-0.0027632871, -0.0083759633, -0.000147055],
+    "logloss_95": [-0.0027632871, -0.0062178491, -0.00049927776],
+    "brier_95": [-0.0010758004, -0.0025389821, -0.00014511518]
+   }
+  },
+  "cold": {
+   "days": 61290,
+   "observed": 417,
+   "changed": 415,
+   "all_signals": {
+    "expected": 294.63578,
+    "logloss": 0.020690814,
+    "brier": 0.0049964192,
+    "ece": 0.0027311771,
+    "ece_low": 0.0028024468,
+    "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 952, 23, 13.105114], [0.02, 0.04, 429, 22, 11.952112], [0.04, 0.08, 303, 25, 17.066651], [0.08, 0.16, 195, 74, 22.751805], [0.16, 0.32, 201, 99, 42.70165], [0.32, 0.64, 139, 68, 60.737128], [0.64, 1.0, 50, 38, 39.34968]]
+   },
+   "continuation": {
+    "expected": 425.26764,
+    "logloss": 0.017627483,
+    "brier": 0.0038038061,
+    "ece": 0.00099830267,
+    "ece_low": 0.0010258411,
+    "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 950, 22, 13.079402], [0.02, 0.04, 428, 22, 11.927808], [0.04, 0.08, 287, 15, 16.17347], [0.08, 0.16, 113, 12, 12.059766], [0.16, 0.32, 69, 3, 15.328435], [0.32, 0.64, 235, 139, 137.54516], [0.64, 1.0, 187, 136, 132.18196]]
+   },
+   "difference": {
+    "logloss_99": [-0.0030633307, -0.0091614031, -0.00016337848],
+    "logloss_95": [-0.0030633307, -0.0069927165, -0.00054300883],
+    "brier_95": [-0.0011926131, -0.0027967824, -0.00016312155]
+   }
+  },
+  "warm": {
+   "days": 6655,
+   "observed": 212,
+   "changed": 0,
+   "all_signals": {
+    "expected": 219.44782,
+    "logloss": 0.06822039,
+    "brier": 0.016729476,
+    "ece": 0.0044167658,
+    "ece_low": 0.0033276039
+   },
+   "continuation": {
+    "expected": 219.44782,
+    "logloss": 0.06822039,
+    "brier": 0.016729476,
+    "ece": 0.0044167658,
+    "ece_low": 0.0033276039
+   }
+  },
+  "zero_year": {
+   "days": 25933,
+   "observed": 174,
+   "changed": 173,
+   "all_signals": {
+    "expected": 53.071218,
+    "logloss": 0.018503562,
+    "brier": 0.0051785829,
+    "ece": 0.0048536762,
+    "ece_low": 0.0049529435
+   },
+   "continuation": {
+    "expected": 135.52134,
+    "logloss": 0.01229223,
+    "brier": 0.0027574101,
+    "ece": 0.0016709601,
+    "ece_low": 0.001810272
+   }
+  },
+  "no_exposure": {
+   "days": 0
+  },
+  "after_event": {
+   "days": 415,
+   "observed": 275,
+   "changed": 415,
+   "all_signals": {
+    "expected": 136.43682,
+    "logloss": 1.0853294,
+    "brier": 0.39620056,
+    "ece": 0.34050878,
+    "ece_low": 0.3340043
+   },
+   "continuation": {
+    "expected": 267.06868,
+    "logloss": 0.63291602,
+    "brier": 0.22006741,
+    "ece": 0.019111612,
+    "ece_low": 0.019111612
+   }
+  },
+  "after_absence": {
+   "days": 60870,
+   "observed": 138,
+   "changed": 0,
+   "all_signals": {
+    "expected": 158.15064,
+    "logloss": 0.0130777,
+    "brier": 0.0022654898,
+    "ece": 0.00096290724,
+    "ece_low": 0.0011310592
+   },
+   "continuation": {
+    "expected": 158.15064,
+    "logloss": 0.0130777,
+    "brier": 0.0022654898,
+    "ece": 0.00096290724,
+    "ece_low": 0.0011310592
+   }
+  },
+  "after_unknown": {
+   "days": 5,
+   "observed": 4,
+   "changed": 0,
+   "all_signals": {
+    "expected": 0.048312313,
+    "logloss": 4.3377371,
+    "brier": 0.78138833,
+    "ece": 0.79033754,
+    "ece_low": 0.79033754
+   },
+   "continuation": {
+    "expected": 0.048312313,
+    "logloss": 4.3377371,
+    "brier": 0.78138833,
+    "ece": 0.79033754,
+    "ece_low": 0.79033754
+   }
+  },
+  "sensitivity": {
+   "4": {
+    "days": 61290,
+    "observed": 417,
+    "changed": 415,
+    "all_signals": {
+     "expected": 294.63578,
+     "logloss": 0.020690814,
+     "brier": 0.0049964192,
+     "ece": 0.0027311771,
+     "ece_low": 0.0028024468,
+     "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 952, 23, 13.105114], [0.02, 0.04, 429, 22, 11.952112], [0.04, 0.08, 303, 25, 17.066651], [0.08, 0.16, 195, 74, 22.751805], [0.16, 0.32, 201, 99, 42.70165], [0.32, 0.64, 139, 68, 60.737128], [0.64, 1.0, 50, 38, 39.34968]]
+    },
+    "continuation": {
+     "expected": 419.81837,
+     "logloss": 0.017590952,
+     "brier": 0.0037840514,
+     "ece": 0.0010872123,
+     "ece_low": 0.00093693148,
+     "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 950, 22, 13.079402], [0.02, 0.04, 428, 22, 11.927808], [0.04, 0.08, 287, 15, 16.17347], [0.08, 0.16, 113, 12, 12.059766], [0.16, 0.32, 69, 3, 15.328435], [0.32, 0.64, 245, 143, 137.85228], [0.64, 1.0, 177, 132, 126.42557]]
+    },
+    "difference": {
+     "logloss_99": [-0.0030998614, -0.009171463, -0.00023926261],
+     "logloss_95": [-0.0030998614, -0.006971185, -0.00060083921],
+     "brier_95": [-0.0012123679, -0.0028070818, -0.00018968573]
+    }
+   },
+   "16": {
+    "days": 61290,
+    "observed": 417,
+    "changed": 415,
+    "all_signals": {
+     "expected": 294.63578,
+     "logloss": 0.020690814,
+     "brier": 0.0049964192,
+     "ece": 0.0027311771,
+     "ece_low": 0.0028024468,
+     "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 952, 23, 13.105114], [0.02, 0.04, 429, 22, 11.952112], [0.04, 0.08, 303, 25, 17.066651], [0.08, 0.16, 195, 74, 22.751805], [0.16, 0.32, 201, 99, 42.70165], [0.32, 0.64, 139, 68, 60.737128], [0.64, 1.0, 50, 38, 39.34968]]
+    },
+    "continuation": {
+     "expected": 428.82085,
+     "logloss": 0.017679539,
+     "brier": 0.0038291961,
+     "ece": 0.00095032869,
+     "ece_low": 0.0010838148,
+     "bins": [[0.0, 0.0025, 48619, 32, 41.238806], [0.0025, 0.005, 7473, 14, 25.926327], [0.005, 0.01, 2929, 22, 19.806507], [0.01, 0.02, 950, 22, 13.079402], [0.02, 0.04, 428, 22, 11.927808], [0.04, 0.08, 287, 15, 16.17347], [0.08, 0.16, 113, 12, 12.059766], [0.16, 0.32, 69, 3, 15.328435], [0.32, 0.64, 213, 129, 126.97388], [0.64, 1.0, 209, 146, 146.30644]]
+    },
+    "difference": {
+     "logloss_99": [-0.0030112751, -0.0091393992, -9.1646271e-05],
+     "logloss_95": [-0.0030112751, -0.0069358023, -0.00045981744],
+     "brier_95": [-0.0011672231, -0.0027815006, -0.00012543617]
+    }
+   }
+  },
+  "region_difference": {
+   "logloss_99": [-0.0030633307, -0.0085591043, -0.00017527294],
+   "logloss_95": [-0.0030633307, -0.0068340965, -0.00066305149],
+   "brier_95": [-0.0011926131, -0.0027572985, -0.00022620493]
+  },
+  "series": {
+   "01029200-01015800": {
+    "file_sha256": ["6fa6037e31b2b14bda13bdaf2037eae192c921efa867279f407ca0d35c44481c", "ba5514ae1cbba8c1c74adedb4db96e0027893fc8b1232bd82c3d5879033b0c37"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1950,
+     "observed": 2,
+     "changed": 2,
+     "all_signals": {
+      "expected": 5.2035658,
+      "logloss": 0.0066081303,
+      "brier": 0.00080699498,
+      "ece": 0.0019065211,
+      "ece_low": 0.0024879721
+     },
+     "continuation": {
+      "expected": 5.7030652,
+      "logloss": 0.006603344,
+      "brier": 0.00080475272,
+      "ece": 0.0018990078,
+      "ece_low": 0.0025970081
+     }
+    }
+   },
+   "01022500-01019000": {
+    "file_sha256": ["db9c9aed03b533a0ad3c8dee751f785f890c13775c4aabea54457d0901ee09d6", "51dc0ceec330f03a6a0f22a4b2b9239340dc1de8826def0d44030e30c538d19e"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2070,
+     "observed": 3,
+     "changed": 3,
+     "all_signals": {
+      "expected": 3.5740707,
+      "logloss": 0.009505631,
+      "brier": 0.0015730252,
+      "ece": 0.0019703784,
+      "ece_low": 0.0027795688
+     },
+     "continuation": {
+      "expected": 5.1074241,
+      "logloss": 0.011219094,
+      "brier": 0.0023337975,
+      "ece": 0.0027111289,
+      "ece_low": 0.0035203192
+     }
+    }
+   },
+   "01667500-01673800": {
+    "file_sha256": ["9b8ef2221e1ab09588504dd6734298acfb67c0815a49a764a2064273f309fee9", "17bed64f43e8ce5724c52fadd3bca8c70a35039b33d1387ef8af90a4eeac04b3"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1859,
+     "observed": 21,
+     "changed": 21,
+     "all_signals": {
+      "expected": 15.314188,
+      "logloss": 0.046229424,
+      "brier": 0.010551368,
+      "ece": 0.0072122179,
+      "ece_low": 0.0060159184
+     },
+     "continuation": {
+      "expected": 19.695201,
+      "logloss": 0.047997714,
+      "brier": 0.011413144,
+      "ece": 0.0092796082,
+      "ece_low": 0.0083725686
+     }
+    }
+   },
+   "02026000-02039000": {
+    "file_sha256": ["f39de853400545395307eab026923a32966b02fa9388c2c0a58aaee5fc55799e", "b8e34c935ca373ee89f35eb75046e4a686b816246acaabaf60d99071dcef042d"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1924,
+     "observed": 14,
+     "changed": 14,
+     "all_signals": {
+      "expected": 10.165448,
+      "logloss": 0.033287618,
+      "brier": 0.0060572674,
+      "ece": 0.0039055851,
+      "ece_low": 0.0052087494
+     },
+     "continuation": {
+      "expected": 15.270034,
+      "logloss": 0.033952281,
+      "brier": 0.0064166303,
+      "ece": 0.004805774,
+      "ece_low": 0.0059168896
+     }
+    }
+   },
+   "02134500-02105500": {
+    "file_sha256": ["43de374f4519b110f53c721bf9fd3d50acb3b9e9d1c2b8c5839d042dbc36c425", "e01194b1b481897933a01bbf581f4f0822a4f9c77e1572c7be11ee6ace9c25dd"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1921,
+     "observed": 35,
+     "changed": 36,
+     "all_signals": {
+      "expected": 31.323413,
+      "logloss": 0.031167692,
+      "brier": 0.0085085006,
+      "ece": 0.0054694746,
+      "ece_low": 0.0043632763
+     },
+     "continuation": {
+      "expected": 36.650968,
+      "logloss": 0.027076239,
+      "brier": 0.0069747236,
+      "ece": 0.0036296005,
+      "ece_low": 0.0038540714
+     }
+    }
+   },
+   "02091500-02089500": {
+    "file_sha256": ["d0eb88f5a29591c7d629436d29d051415649ae1d6b90808baf4b2d41a9399541", "431861cf308bc678b9e5dbd6d1b0c00faaae1d1caeec17f1405155168a833ee1"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1861,
+     "observed": 47,
+     "changed": 48,
+     "all_signals": {
+      "expected": 29.358369,
+      "logloss": 0.045637311,
+      "brier": 0.013358278,
+      "ece": 0.01321821,
+      "ece_low": 0.012091737
+     },
+     "continuation": {
+      "expected": 41.627609,
+      "logloss": 0.035020796,
+      "brier": 0.0085434917,
+      "ece": 0.0062905897,
+      "ece_low": 0.0054989164
+     }
+    }
+   },
+   "04260500-04250200": {
+    "file_sha256": ["f9c2d51b3c11baea75912770208e75058ba966afddc31f3db6c29ac90182a8e8", "2a1d33c5fef245b304d8b716c1bb335419a5d92ff9cfe191183d7b0dcadca6d4"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2039,
+     "observed": 8,
+     "changed": 8,
+     "all_signals": {
+      "expected": 6.2719352,
+      "logloss": 0.01209679,
+      "brier": 0.0029748257,
+      "ece": 0.0040651778,
+      "ece_low": 0.0043259398
+     },
+     "continuation": {
+      "expected": 9.1581503,
+      "logloss": 0.010698789,
+      "brier": 0.0023885964,
+      "ece": 0.0032245019,
+      "ece_low": 0.0031517275
+     }
+    }
+   },
+   "04069500-04066030": {
+    "file_sha256": ["8806ad5a9de1bde28806fb4e349b046fb71e56cb215b1b9bd37d3c077bb7dcc5", "493c8a9a963ef673155bc34df3cdbe9892eafa76eeebba6ddd67cebbcb9d0ff1"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1887,
+     "observed": 21,
+     "changed": 20,
+     "all_signals": {
+      "expected": 11.698272,
+      "logloss": 0.028249862,
+      "brier": 0.0072203147,
+      "ece": 0.0076225803,
+      "ece_low": 0.0084919135
+     },
+     "continuation": {
+      "expected": 18.685063,
+      "logloss": 0.021768497,
+      "brier": 0.004602127,
+      "ece": 0.0039199886,
+      "ece_low": 0.0047893218
+     }
+    }
+   },
+   "03346000-03379500": {
+    "file_sha256": ["ee218df3f344d0ebd63b3c6be52f53c2f5a9b9dcaabb1da20902dc02645675cc", "a3056880ac56474fdd8237c960f4834a9cd20ab5103a0e583963bd38c2619b1f"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1796,
+     "observed": 9,
+     "changed": 9,
+     "all_signals": {
+      "expected": 8.0942774,
+      "logloss": 0.020740628,
+      "brier": 0.0042839272,
+      "ece": 0.0038018517,
+      "ece_low": 0.0034954474
+     },
+     "continuation": {
+      "expected": 10.323672,
+      "logloss": 0.020249401,
+      "brier": 0.0041123868,
+      "ece": 0.0033709127,
+      "ece_low": 0.0041554882
+     }
+    }
+   },
+   "03324300-03324000": {
+    "file_sha256": ["d5593c4c6f6609474c4b2a04cea2d2e2a85d6f737188c7ea505ec62130e94c02", "6f8a6db302a73c54b3fbdea8cee163a996ab8fa9818726f72269d80c12dec7ad"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1768,
+     "observed": 10,
+     "changed": 10,
+     "all_signals": {
+      "expected": 12.000067,
+      "logloss": 0.02313932,
+      "brier": 0.0043649797,
+      "ece": 0.0023844252,
+      "ece_low": 0.0031117633
+     },
+     "continuation": {
+      "expected": 13.308321,
+      "logloss": 0.023266779,
+      "brier": 0.0044254873,
+      "ece": 0.0031243874,
+      "ece_low": 0.0038517255
+     }
+    }
+   },
+   "03610200-03604000": {
+    "file_sha256": ["e8d7dc764003ec4310a6620fee0768ce64c0ffd1a14a2ecf9d53248de034181b", "867ef1ce86ad69b7973f61c0a09f27c0b2acbbf62cf67806a68fd6f9fc787189"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1888,
+     "observed": 8,
+     "changed": 8,
+     "all_signals": {
+      "expected": 9.6560238,
+      "logloss": 0.021281818,
+      "brier": 0.0045819916,
+      "ece": 0.0040816298,
+      "ece_low": 0.0056356585
+     },
+     "continuation": {
+      "expected": 11.493228,
+      "logloss": 0.02295347,
+      "brier": 0.0053544355,
+      "ece": 0.0050547254,
+      "ece_low": 0.0066087541
+     }
+    }
+   },
+   "05555300-05552500": {
+    "file_sha256": ["22e5862c045fc0184dce21064eb6708fc733611696e04570e58f6c0801e0dfd3", "2a5da3c1dd9a504bfc43076a1c5384abedb3f88d81041bde65b967714f77094e"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1948,
+     "observed": 4,
+     "changed": 3,
+     "all_signals": {
+      "expected": 5.5279854,
+      "logloss": 0.0091927654,
+      "brier": 0.0019909099,
+      "ece": 0.0024786747,
+      "ece_low": 0.0021000417
+     },
+     "continuation": {
+      "expected": 6.642899,
+      "logloss": 0.0093405886,
+      "brier": 0.0020560405,
+      "ece": 0.0027983694,
+      "ece_low": 0.0026723793
+     }
+    }
+   },
+   "05473400-05455700": {
+    "file_sha256": ["703a016bcc31b666c064de1985f3371fc83f7e15b581983e341bde5f325cc4da", "d041973a20ea89383d9b01f23752d3cb36aa25f6cdc1d1558b79e5c46d016d53"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2070,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 2.482207,
+      "logloss": 0.0012105571,
+      "brier": 2.1836617e-05,
+      "ece": 0.0011991338,
+      "ece_low": 0.0011991338
+     },
+     "continuation": {
+      "expected": 2.482207,
+      "logloss": 0.0012105571,
+      "brier": 2.1836617e-05,
+      "ece": 0.0011991338,
+      "ece_low": 0.0011991338
+     }
+    }
+   },
+   "07373000-08013000": {
+    "file_sha256": ["4ec0f713c43d742aa2c545a8e8218f8894d5c28c87c62f055587a82827968767", "4bf1fcf6a0956cfdc2bed82ffd4791683a9cf26476522458f02e43de1db572d3"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2038,
+     "observed": 6,
+     "changed": 6,
+     "all_signals": {
+      "expected": 6.9705106,
+      "logloss": 0.012437164,
+      "brier": 0.0027382648,
+      "ece": 0.0027373429,
+      "ece_low": 0.0022616449
+     },
+     "continuation": {
+      "expected": 8.8587128,
+      "logloss": 0.012585907,
+      "brier": 0.0028423528,
+      "ece": 0.0035592887,
+      "ece_low": 0.0031881426
+     }
+    }
+   },
+   "07274000-07268000": {
+    "file_sha256": ["a7d27b43758bed29015e8a42efe664890dedbe6d04bc8c39826bfb26da62e5dc", "0133fb5d63e170c7f8bf7aa915e2920951d10d6fba545c7801caa28a826ff1e3"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1771,
+     "observed": 17,
+     "changed": 17,
+     "all_signals": {
+      "expected": 16.274525,
+      "logloss": 0.038380928,
+      "brier": 0.0083511761,
+      "ece": 0.0050467473,
+      "ece_low": 0.003517347
+     },
+     "continuation": {
+      "expected": 19.016961,
+      "logloss": 0.037654091,
+      "brier": 0.0080670719,
+      "ece": 0.0040202427,
+      "ece_low": 0.0047588141
+     }
+    }
+   },
+   "05120500-05123400": {
+    "file_sha256": ["ec30dc01775875867ed94bf6e87bfa90a0a8c80ad915da906092503f2fc11e09", "723271550e7068830daf80a38bd95b5d941e27d9a6c23e62eeae72b587b812ad"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2192,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.5914955,
+      "logloss": 0.00072748791,
+      "brier": 2.8590015e-06,
+      "ece": 0.0007260472,
+      "ece_low": 0.0007260472
+     },
+     "continuation": {
+      "expected": 1.5914955,
+      "logloss": 0.00072748791,
+      "brier": 2.8590015e-06,
+      "ece": 0.0007260472,
+      "ece_low": 0.0007260472
+     }
+    }
+   },
+   "05104500-05078000": {
+    "file_sha256": ["8571633410a4d59d220fa9a134bfbe10c4a2389b886031fc8bdbccf23bc92f52", "394098fbb91d0f5b40910f693004752c538e491e6cf04781c1741069bf5e3ba2"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2040,
+     "observed": 29,
+     "changed": 29,
+     "all_signals": {
+      "expected": 12.030434,
+      "logloss": 0.027410646,
+      "brier": 0.0091188464,
+      "ece": 0.010988211,
+      "ece_low": 0.010902201
+     },
+     "continuation": {
+      "expected": 22.403011,
+      "logloss": 0.014197749,
+      "brier": 0.0036343992,
+      "ece": 0.0062618965,
+      "ece_low": 0.005817605
+     }
+    }
+   },
+   "06359500-06355500": {
+    "file_sha256": ["2f98314e01f7efa5afc921ab25e5815f6b4234730c930d7f2a400886b6a97af9", "1391454e67f8d2b53e90f61c6d6c403d243cd6c9565be365df07755b75e55f9f"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2070,
+     "observed": 6,
+     "changed": 6,
+     "all_signals": {
+      "expected": 4.981193,
+      "logloss": 0.010117879,
+      "brier": 0.0023397836,
+      "ece": 0.0019958474,
+      "ece_low": 0.0026089756
+     },
+     "continuation": {
+      "expected": 7.0078485,
+      "logloss": 0.0085254594,
+      "brier": 0.0016979153,
+      "ece": 0.0014528439,
+      "ece_low": 0.0021295587
+     }
+    }
+   },
+   "06889500-06890900": {
+    "file_sha256": ["04eacf0b998558900636a96539dda1bba49eece44dd9a202647c9c09d77c9908", "ba4a04390806a146fafb1cecc118b05ed22bdb136c2c272874211785d15e3028"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2037,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 3.2189901,
+      "logloss": 0.0015948931,
+      "brier": 2.8087572e-05,
+      "ece": 0.0015802602,
+      "ece_low": 0.0015802602
+     },
+     "continuation": {
+      "expected": 3.2189901,
+      "logloss": 0.0015948931,
+      "brier": 2.8087572e-05,
+      "ece": 0.0015802602,
+      "ece_low": 0.0015802602
+     }
+    }
+   },
+   "07147800-07145700": {
+    "file_sha256": ["6c464ad50e7d7d74fca3a53b6565cda133dad7fdc5fbabc78ba5e5e89c538f92", "40fe4c914453c1216393b24f7718608e546eb70e66d639f394f4d2d9cfffd456"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2072,
+     "observed": 8,
+     "changed": 8,
+     "all_signals": {
+      "expected": 5.8682498,
+      "logloss": 0.01607812,
+      "brier": 0.003550398,
+      "ece": 0.002660281,
+      "ece_low": 0.0034310636
+     },
+     "continuation": {
+      "expected": 8.7606288,
+      "logloss": 0.01568791,
+      "brier": 0.003432812,
+      "ece": 0.0023976638,
+      "ece_low": 0.0039985999
+     }
+    }
+   },
+   "07063000-07068000": {
+    "file_sha256": ["dd289d0ed3c7220b63ffbeb407b093d784c92a392216506e832e577f564c52b6", "d5cd5430df0edaa215283f30df4571b526fef3d6a0dd07236bafb3f5efd67bb4"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1675,
+     "observed": 21,
+     "changed": 21,
+     "all_signals": {
+      "expected": 16.665977,
+      "logloss": 0.04480586,
+      "brier": 0.009606155,
+      "ece": 0.0050407518,
+      "ece_low": 0.0061660022
+     },
+     "continuation": {
+      "expected": 20.72559,
+      "logloss": 0.044279798,
+      "brier": 0.0093367462,
+      "ece": 0.0051652953,
+      "ece_low": 0.0069994408
+     }
+    }
+   },
+   "08168500-08185000": {
+    "file_sha256": ["47c32c0dcf37823ada8792e69dacc5387afc360914d818774b7e9dd179b25862", "2f0f7a85795e9d74f561737a2c6ccfc8e0230c9d760636f485bc6d1155c5ac07"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2192,
+     "observed": 0,
+     "changed": 0,
+     "all_signals": {
+      "expected": 1.439673,
+      "logloss": 0.00065711525,
+      "brier": 6.5940557e-07,
+      "ece": 0.00065678514,
+      "ece_low": 0.00065678514
+     },
+     "continuation": {
+      "expected": 1.439673,
+      "logloss": 0.00065711525,
+      "brier": 6.5940557e-07,
+      "ece": 0.00065678514,
+      "ece_low": 0.00065678514
+     }
+    }
+   },
+   "08211520-08189700": {
+    "file_sha256": ["f4cfb7d871fd6c5ee8b9acef6f73094a06d09730738aaa9d7c4e8953abe026af", "2996feb851dc021a21a2176d638c2adbe905e405b2d6f42102091d7d29de2811"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2039,
+     "observed": 9,
+     "changed": 9,
+     "all_signals": {
+      "expected": 5.1150912,
+      "logloss": 0.019247777,
+      "brier": 0.0039103843,
+      "ece": 0.0029364837,
+      "ece_low": 0.0040948848
+     },
+     "continuation": {
+      "expected": 9.3380524,
+      "logloss": 0.018797447,
+      "brier": 0.0038867508,
+      "ece": 0.0030226523,
+      "ece_low": 0.0043737505
+     }
+    }
+   },
+   "09188500-09205000": {
+    "file_sha256": ["a1b05b485fee25efa19651fa34a0d9e1b9e6c2b6576d49bb91d4dad41572df30", "88233b64ac842b5d98f71d78f2657fc65666e2220ed2f62cbeb614bdac562f61"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2011,
+     "observed": 9,
+     "changed": 9,
+     "all_signals": {
+      "expected": 9.4601206,
+      "logloss": 0.012360216,
+      "brier": 0.0025797759,
+      "ece": 0.0039115459,
+      "ece_low": 0.0042663065
+     },
+     "continuation": {
+      "expected": 11.186199,
+      "logloss": 0.01035197,
+      "brier": 0.0018481849,
+      "ece": 0.0031647955,
+      "ece_low": 0.003407988
+     }
+    }
+   },
+   "09246200-09255000": {
+    "file_sha256": ["0cf81d487d1585e14eee625b12ce98559d0b90be62fb788bbdb41c52b1c4b716", "d158cbafe2f765d7d9eec9c61ed1c375e63d97bf96fb09a19be8f8c3f8e1c3d5"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2008,
+     "observed": 27,
+     "changed": 27,
+     "all_signals": {
+      "expected": 7.908253,
+      "logloss": 0.022925919,
+      "brier": 0.0085089274,
+      "ece": 0.011551343,
+      "ece_low": 0.011551343
+     },
+     "continuation": {
+      "expected": 18.567621,
+      "logloss": 0.0097001034,
+      "brier": 0.0026554072,
+      "ece": 0.0062428929,
+      "ece_low": 0.0062428929
+     }
+    }
+   },
+   "09386950-09386030": {
+    "file_sha256": ["32169818aa3ea1e35651379be2d78219c2ba4727c4fc22b955b2c1175315447f", "b8386d72ac6e605e3acd48d3768717e0bf201dbf604b8f77536718d17daf4f74"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2037,
+     "observed": 14,
+     "changed": 14,
+     "all_signals": {
+      "expected": 11.648007,
+      "logloss": 0.033004211,
+      "brier": 0.0073829621,
+      "ece": 0.010485578,
+      "ece_low": 0.010624881
+     },
+     "continuation": {
+      "expected": 19.301781,
+      "logloss": 0.023853269,
+      "brier": 0.004876005,
+      "ece": 0.0061331866,
+      "ece_low": 0.0063697528
+     }
+    }
+   },
+   "09426000-09424450": {
+    "file_sha256": ["313d3df3bf157deb287b95b57641ed7d4f610bba6e7d083b6ddeaf77eb57a485", "1667622cd9d55b29c53d3a2903324a117822b0d74f4e36026ba79a2952d84102"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2130,
+     "observed": 5,
+     "changed": 5,
+     "all_signals": {
+      "expected": 5.6271049,
+      "logloss": 0.0076787384,
+      "brier": 0.0018146321,
+      "ece": 0.00201545,
+      "ece_low": 0.00201545
+     },
+     "continuation": {
+      "expected": 7.7488503,
+      "logloss": 0.0069285764,
+      "brier": 0.001487249,
+      "ece": 0.00129054,
+      "ece_low": 0.00129054
+     }
+    }
+   },
+   "12409000-12404500": {
+    "file_sha256": ["1d4e66f2ddc0f4941d61628071f7100904615cf61f157003f8966db2b3a7b99b", "a4fd850facf221ffb6f7d400efc897eee190c1bdbcdca166d36f113917ff18ad"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2161,
+     "observed": 9,
+     "changed": 9,
+     "all_signals": {
+      "expected": 4.0411064,
+      "logloss": 0.0092566633,
+      "brier": 0.0029556496,
+      "ece": 0.004171247,
+      "ece_low": 0.0042008951
+     },
+     "continuation": {
+      "expected": 7.8947553,
+      "logloss": 0.0050872887,
+      "brier": 0.0011912893,
+      "ece": 0.0023879759,
+      "ece_low": 0.0024176239
+     }
+    }
+   },
+   "14377100-14361500": {
+    "file_sha256": ["b5ee848706871749e20d85570af29c9c1c9eeb085671060b8cf954bc48e757f3", "c354f5e33e755a05f0bfa72313441f5f84976c397ecf30c4c42128e528f61d55"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 1916,
+     "observed": 17,
+     "changed": 16,
+     "all_signals": {
+      "expected": 9.0295501,
+      "logloss": 0.033862205,
+      "brier": 0.0070584585,
+      "ece": 0.0064699221,
+      "ece_low": 0.0068345917
+     },
+     "continuation": {
+      "expected": 14.791582,
+      "logloss": 0.029832778,
+      "brier": 0.0054757108,
+      "ece": 0.0039580913,
+      "ece_low": 0.0037335497
+     }
+    }
+   },
+   "10259300-10254050": {
+    "file_sha256": ["27baba361bb2b1eac53e344dfc130867aa4d67b7518f04c05cf9d7e0d0543245", "2af6a733aca1b79ffe8c4e282fbe47bf2f1647f7ea7129e30139b05d226d50c3"],
+    "unresolved": 7,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2185,
+    "cold": {
+     "days": 1850,
+     "observed": 15,
+     "changed": 14,
+     "all_signals": {
+      "expected": 13.484565,
+      "logloss": 0.03622222,
+      "brier": 0.0068466403,
+      "ece": 0.0053429553,
+      "ece_low": 0.0063904705
+     },
+     "continuation": {
+      "expected": 18.836708,
+      "logloss": 0.035045229,
+      "brier": 0.006840592,
+      "ece": 0.0059831799,
+      "ece_low": 0.0070820341
+     }
+    }
+   },
+   "10265150-11264500": {
+    "file_sha256": ["4af52787f705fc1d6f74963aab1c7b84f6f9e6e0849cd428c96c9313b8eb4537", "7e65f269403134ba0558004e8340b818e5f79ff4169cbec11da7facf11651ef1"],
+    "unresolved": 0,
+    "abstained": 0,
+    "thin": 0,
+    "scored": 2192,
+    "cold": {
+     "days": 2070,
+     "observed": 43,
+     "changed": 43,
+     "all_signals": {
+      "expected": 8.6111095,
+      "logloss": 0.045224128,
+      "brier": 0.015552773,
+      "ece": 0.018533515,
+      "ece_low": 0.018564569
+     },
+     "continuation": {
+      "expected": 28.431336,
+      "logloss": 0.019929616,
+      "brier": 0.005473508,
+      "ece": 0.0089585265,
+      "ece_low": 0.0089895804
+     }
+    }
+   }
+  }
+ },
+ "checks": {
+  "logloss": true,
+  "brier": true,
+  "absolute_gap": true,
+  "weather": false
+ }
+}

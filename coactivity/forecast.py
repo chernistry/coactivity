@@ -140,8 +140,14 @@ def _forecast(
     descriptor,
     predict,
     operation="forecast_next",
+    width=None,
+    signals=False,
 ):
-    """Apply the same history, abstention and provenance rules to each estimator."""
+    """Apply the same history, abstention and provenance rules to each estimator.
+
+    With signals, predict receives both recorded signals instead of their joint
+    presence. A fitted estimator may also fix the window width it accepts.
+    """
     cutoff = utc_timestamp(as_of)
     run = coverage_run(
         episodes, actors=actors, namespace=namespace, access_tier=access_tier
@@ -149,7 +155,10 @@ def _forecast(
     ordered = sorted(run.episodes, key=lambda e: e.window)
     if len(ordered) != LENGTH:
         raise ContractError("expected_64_history_windows")
-    width = ordered[0].window[1] - ordered[0].window[0]
+    span = ordered[0].window[1] - ordered[0].window[0]
+    if width is not None and span != width:
+        raise ContractError("forecast_window_mismatch")
+    width = span
     last = ordered[0].window[0]
     values = []
     for episode in ordered:
@@ -174,7 +183,11 @@ def _forecast(
         reason = "insufficient_observation"
     elif not np.isfinite(x[-8:]).any():
         reason = "stale_history"
-    p = None if reason else float(predict(x[None, :])[0])
+    inputs = [x[None, :]]
+    if signals:
+        state = {"seen": 1.0, "absent": 0.0, "unknown": np.nan}
+        inputs = [np.array([[state[c.status] for c in side]]) for side in zip(*((e.a, e.b) for e in ordered))]
+    p = None if reason else float(predict(*inputs)[0])
     rate = None if reason else (k + 0.5) / (n + 1)
     if p is not None and not 0 <= p <= 1:
         raise ContractError("invalid_forecast_probability")

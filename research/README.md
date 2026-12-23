@@ -4,12 +4,45 @@
 signals will both occur in the next one? The output is a probability, with an
 explicit abstention when too little history is observed. It cannot identify a
 cause, a person or an intent. All experiments use synthetic processes or public
-weather measurements.
+weather and streamflow measurements.
 
 [Reproduction guide](../docs/pair-forecast.md) · [Aggregate results](metrics.json) ·
 [Experiments](../benchmarks/pair_forecast/)
 
-## Latest experiment
+## Latest experiments
+
+[Method search](method-search.md) · [Decision rules](validation-07.md)
+
+[Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
+selected rule lowered cold-month log loss on 25 new river pairs by 13.8%
+and changed no weather predictions. The 99% interval includes zero when
+resampling entire river regions. [Community recovery](community-selection.md)
+screened 20 alternatives. Consensus improved mean adjusted Rand index
+by 0.046 on 800 new synthetic graphs but split random graphs too.
+
+[How much history?](history-length.md) compares 1, 3, 5 and 10 years on
+48 weather stations, 18 river pairs and 960 synthetic streams. Recent
+joint history and shared seasonality helped. The network had no clear
+incremental advantage over recent-state features.
+
+[Do both signals help?](two-signals.md) tests 64 other weather stations,
+35 other pairs and 1,080 synthetic streams. The selection rule chose
+`all_signals`, a direct logistic model. The strongest evidence for improvement
+over the previous selection was on river pairs. The four-factor comparator
+had lower mean loss but did not displace the direct fit at the declared
+threshold. The next question is how to recognize groups that should not
+share a fit when observation gaps depend on the event.
+
+[Fit and use the model](../docs/pair-forecast.md#two-separately-observed-signals)
+· [Repeat both studies](history-replay.md)
+
+[A repeat after a quiet month](short-history.md) examines the case with
+one training year and no earlier joint events in the matching month.
+On 31 further river pairs the correction reduced log loss by 14.8%.
+It worsened both proper scores on 48 further weather stations, so it
+failed the prespecified cross-domain check. Onsets were unchanged.
+
+## The 0.6.0 reference
 
 [Training and calibrating a rare-event network](rare-events.md) compares
 a 701-parameter specialist against previous estimators and seasonal rates.

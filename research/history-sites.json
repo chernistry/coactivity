@@ -1,0 +1,2326 @@
+{
+ "salt": "coactivity-history-study-1",
+ "rule": {
+  "minimum_share": 0.9,
+  "weather": {
+   "quota": 12,
+   "km_apart": 150,
+   "highest_m": 1000,
+   "strata": {
+    "united_states": {
+     "prefix": [
+      "USW"
+     ],
+     "lat": [
+      25,
+      49
+     ],
+     "lon": [
+      -125,
+      -66
+     ],
+     "country": 12
+    },
+    "australia": {
+     "prefix": [
+      "ASN"
+     ],
+     "lat": [
+      -44,
+      -10
+     ],
+     "lon": [
+      112,
+      154
+     ],
+     "country": 12
+    },
+    "europe": {
+     "prefix": [
+      "AU",
+      "BE",
+      "DA",
+      "EI",
+      "EZ",
+      "FR",
+      "GM",
+      "HR",
+      "HU",
+      "IT",
+      "LO",
+      "LU",
+      "NL",
+      "PL",
+      "PO",
+      "RO",
+      "SI",
+      "SP",
+      "SZ",
+      "UK"
+     ],
+     "lat": [
+      36,
+      55
+     ],
+     "lon": [
+      -11,
+      30
+     ],
+     "country": 3
+    },
+    "canada": {
+     "prefix": [
+      "CA"
+     ],
+     "lat": [
+      42,
+      52
+     ],
+     "lon": [
+      -125,
+      -52
+     ],
+     "country": 12
+    }
+   }
+  },
+  "rivers": {
+   "area_sq_mi": [
+    50,
+    5000
+   ],
+   "pair_km": 150,
+   "development_km": 100
+  }
+ },
+ "catalogs": {
+  "ghcnd-inventory.txt": "6d5df5bb5c4f204591afa00e528df531f914fc48dff797c5540259c62801143c",
+  "ghcnd-stations.txt": "c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056",
+  "series_01.rdb": "3ae447feda0f6a481cc21116e8c27451524882becf5deafd4b9c3239ef1efc14",
+  "series_02.rdb": "4e7188b4daa1c1ee64d2b5668fc50f96934e7c3d2bd060b086751ff2be8474de",
+  "series_03.rdb": "5af9c335eb310abf7df6eaba0dd762c9f81f7a32527ddbec73aed112ad7d4f05",
+  "series_04.rdb": "e587ba209e3f0a11790685510107a97c837b38c29a1e4a5cb280dcc063af03dc",
+  "series_05.rdb": "cd4dc7b226e73ec6e0f6ad4f9f2e17c8749d25c4f8d07ce87bbb0d33d0cddffd",
+  "series_06.rdb": "673f0700368622e7ebf523724ea08e7ce2400bf6ef4abdca3a769026f551d479",
+  "series_07.rdb": "fe353318e23c492f1d483f7911bd13fbef7b67849d1f31f819b16bfceb4b8d2c",
+  "series_08.rdb": "f2e90e8a2ae9fce2107c151dd7f03864a21fa5c8f120fd241583a2feb13bb7cd",
+  "series_09.rdb": "d41d08b0970882dc595e99cf42c506788c4c2f6a04b23d0e7d4fbe9b1def8616",
+  "series_10.rdb": "6e915828ac2b275bead98dde358475322326f324c1697f18f853dad41ea9f265",
+  "series_11.rdb": "348294c3e305e8519ec8a4b5efac10b19519bf9618ba3944244c2f71ace72f47",
+  "series_12.rdb": "51898642895b14c137130362c5c0ed7db0bdec663e2b0eec429e3dbe0a00577c",
+  "series_13.rdb": "686d108b7531f927d9d33b62c26d8f234aa48fae7544307012b24f8833c32f94",
+  "series_14.rdb": "960f3fb6ee1815de73ba4d759a78412dda591b36465115af4b66ae1b68f9398f",
+  "series_15.rdb": "fdbc7673acca0c79ce1423110980297c57f893a7d0a372a1034ff66bbf15dd5e",
+  "series_16.rdb": "d6e5f96a4842ef3a7e899498de8cdd8e0972ff6b3e052c2f7b0b453c86fd235d",
+  "series_17.rdb": "31faf50205fabd09973b1169b4b920638970489e3ce36cef412f9fdb086a770e",
+  "series_18.rdb": "4b3076f6bf6492051c4fc8b8fae9a0acca15e36f905f44da955416a7203147ba",
+  "sites_01.rdb": "4ca6710c391abf040e80e81dc8086073afafe93612809afc8fa64d0d42e06e9e",
+  "sites_02.rdb": "2f1c842d35514064c86d90a518a2265e48faac39fed47d51d279364f8f9f746a",
+  "sites_03.rdb": "0b5577b1f093d1f10e4fdab544e03c8aca07ae429291fcecf22e1569a4144ee5",
+  "sites_04.rdb": "18bc8604f0ced8e0d779a9dbe0921381862294e972f3ac917780d973f6523a80",
+  "sites_05.rdb": "03a51f6ac8c78221c2a9d26a001b6e3f647b69950011d2932f92bf969dfa1c22",
+  "sites_06.rdb": "bb298b9cb0c0ec81799bbb53a6703abeac46a03d536799e8a60747327657ff7a",
+  "sites_07.rdb": "683c088398ecc7ab258489b05f3aeea01b22a7795d319c8b0f1e3a0f47543698",
+  "sites_08.rdb": "7894efb372092a105ebafb33842426a54fe325c361f270db5b40085de7954d1c",
+  "sites_09.rdb": "181e37c57691e57b632bcd524420cc5ddc52071ce51ef0f74865e93479a6cf85",
+  "sites_10.rdb": "c99706e501f9cbf4c1515399ee58f33c8a6c1a873ad0c2ced06977ce5aa358ed",
+  "sites_11.rdb": "1fdf383489a21d71c755231be4c91c384e57b00a76509da56aadfbfe87f926c1",
+  "sites_12.rdb": "9582bc9b36cfdc1adb8f12b2f9e4ff38794c38f8d3d5f932ad069250c5ca0504",
+  "sites_13.rdb": "460da27d20f86b973a01040a5093d37d86e097b5530cf3b234825edd120a6b83",
+  "sites_14.rdb": "6dbd93e6cdd531b34c1437f8f1ccad1b23ea3ead3158c15af498cffcbf926a65",
+  "sites_15.rdb": "3670e94d1e33678b342ad1c0d7868dff37d857cfafe32aff590bc9209347ddd2",
+  "sites_16.rdb": "c7db95411047b15b327c9459540d9a704845317d8838cfec449670bb8e5a706b",
+  "sites_17.rdb": "4f65981c52e631053167b6ecfd9f1833f765bbca2855b1a9e98e0db2b90bdbbd",
+  "sites_18.rdb": "0979f360811bf8aa4c26835804c0091f854eae14cc7323ed1b5146640236849d"
+ },
+ "weather": {
+  "united_states": {
+   "candidates": 690,
+   "chosen": [
+    "USW00024259",
+    "USW00013972",
+    "USW00093862",
+    "USW00093812",
+    "USW00093805",
+    "USW00023034",
+    "USW00053802",
+    "USW00094990",
+    "USW00094197",
+    "USW00003962",
+    "USW00053854",
+    "USW00014842"
+   ],
+   "log": [
+    {
+     "station": "USW00024259",
+     "status": "chosen",
+     "share": [
+      0.9946,
+      0.9831
+     ],
+     "file_sha256": "b60495b45ac40813df779b7637968c111e3ff9589f46903622cae113a277f8f5"
+    },
+    {
+     "station": "USW00023130",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00013972",
+     "status": "chosen",
+     "share": [
+      0.9981,
+      0.9986
+     ],
+     "file_sha256": "93388507968073eb008ed0b4513435d28e814da670d62dcbd85411d2fe41b8d0"
+    },
+    {
+     "station": "USW00003171",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00012885",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093862",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9986
+     ],
+     "file_sha256": "2e548e3f354740f5a46c95ff077e79c3c5b0cd1eca914d48db83869ce95a27fc"
+    },
+    {
+     "station": "USW00093985",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093812",
+     "status": "chosen",
+     "share": [
+      0.9987,
+      0.9767
+     ],
+     "file_sha256": "98a0da39ca05d01acb09571b8a08abe1e55982213c6f56cb334f96cc0da377ea"
+    },
+    {
+     "station": "USW00093805",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9995
+     ],
+     "file_sha256": "f515a406870d0e5e50508c6b61a1e0b307bd167d1b1337b4d5b907b2b109e6d1"
+    },
+    {
+     "station": "USW00023285",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00023034",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9991
+     ],
+     "file_sha256": "4874baccf3d8ffa3ef771f962a0263c52717d2f461bae28f5a4ef2ec5e521c5a"
+    },
+    {
+     "station": "USW00094276",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00053802",
+     "status": "chosen",
+     "share": [
+      0.9914,
+      0.974
+     ],
+     "file_sha256": "92d1079fdda6ae0657c9790c0a5080a3f0f8093e99b41a65f27fe81c087e7e29"
+    },
+    {
+     "station": "USW00014891",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00093721",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094990",
+     "status": "chosen",
+     "share": [
+      0.9898,
+      0.9749
+     ],
+     "file_sha256": "6332d058b384834b4f409a788a038b384bfbb37b1acdabaf8e51dd14df6c7291"
+    },
+    {
+     "station": "USW00014837",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00012819",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00012883",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00094197",
+     "status": "chosen",
+     "share": [
+      0.9973,
+      0.9977
+     ],
+     "file_sha256": "85a775be0b0b69a87e66bb6eacf70319c463cef80585452159933fcbd438bb77"
+    },
+    {
+     "station": "USW00003962",
+     "status": "chosen",
+     "share": [
+      0.9989,
+      0.9977
+     ],
+     "file_sha256": "c72db35b189fd5d3328a726f26c2aaad0fd30dbd15f72b24b7ea88718fdf15c4"
+    },
+    {
+     "station": "USW00053902",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00012882",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "USW00053854",
+     "status": "chosen",
+     "share": [
+      0.9868,
+      0.9804
+     ],
+     "file_sha256": "07d81fdee98ea553d66cd564af3e62915ccd31886460d3a1b8337c696dbf8305"
+    },
+    {
+     "station": "USW00014842",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9991
+     ],
+     "file_sha256": "50e510e05caf200b8da4ee057f57fa6373888f1457b9d8775c9652a75a4b23dc"
+    }
+   ]
+  },
+  "australia": {
+   "candidates": 452,
+   "chosen": [
+    "ASN00012038",
+    "ASN00009193",
+    "ASN00035065",
+    "ASN00091126",
+    "ASN00009965",
+    "ASN00010692",
+    "ASN00023878",
+    "ASN00039128",
+    "ASN00082039",
+    "ASN00035070",
+    "ASN00085279",
+    "ASN00018106"
+   ],
+   "log": [
+    {
+     "station": "ASN00012038",
+     "status": "chosen",
+     "share": [
+      0.9064,
+      0.9818
+     ],
+     "file_sha256": "8f9c29a24b0f388cf0335b848c941d78349a86154ba49a51863fe45ec610abbd"
+    },
+    {
+     "station": "ASN00009193",
+     "status": "chosen",
+     "share": [
+      0.9917,
+      0.9845
+     ],
+     "file_sha256": "d8cb97fd025087ac9bf1f4013b443aceddb7a103dd37050be61e1f0849a22fdd"
+    },
+    {
+     "station": "ASN00035065",
+     "status": "chosen",
+     "share": [
+      0.9508,
+      0.901
+     ],
+     "file_sha256": "e48b67b36850e4b87739ff55a570ba9bcc4119d23ff98206019f4462af393775"
+    },
+    {
+     "station": "ASN00019017",
+     "status": "incomplete",
+     "share": [
+      0.9526,
+      0.787
+     ]
+    },
+    {
+     "station": "ASN00091126",
+     "status": "chosen",
+     "share": [
+      0.9984,
+      0.9891
+     ],
+     "file_sha256": "fe9f862fc3ec8cd17a80539ef3992d8a9eb7127833fe9a5b06867c3e73b139c8"
+    },
+    {
+     "station": "ASN00009965",
+     "status": "chosen",
+     "share": [
+      0.9812,
+      0.9735
+     ],
+     "file_sha256": "aaa17e7f20f06faab5edee4c55dbc7b2b2a95ee77dbd03d638a7e77ae4cf4924"
+    },
+    {
+     "station": "ASN00009519",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "ASN00010692",
+     "status": "chosen",
+     "share": [
+      0.9416,
+      0.9694
+     ],
+     "file_sha256": "202073b02b28ab4fc9da31f3037090d21eb89bf4453196c742cfc7ac39b8c0f4"
+    },
+    {
+     "station": "ASN00023878",
+     "status": "chosen",
+     "share": [
+      0.9831,
+      0.9932
+     ],
+     "file_sha256": "790412f2b7d703957a04d530d4ceaebab5326691e98f652ae03dcecee794f44d"
+    },
+    {
+     "station": "ASN00039128",
+     "status": "chosen",
+     "share": [
+      0.9839,
+      0.9859
+     ],
+     "file_sha256": "8784ce1be50831912d6dd7b9dccce3f036f672127a935b4980a64d8931cb7198"
+    },
+    {
+     "station": "ASN00082039",
+     "status": "chosen",
+     "share": [
+      0.9833,
+      0.9872
+     ],
+     "file_sha256": "3c1ad9a5dd1a3793ed1c8b8e03b8e581bd23bcf98d460f733add2f7c0d05860f"
+    },
+    {
+     "station": "ASN00061288",
+     "status": "incomplete",
+     "share": [
+      0.4436,
+      0.3422
+     ]
+    },
+    {
+     "station": "ASN00035070",
+     "status": "chosen",
+     "share": [
+      0.9586,
+      0.9421
+     ],
+     "file_sha256": "d8dcdd1509e83fb2de9a42c278f969216cd35cb98e46caa27237b992802ff977"
+    },
+    {
+     "station": "ASN00085279",
+     "status": "chosen",
+     "share": [
+      0.9968,
+      0.9913
+     ],
+     "file_sha256": "0a0483de67a491d2b0b9f3aa8ffed3dd4ba956dccf90424e25a14842cf4240c7"
+    },
+    {
+     "station": "ASN00018106",
+     "status": "chosen",
+     "share": [
+      0.9898,
+      0.979
+     ],
+     "file_sha256": "20ed75a27819318762ae83da38eeec3f75121d82460df93c24332e023342e285"
+    }
+   ]
+  },
+  "europe": {
+   "candidates": 566,
+   "chosen": [
+    "GME00102404",
+    "GME00125446",
+    "FRE00106200",
+    "NLM00006260",
+    "GME00127498",
+    "FR000007510",
+    "ROE00108897",
+    "FRE00171632",
+    "SP000008416",
+    "SPE00119792",
+    "UKE00108854",
+    "SZ000008440"
+   ],
+   "log": [
+    {
+     "station": "GME00102404",
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": "2900e8dc66250112562754a10ab437581b69f299eb2cfc53489d141e6def1dbc"
+    },
+    {
+     "station": "GME00126430",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00125446",
+     "status": "chosen",
+     "share": [
+      0.9978,
+      0.9922
+     ],
+     "file_sha256": "bb33376e2b5a43ce022ab6e60ebee9bbcc700ead9a71151a007ea06ff6db4269"
+    },
+    {
+     "station": "FRE00106200",
+     "status": "chosen",
+     "share": [
+      0.9919,
+      0.9936
+     ],
+     "file_sha256": "8d28355e332c5d4a44c02f18cbb3c83c1e2d36c200d421889d485de819e8d49d"
+    },
+    {
+     "station": "GME00127618",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00102412",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "NLM00006260",
+     "status": "chosen",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": "67cc919a3d73faf269a563e3956a2655e79ee82bf8105b56a2b7c5603214d3e9"
+    },
+    {
+     "station": "GME00127498",
+     "status": "chosen",
+     "share": [
+      0.9997,
+      1.0
+     ],
+     "file_sha256": "98259a092b240c722ea53b3ad6284cf3aae95ba49969914a495aa57af62214ac"
+    },
+    {
+     "station": "GME00121750",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GM000004199",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122626",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UK000003377",
+     "status": "incomplete",
+     "share": [
+      0.9384,
+      0.8371
+     ]
+    },
+    {
+     "station": "GME00121018",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00123382",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122458",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00129574",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00121102",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00122362",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "FR000007510",
+     "status": "chosen",
+     "share": [
+      0.9952,
+      0.9973
+     ],
+     "file_sha256": "230ad8e8fb562d45086ce0f12264386994084e553b66e529eae4ff823e419d49"
+    },
+    {
+     "station": "ROE00108897",
+     "status": "chosen",
+     "share": [
+      1.0,
+      0.9836
+     ],
+     "file_sha256": "3b165d668a0941d52b276c096b8bb23d6ef845f5d42acb533e7611f08018e740"
+    },
+    {
+     "station": "GME00124318",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GMM00010161",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00111445",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "UKE00105869",
+     "status": "incomplete",
+     "share": [
+      0.8878,
+      0.9813
+     ]
+    },
+    {
+     "station": "FRE00171632",
+     "status": "chosen",
+     "share": [
+      0.9887,
+      0.9895
+     ],
+     "file_sha256": "bd27ecd56d0488586e7ec4f78568ce02f5907e46a136601306c7e5bdd6335851"
+    },
+    {
+     "station": "SP000008416",
+     "status": "chosen",
+     "share": [
+      0.9763,
+      0.9425
+     ],
+     "file_sha256": "80b0e6c300d39e8e3d566c5a4a735f6139a54a614f57508ea944734e302e4bf0"
+    },
+    {
+     "station": "GME00128350",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00128362",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SPE00119792",
+     "status": "chosen",
+     "share": [
+      0.9414,
+      0.9256
+     ],
+     "file_sha256": "c6c912e87aeddb6abea412051ba10b3ccd548b896535664998b02b288e8bbb1c"
+    },
+    {
+     "station": "EIE00107808",
+     "status": "incomplete",
+     "share": [
+      0.6863,
+      0.9557
+     ]
+    },
+    {
+     "station": "UKE00108854",
+     "status": "chosen",
+     "share": [
+      0.9841,
+      0.9799
+     ],
+     "file_sha256": "ac5f42f90bf15b84cd9c9f8832258a7f1c9a1f794264357ec07501e9cbd8c984"
+    },
+    {
+     "station": "GME00121258",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "GME00126562",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "SZ000008440",
+     "status": "chosen",
+     "share": [
+      0.9935,
+      0.9986
+     ],
+     "file_sha256": "c2a75c95fd1b5798778ab441857129865d41cc7b227b94fc129c3a6a38169693"
+    }
+   ]
+  },
+  "canada": {
+   "candidates": 255,
+   "chosen": [
+    "CAN01105192",
+    "CAN0301B460",
+    "CAN0501A7AR",
+    "CAN06131983",
+    "CAN03035340",
+    "CAN04022359",
+    "CAN04016699",
+    "CAN05031320",
+    "CAN07055422",
+    "CAN0114B1F0",
+    "CAN08206240",
+    "CAN06105976"
+   ],
+   "log": [
+    {
+     "station": "CAN07044328",
+     "status": "incomplete",
+     "share": [
+      0.3134,
+      0.9818
+     ]
+    },
+    {
+     "station": "CAN01105192",
+     "status": "chosen",
+     "share": [
+      0.9919,
+      0.9959
+     ],
+     "file_sha256": "d467c2a75741def4eea4fdab18d024f6d8f453f5765ff146f78beaa192c985c1"
+    },
+    {
+     "station": "CAN0301B460",
+     "status": "chosen",
+     "share": [
+      0.9104,
+      0.9795
+     ],
+     "file_sha256": "9597902dd00a2c5061010d0a167fe8a9942d58ca20644a400ffb17ee11f9870e"
+    },
+    {
+     "station": "CAN0501A7AR",
+     "status": "chosen",
+     "share": [
+      0.9516,
+      0.9868
+     ],
+     "file_sha256": "db9ac46de0be0835ad6755f243e5cd621a1fa597c0b8efe86e1d71d5caea1138"
+    },
+    {
+     "station": "CAN06131983",
+     "status": "chosen",
+     "share": [
+      0.9457,
+      0.984
+     ],
+     "file_sha256": "e02f5a0115832fba18603285ee8851f68ae2e98695c54a307a5ccb4c329f7b84"
+    },
+    {
+     "station": "CAN01101708",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06103024",
+     "status": "incomplete",
+     "share": [
+      0.0003,
+      0.3463
+     ]
+    },
+    {
+     "station": "CAN08202592",
+     "status": "incomplete",
+     "share": [
+      0.887,
+      0.9635
+     ]
+    },
+    {
+     "station": "CAN01045100",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN03035340",
+     "status": "chosen",
+     "share": [
+      0.997,
+      0.9991
+     ],
+     "file_sha256": "5f631ddcecac6a195f3256082ae6d1aa994f34438e6f61ad802e4dba4ad5204a"
+    },
+    {
+     "station": "CAN06151689",
+     "status": "incomplete",
+     "share": [
+      0.4557,
+      0.458
+     ]
+    },
+    {
+     "station": "CAN04022359",
+     "status": "chosen",
+     "share": [
+      0.9782,
+      0.9804
+     ],
+     "file_sha256": "42da4d1e8806719b595bf3de1de5fbe1890c940b27343c1da7017d7f915a1d16"
+    },
+    {
+     "station": "CAN03030768",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01018611",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0704S001",
+     "status": "incomplete",
+     "share": [
+      0.8999,
+      0.8531
+     ]
+    },
+    {
+     "station": "CAN01086082",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN04016699",
+     "status": "chosen",
+     "share": [
+      0.9825,
+      0.979
+     ],
+     "file_sha256": "b2034c02e2166037e34a40cf7830eae25378f74eaee5ca556ef07e254a1dca3d"
+    },
+    {
+     "station": "CAN06137362",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0701Q004",
+     "status": "incomplete",
+     "share": [
+      0.8889,
+      0.7523
+     ]
+    },
+    {
+     "station": "CAN03036360",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01017101",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0112FN0M",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN05031320",
+     "status": "chosen",
+     "share": [
+      0.965,
+      0.9941
+     ],
+     "file_sha256": "1a25841554995b9609a911160f17e8e56864d6ffe54df9eebb1391babd781511"
+    },
+    {
+     "station": "CAN07055422",
+     "status": "chosen",
+     "share": [
+      0.9645,
+      0.9749
+     ],
+     "file_sha256": "b6faaac5eb2468431320c94571dfd2f6abf2f03bd75a0366fa8a3874670acf04"
+    },
+    {
+     "station": "CAN04024714",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN01020590",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0114B1F0",
+     "status": "chosen",
+     "share": [
+      0.9537,
+      0.99
+     ],
+     "file_sha256": "83e390e738a42c0911bc2c206bf01566a4a92d508e6968713408a2119f755bd9"
+    },
+    {
+     "station": "CAN06142803",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN0704Q003",
+     "status": "incomplete",
+     "share": [
+      0.4853,
+      0.3166
+     ]
+    },
+    {
+     "station": "CAN06036904",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08103050",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN06115811",
+     "status": "incomplete",
+     "share": [
+      0.5537,
+      0.9922
+     ]
+    },
+    {
+     "station": "CAN04020286",
+     "status": "near_or_country_full"
+    },
+    {
+     "station": "CAN08206240",
+     "status": "chosen",
+     "share": [
+      0.9502,
+      0.9612
+     ],
+     "file_sha256": "5bef836da8b6634d49782af5a64c9f9de1a1a88f3b568d7116088d23cc9f73bd"
+    },
+    {
+     "station": "CAN05040681",
+     "status": "incomplete",
+     "share": [
+      0.8999,
+      0.9877
+     ]
+    },
+    {
+     "station": "CAN06105976",
+     "status": "chosen",
+     "share": [
+      0.9946,
+      0.9521
+     ],
+     "file_sha256": "3cfab107db67eea902aa30b01dd09132a519c7b8115b7249a6636a1fb50b7d5c"
+    }
+   ]
+  }
+ },
+ "rivers": {
+  "01": {
+   "candidates": 100,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "01073500",
+      "01092000"
+     ],
+     "km": 44.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "e064356c428ef2eef580a7d3ce66e31755ad46c75c37c3a18f4099d44b449ab1",
+      "64977f1d5228a208e25975fe26a88c9864150a88f922c54dfb4fc9e875489adc"
+     ]
+    },
+    "development": {
+     "pair": [
+      "01117500",
+      "01118000"
+     ],
+     "km": 6.6,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d57391fe2a6bd286108bc11fb8e7b8b846171cb0042962b1553f9874a513befd",
+      "597b67f361b7997fbe00260d393e996ee3aaa37ff391e00fd79fe61d45820fcc"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "01073500",
+      "01092000"
+     ],
+     "km": 44.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "e064356c428ef2eef580a7d3ce66e31755ad46c75c37c3a18f4099d44b449ab1",
+      "64977f1d5228a208e25975fe26a88c9864150a88f922c54dfb4fc9e875489adc"
+     ]
+    },
+    {
+     "pair": [
+      "01078000",
+      "01081000"
+     ],
+     "status": "near_confirmation"
+    },
+    {
+     "pair": [
+      "01117500",
+      "01118000"
+     ],
+     "km": 6.6,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d57391fe2a6bd286108bc11fb8e7b8b846171cb0042962b1553f9874a513befd",
+      "597b67f361b7997fbe00260d393e996ee3aaa37ff391e00fd79fe61d45820fcc"
+     ]
+    }
+   ]
+  },
+  "02": {
+   "candidates": 254,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "01543000",
+      "01545000"
+     ],
+     "km": 28.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "b3c0ee3cb1520a086a011271b3423f973b9a552b44f9a4abfef75554d7497383",
+      "67cf7964c0641ea1dcd03c9e67a4e449c2eb4aa2890bb9fcbd10588718387276"
+     ]
+    },
+    "development": {
+     "pair": [
+      "01362200",
+      "01349705"
+     ],
+     "km": 13.5,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "b8899654caa85c70615d2b17f0747b48d03b54f420d0374795dd9f15444ea624",
+      "9d3511b5e985f773ee1da11c1f566f1be3f9d32e45682438951ad69bf78f78ba"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "01543000",
+      "01545000"
+     ],
+     "km": 28.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "b3c0ee3cb1520a086a011271b3423f973b9a552b44f9a4abfef75554d7497383",
+      "67cf7964c0641ea1dcd03c9e67a4e449c2eb4aa2890bb9fcbd10588718387276"
+     ]
+    },
+    {
+     "pair": [
+      "01362200",
+      "01349705"
+     ],
+     "km": 13.5,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "b8899654caa85c70615d2b17f0747b48d03b54f420d0374795dd9f15444ea624",
+      "9d3511b5e985f773ee1da11c1f566f1be3f9d32e45682438951ad69bf78f78ba"
+     ]
+    }
+   ]
+  },
+  "03": {
+   "candidates": 314,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "02266300",
+      "02236500"
+     ],
+     "km": 20.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8c5a568a7d1b1f92c21a0651129f8d67e3b767aa13a2b3b2d7360d0921e62bba",
+      "0abe82ceb58e96f8b6e2d9ed8255fe32eebf9aa51065e2578d5418925a6cefe1"
+     ]
+    },
+    "development": {
+     "pair": [
+      "02467500",
+      "02448900"
+     ],
+     "km": 28.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "5454b54c11d3e514a036c8862746240324cd9ade7ef18715c12e47a9ff39469f",
+      "2d2af7b1d77054b26264a9df865c09073fd341904d90266af8cae963b9c78f4d"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "02266300",
+      "02236500"
+     ],
+     "km": 20.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8c5a568a7d1b1f92c21a0651129f8d67e3b767aa13a2b3b2d7360d0921e62bba",
+      "0abe82ceb58e96f8b6e2d9ed8255fe32eebf9aa51065e2578d5418925a6cefe1"
+     ]
+    },
+    {
+     "pair": [
+      "02467500",
+      "02448900"
+     ],
+     "km": 28.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "5454b54c11d3e514a036c8862746240324cd9ade7ef18715c12e47a9ff39469f",
+      "2d2af7b1d77054b26264a9df865c09073fd341904d90266af8cae963b9c78f4d"
+     ]
+    }
+   ]
+  },
+  "04": {
+   "candidates": 160,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "04105000",
+      "04096405"
+     ],
+     "km": 26.1,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "adb017fd493356a281ddd53d4e20a6cb5abe3876d2da3363285da5d64506c8b3",
+      "71418313f5d5e49beea45b5d76dffbaa8a6e0d23c89b1b8274483c1935eaf9ed"
+     ]
+    },
+    "development": {
+     "pair": [
+      "04025500",
+      "04015330"
+     ],
+     "km": 48.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "5c750ac08efccd02a5dc0cf1f4c459afeceee351b6ce92c42efbc04c03647d09",
+      "a80c10cece10027db641eec5833c91207d070585bb2cb18adfb2303b7205913f"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "04105000",
+      "04096405"
+     ],
+     "km": 26.1,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "adb017fd493356a281ddd53d4e20a6cb5abe3876d2da3363285da5d64506c8b3",
+      "71418313f5d5e49beea45b5d76dffbaa8a6e0d23c89b1b8274483c1935eaf9ed"
+     ]
+    },
+    {
+     "pair": [
+      "04025500",
+      "04015330"
+     ],
+     "km": 48.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "5c750ac08efccd02a5dc0cf1f4c459afeceee351b6ce92c42efbc04c03647d09",
+      "a80c10cece10027db641eec5833c91207d070585bb2cb18adfb2303b7205913f"
+     ]
+    }
+   ]
+  },
+  "05": {
+   "candidates": 209,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "03180500",
+      "03051000"
+     ],
+     "km": 54.7,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "a752d00012cfa16f0b0a237fbaabe0b6ab8ea44707126bbe842f2e082f3d35c4",
+      "58823778db5f6d5cf5fc60b22539047e2d53f3b1e3d6fdd2ea95fd4d1adacf96"
+     ]
+    },
+    "development": {
+     "pair": [
+      "03295890",
+      "03300400"
+     ],
+     "km": 23.0,
+     "status": "development",
+     "share": [
+      1.0,
+      0.9997
+     ],
+     "file_sha256": [
+      "b9a208c1f6e1ef34f0b1ed28c0e008b8cc68af204d7b17fdca47ff052627f720",
+      "adf4622244efb937a4bb65648cdffaf8c33c34c8b35994711a000b15671fbc3e"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "03180500",
+      "03051000"
+     ],
+     "km": 54.7,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "a752d00012cfa16f0b0a237fbaabe0b6ab8ea44707126bbe842f2e082f3d35c4",
+      "58823778db5f6d5cf5fc60b22539047e2d53f3b1e3d6fdd2ea95fd4d1adacf96"
+     ]
+    },
+    {
+     "pair": [
+      "03295890",
+      "03300400"
+     ],
+     "km": 23.0,
+     "status": "development",
+     "share": [
+      1.0,
+      0.9997
+     ],
+     "file_sha256": [
+      "b9a208c1f6e1ef34f0b1ed28c0e008b8cc68af204d7b17fdca47ff052627f720",
+      "adf4622244efb937a4bb65648cdffaf8c33c34c8b35994711a000b15671fbc3e"
+     ]
+    }
+   ]
+  },
+  "06": {
+   "candidates": 31,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "03451500",
+      "03456991"
+     ],
+     "km": 26.3,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "aa24faf29a475987478e303afd11f706f76f7893f0c243e2d472326ce07fc1d2",
+      "d310914054b42c8e2a093d9b5f4374c8fb8320edf4b6f643ceb35c700f18c7f9"
+     ]
+    },
+    "development": {
+     "pair": [
+      "03473000",
+      "03524000"
+     ],
+     "km": 42.8,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ff9a4bd6ce28055b0f522b717d91985eaa7a4529d241da14319d368731c7cc1e",
+      "8a4f185ac482664fe6a4453f30ab2e98d7c14493d12e3a5228da5bfb493eeddb"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "03451500",
+      "03456991"
+     ],
+     "km": 26.3,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "aa24faf29a475987478e303afd11f706f76f7893f0c243e2d472326ce07fc1d2",
+      "d310914054b42c8e2a093d9b5f4374c8fb8320edf4b6f643ceb35c700f18c7f9"
+     ]
+    },
+    {
+     "pair": [
+      "03473000",
+      "03524000"
+     ],
+     "km": 42.8,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "ff9a4bd6ce28055b0f522b717d91985eaa7a4529d241da14319d368731c7cc1e",
+      "8a4f185ac482664fe6a4453f30ab2e98d7c14493d12e3a5228da5bfb493eeddb"
+     ]
+    }
+   ]
+  },
+  "07": {
+   "candidates": 193,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "05413500",
+      "05412400"
+     ],
+     "km": 45.1,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      0.9859
+     ],
+     "file_sha256": [
+      "2b59df90544f71ac15c13ffe8ab043872963620631ac44f062f1fd8b515db1dd",
+      "fe81ca00a7e9df6f64022b739db0e22de68d36cfccae51bee5d0f76f97830970"
+     ]
+    },
+    "development": {
+     "pair": [
+      "05517000",
+      "05522500"
+     ],
+     "km": 59.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4e315b40144039a3115e9521137dff1cecb5dbdf315fa2a967f9acfa61df07d3",
+      "4468b6cf241ce42d234c51a72b5941e790b9c46da05ffd71440eb22f6712cc06"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "05413500",
+      "05412400"
+     ],
+     "km": 45.1,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      0.9859
+     ],
+     "file_sha256": [
+      "2b59df90544f71ac15c13ffe8ab043872963620631ac44f062f1fd8b515db1dd",
+      "fe81ca00a7e9df6f64022b739db0e22de68d36cfccae51bee5d0f76f97830970"
+     ]
+    },
+    {
+     "pair": [
+      "05419000",
+      "05418500"
+     ],
+     "status": "near_confirmation"
+    },
+    {
+     "pair": [
+      "05517000",
+      "05522500"
+     ],
+     "km": 59.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4e315b40144039a3115e9521137dff1cecb5dbdf315fa2a967f9acfa61df07d3",
+      "4468b6cf241ce42d234c51a72b5941e790b9c46da05ffd71440eb22f6712cc06"
+     ]
+    }
+   ]
+  },
+  "08": {
+   "candidates": 45,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "07375280",
+      "07377000"
+     ],
+     "km": 39.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "054847720589ea8e38690ae14c0392a3131e5a6bc8a30882912c08c61a683443",
+      "be61e9f08ac4b5db3cef8281fa5b9d050e37520a2eacde68d7ca5820d17aaf2b"
+     ]
+    },
+    "development": {
+     "pair": [
+      "07363400",
+      "07359002"
+     ],
+     "km": 52.4,
+     "status": "development",
+     "share": [
+      0.9228,
+      1.0
+     ],
+     "file_sha256": [
+      "16ddbadc732971325b91b57848b18e2e21086a0f4acc74418ea46e46fe634b2f",
+      "156dac38e8f0bc5e7002538b9b5dba14e82482abc6523a2bf725a28265821a6d"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "07375280",
+      "07377000"
+     ],
+     "km": 39.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      0.9997,
+      1.0
+     ],
+     "file_sha256": [
+      "054847720589ea8e38690ae14c0392a3131e5a6bc8a30882912c08c61a683443",
+      "be61e9f08ac4b5db3cef8281fa5b9d050e37520a2eacde68d7ca5820d17aaf2b"
+     ]
+    },
+    {
+     "pair": [
+      "07363400",
+      "07359002"
+     ],
+     "km": 52.4,
+     "status": "development",
+     "share": [
+      0.9228,
+      1.0
+     ],
+     "file_sha256": [
+      "16ddbadc732971325b91b57848b18e2e21086a0f4acc74418ea46e46fe634b2f",
+      "156dac38e8f0bc5e7002538b9b5dba14e82482abc6523a2bf725a28265821a6d"
+     ]
+    }
+   ]
+  },
+  "09": {
+   "candidates": 30,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "05059700",
+      "05058700"
+     ],
+     "km": 21.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "83b3938d490afb48072365416efd2232ee4cfbb1c8177e7106aa06d9dd138118",
+      "f27c3e938a26431a1fd68c63b085acb5246c4da40880e5161d6e8dbbb076f666"
+     ]
+    },
+    "development": {
+     "pair": [
+      "05050000",
+      "05046000"
+     ],
+     "km": 49.3,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d0bec2865484464877d40b4237f3b3f6f699bc973af2bf599dfbf19d8c7357c5",
+      "6dab47744a3628ba6e3f2e2001cc819b1fa30629570508bdf0f33e12011684e3"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "05059700",
+      "05058700"
+     ],
+     "km": 21.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "83b3938d490afb48072365416efd2232ee4cfbb1c8177e7106aa06d9dd138118",
+      "f27c3e938a26431a1fd68c63b085acb5246c4da40880e5161d6e8dbbb076f666"
+     ]
+    },
+    {
+     "pair": [
+      "05051300",
+      "05046000"
+     ],
+     "status": "near_confirmation"
+    },
+    {
+     "pair": [
+      "05050000",
+      "05046000"
+     ],
+     "km": 49.3,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "d0bec2865484464877d40b4237f3b3f6f699bc973af2bf599dfbf19d8c7357c5",
+      "6dab47744a3628ba6e3f2e2001cc819b1fa30629570508bdf0f33e12011684e3"
+     ]
+    }
+   ]
+  },
+  "10": {
+   "candidates": 225,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "06718550",
+      "06710385"
+     ],
+     "km": 13.9,
+     "status": "confirmation",
+     "share": [
+      0.9997,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "7717b3c9632bf83e4c86f1a4a08dcf8932247025fe13ab3f6ce626d9581859d0",
+      "3525c9e68d33ce3f21a6e883a01de34ca36301623a1d3404c581d4f2d3b9cd64"
+     ]
+    },
+    "development": {
+     "pair": [
+      "06808500",
+      "06806500"
+     ],
+     "km": 29.1,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9c7e335c2cc45e5834e5aa67ec02144207fdd3b4bc0a184bff6dbc13f9ae23de",
+      "180d524fff3b3dfc254d06124e66a396c16520b4c7b5661c3e0a1224a63c5d61"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "06718550",
+      "06710385"
+     ],
+     "km": 13.9,
+     "status": "confirmation",
+     "share": [
+      0.9997,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "7717b3c9632bf83e4c86f1a4a08dcf8932247025fe13ab3f6ce626d9581859d0",
+      "3525c9e68d33ce3f21a6e883a01de34ca36301623a1d3404c581d4f2d3b9cd64"
+     ]
+    },
+    {
+     "pair": [
+      "06808500",
+      "06806500"
+     ],
+     "km": 29.1,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9c7e335c2cc45e5834e5aa67ec02144207fdd3b4bc0a184bff6dbc13f9ae23de",
+      "180d524fff3b3dfc254d06124e66a396c16520b4c7b5661c3e0a1224a63c5d61"
+     ]
+    }
+   ]
+  },
+  "11": {
+   "candidates": 149,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "07197000",
+      "07249800"
+     ],
+     "km": 48.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      0.9932
+     ],
+     "file_sha256": [
+      "127eaf04f8efea10b81821592f1e17af5d51ece3625dd50455fda0bbcd4386ce",
+      "01ec6dba09067a71f6a67c59936dfadf2eb662edb56f49912ae7c6e0c9c60b20"
+     ]
+    },
+    "development": {
+     "pair": [
+      "07312500",
+      "07314900"
+     ],
+     "km": 28.6,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "7180e3b6190587ce311494dd6851bbee8fd4620f7872c3847ed8c843d95f9b77",
+      "116edb007f91f3712c08b617d8acd738b2312cc869f99e038c13da70271c1c52"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "07197000",
+      "07249800"
+     ],
+     "km": 48.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      0.9932
+     ],
+     "file_sha256": [
+      "127eaf04f8efea10b81821592f1e17af5d51ece3625dd50455fda0bbcd4386ce",
+      "01ec6dba09067a71f6a67c59936dfadf2eb662edb56f49912ae7c6e0c9c60b20"
+     ]
+    },
+    {
+     "pair": [
+      "07227100",
+      "07226500"
+     ],
+     "km": 16.2,
+     "status": "incomplete",
+     "share": [
+      1.0,
+      0.8557
+     ]
+    },
+    {
+     "pair": [
+      "07312500",
+      "07314900"
+     ],
+     "km": 28.6,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "7180e3b6190587ce311494dd6851bbee8fd4620f7872c3847ed8c843d95f9b77",
+      "116edb007f91f3712c08b617d8acd738b2312cc869f99e038c13da70271c1c52"
+     ]
+    }
+   ]
+  },
+  "12": {
+   "candidates": 135,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "08086212",
+      "08085500"
+     ],
+     "km": 23.3,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8adc2d200330d2d3b7a47459baaeb6496ef07123d99a3c6e9914dc0a0e1a3edc",
+      "5e3febdca802e23e68fb86c859a387672f70e70ad852844758dfdaa53c6e0302"
+     ]
+    },
+    "development": {
+     "pair": [
+      "08017300",
+      "08061540"
+     ],
+     "km": 34.4,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "27771575c2f672ee863e7bf7f84902f47924f6e94752db1383d494c2d3a7b330",
+      "eb3960b90f76816b8c40ee49641da198ac8f88c8bcd074abaec77ca3ffaf1902"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "08019500",
+      "08017410"
+     ],
+     "km": 80.7,
+     "status": "incomplete",
+     "share": [
+      0.8253,
+      0.9997,
+      1.0
+     ]
+    },
+    {
+     "pair": [
+      "08086212",
+      "08085500"
+     ],
+     "km": 23.3,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "8adc2d200330d2d3b7a47459baaeb6496ef07123d99a3c6e9914dc0a0e1a3edc",
+      "5e3febdca802e23e68fb86c859a387672f70e70ad852844758dfdaa53c6e0302"
+     ]
+    },
+    {
+     "pair": [
+      "08017300",
+      "08061540"
+     ],
+     "km": 34.4,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "27771575c2f672ee863e7bf7f84902f47924f6e94752db1383d494c2d3a7b330",
+      "eb3960b90f76816b8c40ee49641da198ac8f88c8bcd074abaec77ca3ffaf1902"
+     ]
+    }
+   ]
+  },
+  "13": {
+   "candidates": 29,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "08289000",
+      "08276300"
+     ],
+     "km": 33.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f1a3a1bc8d1013d96ff675b1ad1e1d370df911dc8b96f7c3bfecfe18f8ba3c14",
+      "2491755d77f08a49c826c89a72f390aa08aabe176878a2a1307ac1be35d327f7"
+     ]
+    },
+    "development": {
+     "pair": [
+      "08405150",
+      "08398500"
+     ],
+     "km": 41.6,
+     "status": "development",
+     "share": [
+      0.9737,
+      1.0
+     ],
+     "file_sha256": [
+      "2a1cba3f824b7d28840962b0bb1b637cd815c87f23b4df6f627104dbe484d849",
+      "0073a61c0699ad26d84ec62412e32bdf54b42642fc0a11c8522de92c3c5a786f"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "08289000",
+      "08276300"
+     ],
+     "km": 33.9,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "f1a3a1bc8d1013d96ff675b1ad1e1d370df911dc8b96f7c3bfecfe18f8ba3c14",
+      "2491755d77f08a49c826c89a72f390aa08aabe176878a2a1307ac1be35d327f7"
+     ]
+    },
+    {
+     "pair": [
+      "08405150",
+      "08398500"
+     ],
+     "km": 41.6,
+     "status": "development",
+     "share": [
+      0.9737,
+      1.0
+     ],
+     "file_sha256": [
+      "2a1cba3f824b7d28840962b0bb1b637cd815c87f23b4df6f627104dbe484d849",
+      "0073a61c0699ad26d84ec62412e32bdf54b42642fc0a11c8522de92c3c5a786f"
+     ]
+    }
+   ]
+  },
+  "14": {
+   "candidates": 90,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "09081600",
+      "09132500"
+     ],
+     "km": 38.5,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "11b416be8ed7ffe9e0bdc85b04030a5a6c86eeba14f083fa71fd79a082d78eae",
+      "f5a6c3bd002c8980d5e7cc851814fe6eabe265a5794a2ad0477f62806a5d8bd5"
+     ]
+    },
+    "development": {
+     "pair": [
+      "09036000",
+      "09050700"
+     ],
+     "km": 23.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9991d8cba529bcfa2689e0099f10cd15dff30bb2e2662b5b14998d980a03e50f",
+      "1ced9b4a527d28a30c78b6f13715a727a77b52c9a89449f5fe97f8b62c3ae073"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "09081600",
+      "09132500"
+     ],
+     "km": 38.5,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "11b416be8ed7ffe9e0bdc85b04030a5a6c86eeba14f083fa71fd79a082d78eae",
+      "f5a6c3bd002c8980d5e7cc851814fe6eabe265a5794a2ad0477f62806a5d8bd5"
+     ]
+    },
+    {
+     "pair": [
+      "09036000",
+      "09050700"
+     ],
+     "km": 23.2,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "9991d8cba529bcfa2689e0099f10cd15dff30bb2e2662b5b14998d980a03e50f",
+      "1ced9b4a527d28a30c78b6f13715a727a77b52c9a89449f5fe97f8b62c3ae073"
+     ]
+    }
+   ]
+  },
+  "15": {
+   "candidates": 49,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "09430600",
+      "09444000"
+     ],
+     "km": 23.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "883162a389d706bf4fb3fee5844cf4403b91b8e35754c9c66e7f3ff7fb5627bb",
+      "0dfb5caa31bcdb2355f2fd2a52e73f2947995a416c4ae7fb94ebc003f87d7666"
+     ]
+    },
+    "development": {
+     "pair": [
+      "09404222",
+      "09404208"
+     ],
+     "km": 26.2,
+     "status": "development",
+     "share": [
+      1.0,
+      0.9992
+     ],
+     "file_sha256": [
+      "5ece7f90d1eb4184a7a5fb13675b078cff44e1e0e7df7eaa45e231604e463099",
+      "68c414687fe2078dbafbbd21a0e945cc9fef291d7649c2d5925887fc4f494fbe"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "09430600",
+      "09444000"
+     ],
+     "km": 23.2,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "883162a389d706bf4fb3fee5844cf4403b91b8e35754c9c66e7f3ff7fb5627bb",
+      "0dfb5caa31bcdb2355f2fd2a52e73f2947995a416c4ae7fb94ebc003f87d7666"
+     ]
+    },
+    {
+     "pair": [
+      "09404222",
+      "09404208"
+     ],
+     "km": 26.2,
+     "status": "development",
+     "share": [
+      1.0,
+      0.9992
+     ],
+     "file_sha256": [
+      "5ece7f90d1eb4184a7a5fb13675b078cff44e1e0e7df7eaa45e231604e463099",
+      "68c414687fe2078dbafbbd21a0e945cc9fef291d7649c2d5925887fc4f494fbe"
+     ]
+    }
+   ]
+  },
+  "16": {
+   "candidates": 56,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "10020300",
+      "10137500"
+     ],
+     "km": 61.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4abeba3088dd40528af2cf129e00ab73640c9e2b212f5ae8389a6194852388da",
+      "ba9889b0e97e0a489a9823ce19b2b2c9e056c0c135f5646377380170f782cd58"
+     ]
+    },
+    "development": {
+     "pair": [
+      "10319900",
+      "10321000"
+     ],
+     "km": 26.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "14652b157cf5f71f7ae5cc4b7b578e69224e3e7c6aa1159d7f30eb389b2ebb93",
+      "1a5122c8167d6569b67376fc1de65906480bdf7d1292e01b9beb9e2c249d2389"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "10020300",
+      "10137500"
+     ],
+     "km": 61.0,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "4abeba3088dd40528af2cf129e00ab73640c9e2b212f5ae8389a6194852388da",
+      "ba9889b0e97e0a489a9823ce19b2b2c9e056c0c135f5646377380170f782cd58"
+     ]
+    },
+    {
+     "pair": [
+      "10130500",
+      "10134500"
+     ],
+     "status": "near_confirmation"
+    },
+    {
+     "pair": [
+      "10154200",
+      "10128500"
+     ],
+     "status": "near_confirmation"
+    },
+    {
+     "pair": [
+      "10319900",
+      "10321000"
+     ],
+     "km": 26.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "14652b157cf5f71f7ae5cc4b7b578e69224e3e7c6aa1159d7f30eb389b2ebb93",
+      "1a5122c8167d6569b67376fc1de65906480bdf7d1292e01b9beb9e2c249d2389"
+     ]
+    }
+   ]
+  },
+  "17": {
+   "candidates": 208,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "12447383",
+      "12175500"
+     ],
+     "km": 51.7,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "89693e77e79ea14cb5ed846c76df3027b980ad533e297bf889d0cf3f635b76f5",
+      "1e665c26a30a2f3b7c3936a504932253e9e732a9615af1cb00872e48d9be4b72"
+     ]
+    },
+    "development": {
+     "pair": [
+      "14222500",
+      "14211550"
+     ],
+     "km": 44.8,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "0a2c1ee81db43ebca0662e8620526a805342f1d5da2bb4da69a9974e85079cb0",
+      "bf3a2a2887cc9e28dea7b30ce89bf1d800560ba85c8beefe54d2a46c4188226f"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "12447383",
+      "12175500"
+     ],
+     "km": 51.7,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "89693e77e79ea14cb5ed846c76df3027b980ad533e297bf889d0cf3f635b76f5",
+      "1e665c26a30a2f3b7c3936a504932253e9e732a9615af1cb00872e48d9be4b72"
+     ]
+    },
+    {
+     "pair": [
+      "14222500",
+      "14211550"
+     ],
+     "km": 44.8,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "0a2c1ee81db43ebca0662e8620526a805342f1d5da2bb4da69a9974e85079cb0",
+      "bf3a2a2887cc9e28dea7b30ce89bf1d800560ba85c8beefe54d2a46c4188226f"
+     ]
+    }
+   ]
+  },
+  "18": {
+   "candidates": 129,
+   "chosen": {
+    "confirmation": {
+     "pair": [
+      "11179000",
+      "11172175"
+     ],
+     "km": 18.6,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "512f55bbe3e152945615edd8b38feab173ea5493225b61c2e1fac252d2f5ec63",
+      "342b4202cba2feb779c09109dd784683233346d57f02ebdc8839af3d4fcd97ab"
+     ]
+    },
+    "development": {
+     "pair": [
+      "11473900",
+      "11468500"
+     ],
+     "km": 47.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "78a457530f7a494cdedcd1d831fbbe7487c65a9c406af1fd2181857ab32dffe0",
+      "7369d4ff3106468fc96e7aa840ddc202bc4db374d3d97e3fe0b3795cb84e81b9"
+     ]
+    }
+   },
+   "log": [
+    {
+     "pair": [
+      "11179000",
+      "11172175"
+     ],
+     "km": 18.6,
+     "status": "confirmation",
+     "share": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "512f55bbe3e152945615edd8b38feab173ea5493225b61c2e1fac252d2f5ec63",
+      "342b4202cba2feb779c09109dd784683233346d57f02ebdc8839af3d4fcd97ab"
+     ]
+    },
+    {
+     "pair": [
+      "11473900",
+      "11468500"
+     ],
+     "km": 47.0,
+     "status": "development",
+     "share": [
+      1.0,
+      1.0
+     ],
+     "file_sha256": [
+      "78a457530f7a494cdedcd1d831fbbe7487c65a9c406af1fd2181857ab32dffe0",
+      "7369d4ff3106468fc96e7aa840ddc202bc4db374d3d97e3fe0b3795cb84e81b9"
+     ]
+    }
+   ]
+  }
+ }
+}

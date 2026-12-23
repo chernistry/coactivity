@@ -5,7 +5,7 @@
 [![GitHub release asset downloads](https://img.shields.io/github/downloads/chernistry/coactivity/total?label=GitHub%20assets)](https://github.com/chernistry/coactivity/releases)
 [GitHub Packages · CLI image](https://github.com/users/chernistry/packages/container/package/coactivity)
 
-![Two synthetic activity traces and a five-node co-activity graph](docs/coactivity.svg)
+![Two synthetic activity traces and a five-node co-activity graph](https://raw.githubusercontent.com/chernistry/coactivity/main/docs/coactivity.svg)
 
 Coactivity finds recurring patterns in event data. Compare timelines, trace
 sequences and explore graphs while accounting for shared schedules and
@@ -14,14 +14,33 @@ Timing and similarity alone cannot identify a cause or establish intent.
 
 ## Research
 
-[Joint forecasting](research/README.md) compares online estimates, Chronos-Bolt,
+**New in 0.7.0.** For persistent processes with little history, the optional
+[continuation forecast](https://github.com/chernistry/coactivity/blob/main/research/forecast-screen.md)
+reduced cold-month log loss by 13.8% on 25 new river pairs versus the
+direct two-signal model. It left weather predictions unchanged. Five pairs
+got worse. A full year without events still led to underprediction.
+
+For weighted graphs, [consensus partitioning](https://github.com/chernistry/coactivity/blob/main/research/community-selection.md)
+raised mean adjusted Rand index from 0.663 to 0.709 on 800 synthetic
+graphs. It took about 6.4 times as long and also split random graphs.
+Use it for exploration. Defaults are unchanged.
+[How we chose the methods](https://github.com/chernistry/coactivity/blob/main/research/method-search.md)
+
+[Joint forecasting](https://github.com/chernistry/coactivity/blob/main/research/README.md) compares online estimates, Chronos-Bolt,
 boosted trees and neural networks. Earlier trees overpredicted rare events.
-The [rare-event study](research/rare-events.md) tests a small network trained
+The [rare-event study](https://github.com/chernistry/coactivity/blob/main/research/rare-events.md) tests a small network trained
 from scratch. On 17,535 held-out station days, local calibration reduced its
 calibration error by 61%. A simple seasonal rate achieved a slightly lower
-Brier score. We are testing how much local history is needed.
+Brier score. A follow-up compared 1, 3, 5 and 10 years of history.
+A direct seasonal model using both signals reduced mean log loss by 13.6%
+on 35 new river pairs compared with a model using joint history and shared
+seasonality. The smaller weather gain was uncertain at the 99% level.
+A [one-year continuation study](https://github.com/chernistry/coactivity/blob/main/research/short-history.md)
+found that estimating repeat risk from other sites helped on rivers and
+hurt on weather. The online mixture remains the default.
+See the [research and limitations](https://github.com/chernistry/coactivity/blob/main/research/README.md).
 
-[Run an offline forecast](docs/pair-forecast.md) from a checkout with
+[Run an offline forecast](https://github.com/chernistry/coactivity/blob/main/docs/pair-forecast.md) from a checkout with
 `coactivity forecast --method rare examples/rare.json`. Use this option only
 for low-incidence processes. The default online mixture and bundled models
 require no training or downloads.
@@ -32,7 +51,7 @@ Install the base package and run a synthetic example. Analysis and replay
 work offline. Use a new output directory for each analysis.
 
 ```sh
-python -m pip install coactivity==0.6.0
+python -m pip install coactivity==0.7.0
 coactivity demo --output service-review
 coactivity replay service-review/manifest.json
 ```
@@ -40,19 +59,19 @@ coactivity replay service-review/manifest.json
 Open `service-review/report.html`. Dispatch precedes the queue in all three
 synthetic incidents. Either direction can repeat by chance. Under independent
 fair orders two of eight possibilities are unanimous, giving **p = 0.25**.
-Compare the [raw rows, graph and evidence](docs/event-walkthrough.md) with a
-[response-speed control](docs/latency.md).
+Compare the [raw rows, graph and evidence](https://github.com/chernistry/coactivity/blob/main/docs/event-walkthrough.md) with a
+[response-speed control](https://github.com/chernistry/coactivity/blob/main/docs/latency.md).
 
-Use [the migration guide](docs/event-migration.md) to choose the event or
-binned API, [schedule controls](docs/windows.md) to test a fixed set of
-windows, or the [retail exercise](docs/discovery-validation.md) to see how
+Use [the migration guide](https://github.com/chernistry/coactivity/blob/main/docs/event-migration.md) to choose the event or
+binned API, [schedule controls](https://github.com/chernistry/coactivity/blob/main/docs/windows.md) to test a fixed set of
+windows, or the [retail exercise](https://github.com/chernistry/coactivity/blob/main/docs/discovery-validation.md) to see how
 missing observations can fill a review list with false candidates.
 
-Try the [observation coverage audit](docs/coverage.md) without installing
+Try the [observation coverage audit](https://github.com/chernistry/coactivity/blob/main/docs/coverage.md) without installing
 Python. From a checkout, run the Linux amd64 CLI with a fictional input.
 
 ```sh
-docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.6.0 coverage - < examples/coverage.json
+docker run --rm -i --network=none ghcr.io/chernistry/coactivity:0.7.0 coverage - < examples/coverage.json
 ```
 
 One drill has both events, one rules out a shared event and a third has a
@@ -70,32 +89,32 @@ Keep them within the original access boundary.
 
 | Question | Guide |
 |---|---|
-| Could recording gaps hide a shared episode? | [Bound presence and first-event order](docs/coverage.md) |
-| Do repeated exports inflate support? | [Count once per declared incident](docs/order.md#several-exports-of-one-incident) |
-| Are shared objects or episodes unusual given their popularity? | [Exact binary margins and candidate blocks](docs/incidence.md) |
-| Do repeated groups change across periods? | [Membership stability and role trajectories](docs/evolution.md) |
-| Are repeated sequences explained by required workflow stages? | [Slot-constrained motif tests](docs/motifs.md) |
-| Where could a change have occurred? | [Seasonal confidence sets](docs/temporal-location.md) |
-| Could a publication be a repeat of an earlier source? | [Indexed content review](docs/content-index.md) |
-| How do corrections affect earlier results? | [Incremental event ledger](docs/stream.md) |
+| Could recording gaps hide a shared episode? | [Bound presence and first-event order](https://github.com/chernistry/coactivity/blob/main/docs/coverage.md) |
+| Do repeated exports inflate support? | [Count once per declared incident](https://github.com/chernistry/coactivity/blob/main/docs/order.md#several-exports-of-one-incident) |
+| Are shared objects or episodes unusual given their popularity? | [Exact binary margins and candidate blocks](https://github.com/chernistry/coactivity/blob/main/docs/incidence.md) |
+| Do repeated groups change across periods? | [Membership stability and role trajectories](https://github.com/chernistry/coactivity/blob/main/docs/evolution.md) |
+| Are repeated sequences explained by required workflow stages? | [Slot-constrained motif tests](https://github.com/chernistry/coactivity/blob/main/docs/motifs.md) |
+| Where could a change have occurred? | [Seasonal confidence sets](https://github.com/chernistry/coactivity/blob/main/docs/temporal-location.md) |
+| Could a publication be a repeat of an earlier source? | [Indexed content review](https://github.com/chernistry/coactivity/blob/main/docs/content-index.md) |
+| How do corrections affect earlier results? | [Incremental event ledger](https://github.com/chernistry/coactivity/blob/main/docs/stream.md) |
 
 Use `coactivity[arrow]` for optional Arrow and Parquet support on Python 3.10
-or newer. See [interchange](docs/interchange.md) for transport limits.
-The [native extension](docs/native.md) is an optional source build.
+or newer. See [interchange](https://github.com/chernistry/coactivity/blob/main/docs/interchange.md) for transport limits.
+The [native extension](https://github.com/chernistry/coactivity/blob/main/docs/native.md) is an optional source build.
 The base distribution works without a Rust toolchain.
 
 ## Install
 
-Coactivity 0.6.0 requires Python 3.9 or newer. Install from PyPI.
+Coactivity 0.7.0 requires Python 3.9 or newer. Install from PyPI.
 
 ```sh
-python -m pip install coactivity==0.6.0
+python -m pip install coactivity==0.7.0
 ```
 
 For Louvain communities and the modularity test, install the `community` extra.
 
 ```sh
-python -m pip install 'coactivity[community]==0.6.0'
+python -m pip install 'coactivity[community]==0.7.0'
 ```
 
 You can also verify a release wheel against `SHA256SUMS` and install it by path.
@@ -154,10 +173,10 @@ multiple methods requires its own error analysis.
 The method notes cover the observation policies, lag convention, finite circular
 null and FDR assumptions. The walkthrough includes a seeded planted group and
 two cases where shared patterns change the interpretation of a shift test.
-[Statistical methods](docs/method.md) · [Synthetic walkthrough](docs/synthetic-walkthrough.md)
+[Statistical methods](https://github.com/chernistry/coactivity/blob/main/docs/method.md) · [Synthetic walkthrough](https://github.com/chernistry/coactivity/blob/main/docs/synthetic-walkthrough.md)
 
 Release behavior, timing and calibration are documented separately.
-[Changelog](CHANGELOG.md) · [Validation](docs/validation.md)
+[Changelog](https://github.com/chernistry/coactivity/blob/main/CHANGELOG.md) · [Validation](https://github.com/chernistry/coactivity/blob/main/docs/validation.md)
 
 ## Tests
 
@@ -174,4 +193,4 @@ The community tests require `python-louvain`.
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](https://github.com/chernistry/coactivity/blob/main/LICENSE)

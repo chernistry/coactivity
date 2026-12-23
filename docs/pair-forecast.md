@@ -20,7 +20,9 @@ coactivity forecast --method history benchmarks/pair_forecast/example.json
 coactivity forecast --method boosted - < benchmarks/pair_forecast/example.json
 ```
 
-Use `mixture` (default), `changepoint`, `history`, `boosted` or `rare`. History gives
+Use `mixture` (default), `changepoint`, `history`, `boosted`, `rare` or a fitted
+[`all_signals`](#two-separately-observed-signals) or
+[`continuation`](#a-repeat-after-a-quiet-month) model. History gives
 the smoothed reference rate below. The boosted option reads a fixed numeric
 asset trained on synthetic streams. It overpredicted in the
 [rare-pair test](../research/joint-outcomes.md). No threshold is implied.
@@ -136,6 +138,119 @@ local map. A future cutoff or mismatched model digest fails validation.
 The caller must verify the dates, source, group and provenance of any
 calibration records. The supplied timestamp and parameter hash alone cannot
 establish this. Keep calibration files local and protect aggregate counts.
+
+## Two separately observed signals
+
+Use `all_signals` for non-personal processes with local training data.
+One logistic model predicts **both** events in the next window. It uses
+seasonal terms and the smoothed frequency, recency and run length of A,
+B and their joint occurrence. Group only comparable places. Each has its
+own coefficients, regularized towards a common fit.
+
+This fictional hourly example exercises the interface. The
+[public evaluation](../research/two-signals.md) used daily measurements.
+
+```python
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import json
+from coactivity.channels import ChannelModel, fit_channels, forecast_channels
+
+payload = json.loads(Path("examples/rare.json").read_text())
+cut = datetime(2000, 1, 1, tzinfo=timezone.utc)  # first example window
+width = timedelta(hours=1)
+past = {
+    "demo": {
+        "start": cut - 512 * width,
+        "a": [int(i % 13 == 0) for i in range(512)],
+        "b": [None if i % 41 == 0 else int(i % 17 == 0) for i in range(512)],
+    }
+}
+model = fit_channels(past, as_of=cut, window=width)
+path = Path("signals.json")
+path.write_text(json.dumps(model.to_dict(), allow_nan=False))
+loaded = ChannelModel(**json.loads(path.read_text()))
+print(forecast_channels(**payload, model=loaded, place="demo").probability)
+```
+
+```sh
+coactivity forecast --method all_signals --model signals.json --place demo examples/rare.json
+```
+
+Use aligned windows of one width ending at the fit cutoff. Keep channel
+order. Use 1 for an event, 0 for a covered absence and `None` for an unknown
+reading. A zero on either side resolves a joint absence. After 64 initial
+context windows each place needs 180 supported, resolved outcomes and some
+observations on both sides. Check fitted counts for sparsity.
+
+Forecast from 64 windows ending at `as_of` on the fitted grid. The same
+abstention rules as for `rare` apply. Refit at least annually. Future models
+and models older than 366 days are rejected. Specify a place for grouped
+models. The data-only JSON format is `pair-all-signals-v1`. The digest
+binds the model to its receipt without authenticating its author.
+The four-factor research comparator `channels` remains a benchmark.
+
+## A repeat after a quiet month
+
+Use `continuation` only for rare, persistent events across comparable
+daily processes. It estimates recurrence after an observed joint event.
+It leaves the first event in a run to the direct model. **Avoid this
+option for common events**. The frequent-event control in the
+[one-year study](../research/short-history.md) got worse.
+
+Fit on one calendar year ending at January 1, 00:00 UTC, with 64 preceding
+days of context. Forecast within the year starting at that cutoff. Use
+the daily equivalent of the input format above. Keep both signals in
+the same order. The model stores aggregate counts and a direct fit in
+`pair-continuation-v1` JSON. Both are included in the forecast digest.
+
+This synthetic example gives two peers runs of twenty days each.
+The third process was quiet throughout the training year. On January 1
+a joint event occurs there. The forecast is for January 2.
+
+```python
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from coactivity.continuation import (
+    ContinuationModel, fit_continuation, forecast_continuation,
+)
+
+cut = datetime(2021, 1, 1, tzinfo=timezone.utc)
+day = timedelta(days=1)
+past = {}
+for name, run in [("one", 20), ("two", 20), ("quiet", 0)]:
+    values = [int(0 <= i < run) for i in range(-64, 366)]
+    past[name] = dict(start=cut - 430 * day, a=values, b=values)
+trained = fit_continuation(past, as_of=cut)
+path = Path("continuation.json")
+path.write_text(json.dumps(trained.to_dict(), allow_nan=False))
+fitted = ContinuationModel(**json.loads(path.read_text()))
+
+rows = []
+for i in range(-63, 1):
+    window = [cut + i * day, cut + (i + 1) * day]
+    status = dict(covered=[window], events=[window] if i == 0 else [])
+    rows.append(dict(episode_id=f"w{i}", window=window, a=status, b=status))
+daily = dict(actors=["a", "b"], episodes=rows, as_of=cut + day)
+Path("daily.json").write_text(json.dumps(daily, default=lambda d: d.isoformat()))
+result = forecast_continuation(**daily, model=fitted, place="quiet")
+print(result.probability)  # 38.5 / 41 in this constructed group
+```
+
+```sh
+coactivity forecast --method continuation --model continuation.json --place quiet daily.json
+```
+
+For a correction, the matching month last year needs at least 14 usable
+days and no joint hits. Yesterday must be a confirmed joint hit. At
+least two other places must contribute at least 20 opportunities in
+total with a smoothed repeat rate of at least one third. After omitting the busiest peer there must still be 20 trials with
+a smoothed repeat rate above one third. Group incidence must not exceed
+5%. The full peer rate contributes 2 to 32 prior trials, with less weight
+when the peer rates vary more. Peers
+supply training counts only. Without these conditions the direct forecast
+stands. Insufficient or stale recent coverage still causes abstention.
 
 ## Reproduce the experiments
 
