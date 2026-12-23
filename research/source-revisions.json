@@ -1,0 +1,9 @@
+{
+ "_comment": "Pairs of [digest recorded in a study report, digest of a later source]. Each later source was replayed on the recorded inputs on 2026-12-23; apart from source digests the regenerated reports equal the recorded ones. Recorded reports are not edited. Any further change to a listed file needs a new replay.",
+ "benchmarks/pair_forecast/channel_sites.py": [
+  [
+   "26d3bd9a8a74673ca3decb9b7f4fa6c7d96feed4de4bde4a5b386c52b1f0a5ba",
+   "d40c0b9848514c71045c512153f74699acad9f2fcff9ac4197f77354c5241965"
+  ]
+ ]
+}

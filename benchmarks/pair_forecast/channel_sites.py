@@ -29,9 +29,14 @@ def configure(first):
     rules.PRIOR = [*rules.PRIOR, *(s for g in first["weather"].values() for s in g["chosen"])]
 
 
-def choose_rivers(catalogs, taken, folder):
-    """Up to two pairs per region, each at least DEV_KM from every gauge used before."""
-    out = {}
+def choose_rivers(catalogs, taken, folder, relation=None):
+    """Up to two pairs per region, each at least DEV_KM from every gauge used before.
+
+    A new study passes `relation=nested.relation` to keep only pairs whose gauges
+    are not downstream of each other or of an earlier pair of this selection.
+    The committed selections were made without it.
+    """
+    out, picked = {}, []
     for region, catalog in catalogs.items():
         chosen, log = [], []
         for site in rules.order(catalog):
@@ -51,6 +56,13 @@ def choose_rivers(catalogs, taken, folder):
             if gap < DEV_KM:
                 log.append(dict(pair=pair, status="near_used"))
                 continue
+            if relation:
+                found = relation(*pair)
+                if found == "separate" and any(relation(a, b) == "nested" for a in pair for b in picked):
+                    found = "nested"
+                if found != "separate":
+                    log.append(dict(pair=pair, status=found))
+                    continue
             share = rules.river_share(pair, folder, STOP)
             good = min(share) >= SHARE
             row = dict(
@@ -62,6 +74,7 @@ def choose_rivers(catalogs, taken, folder):
                 ]
                 chosen.append(row)
                 taken.extend(catalog[s]["where"] for s in pair)
+                picked.extend(pair)
             log.append(row)
         out[region] = dict(candidates=len(catalog), chosen=chosen, log=log)
         print("rivers", region, len(catalog), "tried", len(log), "chosen", len(chosen), flush=True)

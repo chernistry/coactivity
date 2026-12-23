@@ -1,0 +1,90 @@
+{
+ "09306200": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-09306200"
+    }
+   },
+   {
+    "properties": {
+     "identifier": "USGS-09306290"
+    }
+   }
+  ]
+ },
+ "09306290": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-09306290"
+    }
+   }
+  ]
+ },
+ "09485700": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-09485700"
+    }
+   },
+   {
+    "properties": {
+     "identifier": "USGS-09486520"
+    }
+   }
+  ]
+ },
+ "09486520": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-09486520"
+    }
+   }
+  ]
+ },
+ "14044000": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-14044000"
+    }
+   },
+   {
+    "properties": {
+     "identifier": "USGS-14046000"
+    }
+   }
+  ]
+ },
+ "14046000": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-14046000"
+    }
+   }
+  ]
+ },
+ "10265150": null,
+ "11136800": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-11136800"
+    }
+   }
+  ]
+ },
+ "11140000": {
+  "features": [
+   {
+    "properties": {
+     "identifier": "USGS-11140000"
+    }
+   }
+  ]
+ }
+}
