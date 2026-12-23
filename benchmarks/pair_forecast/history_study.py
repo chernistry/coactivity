@@ -212,17 +212,17 @@ def contrast(t, method, base, fixed):
     return out
 
 
-def choose(tables):
+def choose(tables, ladder=LADDER):
     """Keep the simplest method unless a more complex one is clearly better.
 
     Clearly better means a 99% interval of the mean log-loss difference below
     zero on at least one dataset, and no dataset on which a 95% interval of the
-    log-loss or Brier difference lies above zero. The strict level allows for
-    the 42 comparisons that the ladder can make.
+    log-loss or Brier difference lies above zero. These intervals are pairwise,
+    without family-wise error control.
     """
-    pairs, beaten = {}, {m: [] for m in LADDER}
-    for k, base in enumerate(LADDER):
-        for method in LADDER[k + 1 :]:
+    pairs, beaten = {}, {m: [] for m in ladder}
+    for k, base in enumerate(ladder):
+        for method in ladder[k + 1 :]:
             row = {}
             for kind, t in tables.items():
                 n = t.sums(np.ones(len(t.y)))
@@ -238,7 +238,7 @@ def choose(tables):
             if wins and not harms:
                 beaten[base].append(method)
     return dict(
-        selected=next(m for m in LADDER if not beaten[m]), clearly_better=beaten, pairs=pairs
+        selected=next(m for m in ladder if not beaten[m]), clearly_better=beaten, pairs=pairs
     )
 
 
@@ -257,39 +257,44 @@ def forecast(job):
     return {m: np.concatenate(v) for m, v in predict(*job).items()}
 
 
-def tabulate(groups, pool, years):
+def tabulate(groups, pool, years, forecast=forecast, methods=METHODS):
     """Forecast every scored row. groups maps a stratum to {stream name: data}."""
     fixed = years[0] - 2000
     names = [n for g in groups.values() for n in g]
     data = [d for g in groups.values() for d in g.values()]
     strata = np.repeat(np.arange(len(groups)), [len(g) for g in groups.values()])
-    rows, thin = {}, dict.fromkeys(names, 0)
+    rows, allowed, thin = {}, {}, dict.fromkeys(names, 0)
     for n, d in zip(names, data):
         for year in years:
             rows[n, year] = between(d["usable"], year, year + 1)
-            if len(between(d["usable"], year - 1, year)) < LEAST:
+            allowed[n, year] = len(between(d["usable"], year - 1, year)) >= LEAST
+            if not allowed[n, year]:
                 thin[n] += len(rows[n, year])
                 rows[n, year] = rows[n, year][:0]
     span, position = int(STARTS[-1]), {n: i for i, n in enumerate(names)}
     jobs, keys = [], []
     for g in groups.values():
         for year in years:
-            some = [n for n in g if len(rows[n, year])]
+            # An outage during the scoring year must not change a sibling's fit.
+            some = [n for n in g if allowed[n, year]]
             at = [rows[n, year] for n in some]
             for k in LENGTHS if some else ():
                 jobs.append(([g[n] for n in some], year, k, at))
                 keys.append((k, some, at))
-        some = [n for n in g if any(len(rows[n, y]) for y in years)]
+        some = [n for n in g if len(between(g[n]["usable"], 2000, years[0])) >= LEAST]
         at = [np.concatenate([rows[n, y] for y in years]) for n in some]
         if some:
             jobs.append(([g[n] for n in some], years[0], fixed, at))
             keys.append((fixed, some, at))
-    full = {(m, k): np.full(len(names) * span, np.nan) for m in METHODS for k in (*LENGTHS, fixed)}
+    full = {(m, k): np.full(len(names) * span, np.nan) for m in methods for k in (*LENGTHS, fixed)}
     for (k, some, at), got in zip(keys, pool.map(forecast, jobs)):
         where = np.concatenate([position[n] * span + a for n, a in zip(some, at)])
         for m, p in got.items():
             full[m, k][where] = p
-    where = np.flatnonzero(np.isfinite(full["month", fixed]))
+    # Derive the mask from observed support, independent of any method.
+    where = np.concatenate([position[n] * span + rows[n, y] for n in names for y in years])
+    if any(np.count_nonzero(np.isfinite(v)) != len(where) for v in full.values()):
+        raise ValueError("Unequal scored row counts")
     series, day = where // span, where % span
     zero = {}
     for k in LENGTHS:  # calendar months without an event in the available history
@@ -323,7 +328,7 @@ def tabulate(groups, pool, years):
     return Table(y, series, day, strata, names, p, zero, years[0]), counts
 
 
-def zero_months(t):
+def zero_months(t, methods=METHODS):
     """Score station months whose available history holds no event."""
     out = {}
     for k in LENGTHS:
@@ -343,14 +348,16 @@ def zero_months(t):
                     logloss=losses(y, p)[0].mean(),
                     brier=losses(y, p)[1].mean(),
                 )
-                for m in METHODS
+                for m in methods
                 for p in [t.p[m, k][flag]]
             }
         out[f"years_{k}"] = block
     return out
 
 
-def report_public(t, counts, files, groups, years):
+def report_public(
+    t, counts, files, groups, years, methods=METHODS, contrasts=CONTRASTS, tabled=TABLED, ladder=LADDER
+):
     fixed = years[0] - 2000
     keys = ("n", "positive", "expected", "bias", "brier", "logloss", "ece")
     by_stratum = {}
@@ -358,7 +365,7 @@ def report_public(t, counts, files, groups, years):
         sel = t.strata[t.series] == i
         by_stratum[g] = {
             f"years_{k}": {
-                m: {a: summary(t.y[sel], t.p[m, k][sel])[a] for a in keys} for m in METHODS
+                m: {a: summary(t.y[sel], t.p[m, k][sel])[a] for a in keys} for m in methods
             }
             for k in LENGTHS
         }
@@ -371,27 +378,27 @@ def report_public(t, counts, files, groups, years):
         },
         strata=list(groups),
         models={
-            f"years_{k}": {m: summary(t.y, t.p[m, k], tables=m in TABLED) for m in METHODS}
+            f"years_{k}": {m: summary(t.y, t.p[m, k], tables=m in tabled) for m in methods}
             for k in (*LENGTHS, fixed)
         },
-        contrasts={name: contrast(t, *pair, fixed) for name, pair in CONTRASTS.items()},
-        months_without_events=zero_months(t),
+        contrasts={name: contrast(t, *pair, fixed) for name, pair in contrasts.items()},
+        months_without_events=zero_months(t, methods),
         by_stratum=by_stratum,
         streams={
-            n: counts[n] | files.get(n, {}) | dict(logloss=by_stream(t, i))
+            n: counts[n] | files.get(n, {}) | dict(logloss=by_stream(t, i, ladder))
             for i, n in enumerate(t.names)
         },
     )
 
 
-def by_stream(t, i):
+def by_stream(t, i, ladder):
     """Mean log loss of one stream after 1, 3, 5 and 10 years of history."""
     row = t.series == i
     if not row.any():
         return {}
     return {
         m: [losses(t.y[row], t.p[m, k][row])[0].mean() for k in LENGTHS]
-        for m in dict.fromkeys(("month", "local", *LADDER))
+        for m in dict.fromkeys(("month", "local", *ladder))
     }
 
 
@@ -425,10 +432,15 @@ def report_simulation(pool, offsets, count, years):
         for o in offsets
         for part in range(0, count, BLOCK)
     ]
+    return aggregate(pool.map(simulate, jobs), offsets)
+
+
+def aggregate(parts, offsets, methods=METHODS, contrasts=CONTRASTS, label="seven_rare_scenarios", *, cluster=False):
+    """Excess losses over the drawing probability by scenario, seed and contrast."""
     raw = {}
-    for name, offset, out, eligible in pool.map(simulate, jobs):
+    for name, offset, out, eligible in parts:
         raw.setdefault(name, []).append((offset, out, eligible))
-    result, means = {}, {}
+    names, pairs, result, means = methods, contrasts, {}, {}
     for name, parts in raw.items():
         strata = np.concatenate([np.full(len(e), offsets.index(o)) for o, _, e in parts])
         get = {
@@ -440,28 +452,36 @@ def report_simulation(pool, offsets, count, years):
             n, kl, sq, p, q = a.sum(0)
             return dict(excess_logloss=kl / n, excess_brier=sq / n, mean=p / n, expected_over_true=p / q)
 
-        methods = {f"years_{k}": {m: ratios(get[m, k]) for m in METHODS} for k in LENGTHS}
+        methods = {f"years_{k}": {m: ratios(get[m, k]) for m in names} for k in LENGTHS}
         for k in LENGTHS:
-            for m in METHODS:
+            for m in names:
                 a = get[m, k]
                 methods[f"years_{k}"][m]["excess_logloss_by_seed"] = [
                     a[strata == s, 1].sum() / a[strata == s, 0].sum() for s in range(len(offsets))
                 ]
+        # Two-signal groups share parameters and fitted coefficients.
+        units = np.array([offsets.index(o) for o, _, _ in parts]) if cluster else strata
+
+        def paired(d, n):
+            if cluster:
+                d, n = (v.reshape(len(parts), -1).sum(1, keepdims=True) for v in (d, n))
+            return interval(d, n, units, over=("streams",))
+
         contrasts = {}
-        for label, (method, base) in CONTRASTS.items():
-            contrasts[label] = {}
+        for key, (method, base) in pairs.items():
+            contrasts[key] = {}
             for which, loss in ((1, "logloss"), (2, "brier")):
                 d = {k: (get[method, k] - get[base, k])[:, which, None] for k in LENGTHS}
                 n = get[base, 1][:, :1]
-                contrasts[label][loss] = {
-                    f"years_{k}": interval(d[k], n, strata, over=("streams",)) for k in LENGTHS
-                } | {"mean": interval(np.mean(list(d.values()), 0), n, strata, over=("streams",))}
+                contrasts[key][loss] = {
+                    f"years_{k}": paired(d[k], n) for k in LENGTHS
+                } | {"mean": paired(np.mean(list(d.values()), 0), n)}
         quiet = {}
         for k in LENGTHS:
             if ("month", k, "zero") in get and get["month", k, "zero"][:, 0].sum():
                 quiet[f"years_{k}"] = {
                     m: dict(days=int(get[m, k, "zero"][:, 0].sum())) | ratios(get[m, k, "zero"])
-                    for m in METHODS
+                    for m in names
                 }
         n, _, _, _, q = get["month", 10].sum(0)
         result[name] = dict(
@@ -473,14 +493,14 @@ def report_simulation(pool, offsets, count, years):
             streams_without_events=quiet,
         )
         means[name] = {
-            m: np.mean([methods[f"years_{k}"][m]["excess_logloss"] for k in LENGTHS]) for m in METHODS
+            m: np.mean([methods[f"years_{k}"][m]["excess_logloss"] for k in LENGTHS]) for m in names
         }
-    rare = [n for n in SCENARIOS if n != "common"]
+    rare = [n for n in result if n != "common"]
     return dict(
-        mean_excess_logloss=dict(
-            seven_rare_scenarios={m: np.mean([means[n][m] for n in rare]) for m in METHODS},
+        mean_excess_logloss={
+            label: {m: np.mean([means[n][m] for n in rare]) for m in names},
             **means,
-        ),
+        },
         scenarios=result,
     )
 

@@ -45,15 +45,28 @@ def _coverage(path):
     return coverage_run(**document).to_dict()
 
 
-def _forecast(path, method, calibration_path=None):
+def _forecast(path, method, calibration_path=None, model_path=None, place=None):
     from coactivity.boost import forecast_boosted
     from coactivity.online import forecast_online
 
     if calibration_path is not None and (method != "rare" or calibration_path == "-"):
         raise ContractError("expected_rare_calibration_file")
+    if (method == "channels") != (model_path is not None) or model_path == "-":
+        raise ContractError("expected_channel_model_file")
+    if place is not None and method != "channels":
+        raise ContractError("place_requires_channel_model")
     doc = _document(path, "forecast")
     if not isinstance(doc, dict) or set(doc) != {"actors", "episodes", "as_of"}:
         raise ContractError("expected_public_forecast_document")
+    if method == "channels":
+        from coactivity.channels import ChannelModel, forecast_channels
+
+        data = _document(model_path, "model")
+        try:
+            model = ChannelModel(**data)
+        except TypeError:
+            raise ContractError("invalid_channel_model") from None
+        return forecast_channels(**doc, model=model, place=place).to_dict()
     if method == "rare":
         from coactivity.rare import RareCalibration, forecast_rare
 
@@ -77,9 +90,11 @@ def main(argv=None):
     coverage.add_argument("input")
     forecast = commands.add_parser("forecast", help="experimental joint forecast for non-personal process signals")
     forecast.add_argument("input", help="public JSON with 64 completed windows, or - for stdin")
-    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted", "rare"),
-                          default="mixture", help="use rare only for low-incidence processes")
+    forecast.add_argument("--method", choices=("mixture", "changepoint", "history", "boosted", "rare", "channels"),
+                          default="mixture", help="use rare only for low-incidence processes, channels with --model")
     forecast.add_argument("--calibration", help="data-only JSON fitted for the rare method")
+    forecast.add_argument("--model", help="data-only JSON from fit_channels, for the channels method")
+    forecast.add_argument("--place", help="fitted place to forecast, optional if the model holds one")
     analyze = commands.add_parser("analyze", help="analyze local CSV or JSONL")
     analyze.add_argument("input")
     analyze.add_argument("--output", required=True)
@@ -95,7 +110,8 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         if args.command == "forecast":
-            print(json.dumps(_forecast(args.input, args.method, args.calibration), sort_keys=True, allow_nan=False))
+            result = _forecast(args.input, args.method, args.calibration, args.model, args.place)
+            print(json.dumps(result, sort_keys=True, allow_nan=False))
             return 0
         if args.command == "coverage":
             print(json.dumps(_coverage(args.input), sort_keys=True))
