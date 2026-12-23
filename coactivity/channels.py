@@ -235,6 +235,9 @@ class ChannelModel(Record):
             if type(place) is not ChannelPlace:
                 raise ContractError("invalid_channel_places")
             places.append(place)
+        # Every fitted place also had its own 64 context windows.
+        if sum(p.windows + LENGTH for p in places) > _LIMIT:
+            raise ContractError("channel_history_limit")
         if len({p.name for p in places}) != len(places):
             raise ContractError("duplicate_channel_place")
         object.__setattr__(self, "places", tuple(places))
@@ -300,6 +303,11 @@ def fit_channels(histories, *, as_of, window=timedelta(days=1)):
     cutoff = utc_timestamp(as_of)
     if not isinstance(window, timedelta) or window < _TICK:
         raise ContractError("invalid_channel_window")
+    # Timedelta subclasses can encode a finer grid than the stored microseconds.
+    width = timedelta(days=window.days, seconds=window.seconds, microseconds=window.microseconds)
+    if window != width:
+        raise ContractError("invalid_channel_window")
+    window = width
     places, digest = _read(histories, cutoff, window)
     dates, inputs, outcomes, counts = [], [], [], []
     for start, a, b in places.values():

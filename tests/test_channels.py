@@ -355,3 +355,26 @@ def test_mapping_order_has_no_effect_and_empty_signals_are_visible():
         fit_channels(data, as_of=CUT + DAY)
     with pytest.raises(ContractError, match="invalid_channel_support"):
         ChannelPlace(**(flat_place.to_dict() | dict(observed_a=0)))
+
+
+def test_submicrosecond_width_cannot_round_trip_as_a_different_grid():
+    import pandas as pd
+
+    span = pd.Timedelta(nanoseconds=1500)
+    start = pd.Timestamp(CUT) - 244 * span
+    records = {"x": dict(start=start, a=[0] * 244, b=[0] * 244)}
+    with pytest.raises(ContractError, match="invalid_channel_window"):
+        fit_channels(records, as_of=CUT, window=span)
+
+
+def test_loader_checks_group_limit_including_initial_context():
+    slots = channels._LIMIT // 2 - 64
+    doc = model(flat(-1, "one"), flat(-1, "two")).to_dict()
+    for p in doc["places"]:
+        p.update(windows=slots, observed_a=slots, observed_b=slots)
+    assert ChannelModel(**doc).to_dict() == doc
+    doc["places"][1]["windows"] += 1
+    doc["places"][1]["observed_a"] += 1
+    doc["places"][1]["observed_b"] += 1
+    with pytest.raises(ContractError, match="channel_history_limit"):
+        ChannelModel(**doc)
