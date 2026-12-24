@@ -13,6 +13,7 @@ from pathlib import Path
 
 import channel_sites as channels
 import history_sites as rules
+import nested
 
 SALT = "coactivity-short-history-1"
 QUOTA, PAIRS = 12, 2
@@ -45,6 +46,7 @@ def main():
     parser.add_argument("--weather", type=Path, required=True)
     parser.add_argument("--rivers", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--skip-nested", action="store_true", help="ask NLDI for gauges on one river")
     args = parser.parse_args()
     first_raw, second_raw = args.first.read_bytes(), args.second.read_bytes()
     first, second = json.loads(first_raw), json.loads(second_raw)
@@ -60,9 +62,11 @@ def main():
     place, groups = rules.weather_catalog(ghcn)
     catalogs = {r: rules.river_catalog(usgs, r) for r in rules.REGIONS}
     where = {s: row["where"] for part in catalogs.values() for s, row in part.items()}
-    taken = [where[s] for s in prior_rivers(first, second)]
+    used = prior_rivers(first, second)
+    taken = [where[s] for s in used]
+    relation = nested.relation if args.skip_nested else None
     with ThreadPoolExecutor(5) as pool:
-        rivers = pool.submit(channels.choose_rivers, catalogs, taken, args.rivers)
+        rivers = pool.submit(channels.choose_rivers, catalogs, taken, args.rivers, relation, used)
         weather = dict(
             zip(groups, pool.map(lambda k: rules.choose_weather(k, place, groups[k], args.weather), groups))
         )

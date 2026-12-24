@@ -16,6 +16,7 @@ from channel_study import river, weather
 from history_data import MONTH, STARTS
 from history_sites import PRIOR
 from history_study import Table, interval, losses, summary, write
+from safeguard import report_weather
 from verify_history import selected_files
 
 YEARS = range(2020, 2026)
@@ -39,6 +40,7 @@ def protocol():
             "history_sites.py",
             "history_study.py",
             "external.py",
+            "ghcn.py",
             "rare_metrics.py",
         )
     ] + [Path(m.__file__) for m in (channels, continuation)]
@@ -357,10 +359,9 @@ def main():
         regions,
     )
     meta.update(draws=2000, seed=3201)
-    write(
-        args.out / "public.json",
-        dict(protocol=meta, weather=w, rivers=r, checks=decision(r, w)),
-    )
+    checks = decision(r, w)
+    write(args.out / "public.json", dict(protocol=meta, weather=w, rivers=r, checks=checks))
+    report_weather(checks, w)
 
 
 if __name__ == "__main__":

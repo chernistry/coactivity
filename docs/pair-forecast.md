@@ -193,7 +193,11 @@ The four-factor research comparator `channels` remains a benchmark.
 ## A repeat after a quiet month
 
 Use `continuation` only for rare, persistent events across comparable
-daily processes. It estimates recurrence after an observed joint event.
+daily processes. On river floods it was more accurate than `all_signals`
+[in the United States](../research/forecast-screen.md#independent-results)
+and [in 20 other countries](../research/fresh-rivers.md). It was not shown to
+beat the default mixture on the days it changes.
+It estimates recurrence after an observed joint event.
 It leaves the first event in a run to the direct model. **Avoid this
 option for common events**. The frequent-event control in the
 [one-year study](../research/short-history.md) got worse.
@@ -243,14 +247,45 @@ coactivity forecast --method continuation --model continuation.json --place quie
 ```
 
 For a correction, the matching month last year needs at least 14 usable
-days and no joint hits. Yesterday must be a confirmed joint hit. At
-least two other places must contribute at least 20 opportunities in
-total with a smoothed repeat rate of at least one third. After omitting the busiest peer there must still be 20 trials with
-a smoothed repeat rate above one third. Group incidence must not exceed
-5%. The full peer rate contributes 2 to 32 prior trials, with less weight
-when the peer rates vary more. Peers
-supply training counts only. Without these conditions the direct forecast
-stands. Insufficient or stale recent coverage still causes abstention.
+days and no joint hits. Yesterday must be a confirmed joint hit. The default
+rule, `rule="peers"`, also sets conditions on the other places. At least two
+must contribute at least 20 opportunities in total with a smoothed repeat rate of
+at least one third. After omitting the busiest peer there must still be 20
+trials with a smoothed repeat rate above one third. Group incidence must not
+exceed 5%. The full peer rate contributes 2 to 32 prior trials, with less
+weight when the peer rates vary more. Peers supply training counts only.
+Without these conditions the direct forecast stands. Insufficient or stale
+recent coverage still causes abstention.
+
+### The simple rule
+
+`rule="simple"` sets no condition on other places and works with a single
+place. It takes the repeat rate of the place and pulls it toward the average of
+all places in the model. That average starts at one half, with the weight of
+one day. If the model holds no day after a joint event, every forecast that
+this rule corrects is 0.5, whatever the direct forecast says. So check first
+that some place in `fitted.counts` has `opportunities` above 0. The saved
+model is the same for both rules.
+
+```python
+result = forecast_continuation(**daily, model=fitted, place="quiet", rule="simple")
+print(round(result.probability, 3))  # 0.926
+```
+
+```sh
+coactivity forecast --method continuation --rule simple --model continuation.json --place quiet daily.json
+```
+
+This rule was added because of the
+[test on river pairs in 20 countries](../research/fresh-rivers.md), where it
+was more accurate than `peers` over all pairs together. The gain came from
+days on which the conditions above failed. They fail more often in groups with
+few places or few events. Where they held, `peers` was slightly more accurate.
+Choose the simple rule only for rare events that are known to persist. It does
+not check how often events happen. In all other cases keep `peers`. On four
+earlier weather panels, where an event is a day with at least 25 °C and 25 mm
+of rain, the simple rule made the Brier score 0.6% worse, and `peers` changed
+no forecast.
 
 ## Reproduce the experiments
 

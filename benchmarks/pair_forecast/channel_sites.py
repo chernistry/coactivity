@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import history_sites as rules
+import nested
 from history_sites import DEV_KM, PAIR_KM, REGIONS, SHARE, STOP, distance
 
 SALT = "coactivity-channel-study-1"
@@ -29,9 +30,15 @@ def configure(first):
     rules.PRIOR = [*rules.PRIOR, *(s for g in first["weather"].values() for s in g["chosen"])]
 
 
-def choose_rivers(catalogs, taken, folder):
-    """Up to two pairs per region, each at least DEV_KM from every gauge used before."""
-    out = {}
+def choose_rivers(catalogs, taken, folder, relation=None, earlier=()):
+    """Up to two pairs per region, each at least DEV_KM from every gauge used before.
+
+    With `relation=nested.relation` a pair is kept only if neither gauge lies
+    upstream or downstream of the other, of a gauge in `earlier` or of a pair
+    already chosen here. The committed selections were made without it; the
+    scripts turn it on with --skip-nested.
+    """
+    out, picked = {}, list(earlier)
     for region, catalog in catalogs.items():
         chosen, log = [], []
         for site in rules.order(catalog):
@@ -51,6 +58,13 @@ def choose_rivers(catalogs, taken, folder):
             if gap < DEV_KM:
                 log.append(dict(pair=pair, status="near_used"))
                 continue
+            if relation:
+                found = relation(*pair)
+                if found == "separate" and any(relation(a, b) == "nested" for a in pair for b in picked):
+                    found = "nested"
+                if found != "separate":
+                    log.append(dict(pair=pair, status=found))
+                    continue
             share = rules.river_share(pair, folder, STOP)
             good = min(share) >= SHARE
             row = dict(
@@ -62,6 +76,7 @@ def choose_rivers(catalogs, taken, folder):
                 ]
                 chosen.append(row)
                 taken.extend(catalog[s]["where"] for s in pair)
+                picked.extend(pair)
             log.append(row)
         out[region] = dict(candidates=len(catalog), chosen=chosen, log=log)
         print("rivers", region, len(catalog), "tried", len(log), "chosen", len(chosen), flush=True)
@@ -75,6 +90,7 @@ def main():
     parser.add_argument("--weather", type=Path, required=True)
     parser.add_argument("--rivers", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--skip-nested", action="store_true", help="ask NLDI for gauges on one river")
     args = parser.parse_args()
     first = json.loads(args.first.read_text(encoding="utf-8"))
     configure(first)
@@ -85,7 +101,8 @@ def main():
     where = {s: row["where"] for part in catalogs.values() for s, row in part.items()}
     used = [s for part in first["rivers"].values() for row in part["chosen"].values() for s in row["pair"]]
     with ThreadPoolExecutor(5) as pool:
-        rivers = pool.submit(choose_rivers, catalogs, [where[s] for s in used], args.rivers)
+        relation = nested.relation if args.skip_nested else None
+        rivers = pool.submit(choose_rivers, catalogs, [where[s] for s in used], args.rivers, relation, used)
         weather = dict(
             zip(
                 groups,

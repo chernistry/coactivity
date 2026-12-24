@@ -1,7 +1,8 @@
 """One-year continuation calibration for comparable daily process signals.
 
 Estimate repeat risk from training transitions only. Retain the direct
-joint prediction for onsets, warm months and poorly supported peers.
+joint prediction for onsets and warm months, and with the peers rule also
+for poorly supported peers.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
+from scipy.special import expit
 
 from . import channels
 from .forecast import LENGTH, _forecast
@@ -108,7 +110,8 @@ def fit_continuation(histories, *, as_of):
 
     Use the fit_channels input format with one daily series per place. Supply
     comparable processes only. Peers contribute training counts, never current
-    observations. A single place always falls back to its direct model.
+    observations. With the peers rule of forecast_continuation a single place
+    always falls back to its direct model.
     """
     cut = utc_timestamp(as_of)
     _check_cut(cut)
@@ -144,6 +147,38 @@ def fit_continuation(histories, *, as_of):
     return ContinuationModel(_FORMAT, base, tuple(counts))
 
 
+def _replace(here, month, previous, repeat, direct):
+    """Use the repeat rate on the day after an event in a month that had none."""
+    cold = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
+    return np.where(cold[np.asarray(month) - 1] & (previous == 1), repeat, direct)
+
+
+def _simple_rates(counts):
+    """Repeat rate of each place, pulled toward a level shared by the group.
+
+    The log odds of a repeat are one shared level plus a deviation per place with
+    prior N(0, 1). The level itself has the weight of one day, half of it a repeat.
+    """
+    rows = sorted(counts, key=lambda c: c.name)  # the same sums for any loaded order
+    n = np.array([c.opportunities for c in rows], dtype=float)
+    k = np.array([c.repeats for c in rows], dtype=float)
+    level, shift = 0.0, np.zeros(len(rows))
+    near = max(1e-10, 1e-12 * len(rows))  # rounding in the sums grows with the group
+    for _ in range(100):
+        p, q = expit(level + shift), expit(level)
+        spread = n * p * (1 - p)
+        slope = n * p - k + shift
+        # One Newton step. Only the level is tied to all places, so solve it first.
+        top = (n * p - k).sum() + q - 0.5 - (spread * slope / (spread + 1)).sum()
+        a = top / (q * (1 - q) + (spread / (spread + 1)).sum())
+        b = (slope - spread * a) / (spread + 1)
+        level -= np.clip(a, -2, 2)
+        shift -= np.clip(b, -2, 2)
+        if max(abs(a), np.abs(b).max()) < near:
+            return dict(zip((c.name for c in rows), expit(level + shift).tolist()))
+    raise ContractError("continuation_fit_failed")
+
+
 def _adjust(counts, site, month, previous, direct, weight=None):
     """Recalibrate an eligible repeat only when peers show robust persistence."""
     here = counts[site]
@@ -171,8 +206,7 @@ def _adjust(counts, site, month, previous, direct, weight=None):
         strength = rate * (1 - rate) / max(float(np.var(rates)), 1e-12) - 1
         weight = min(32.0, max(2.0, strength))
     repeat = (here.repeats + weight * rate) / (here.opportunities + weight)
-    cold = (np.asarray(here.days) >= 14) & (np.asarray(here.hits) == 0)
-    return np.where(cold[np.asarray(month) - 1] & (previous == 1), repeat, direct)
+    return _replace(here, month, previous, repeat, direct)
 
 
 def forecast_continuation(
@@ -182,12 +216,25 @@ def forecast_continuation(
     as_of,
     model,
     place=None,
+    rule="peers",
     namespace="local",
     access_tier="public",
 ):
-    """Forecast the next UTC day in the year of the fit from 64 daily windows."""
+    """Forecast the next UTC day in the year of the fit from 64 daily windows.
+
+    Both rules use the same model and replace the direct forecast only on the day
+    after a joint event, in a month that had at least 14 usable days and no joint
+    event in the training year. "peers" does so if joint events are rare in the
+    group (at most 5% of usable days) and other places show enough repeats. It
+    pulls the repeat rate of the place toward theirs. "simple" always does so and
+    pulls it toward the average of the group. "simple" was more accurate on the
+    rivers of research/fresh-rivers.md, which took no part in the design. "peers"
+    stays the default, so results of 0.7.0 do not change.
+    """
     if type(model) is not ContinuationModel:
         raise ContractError("expected_continuation_model")
+    if rule not in ("peers", "simple"):
+        raise ContractError("unknown_continuation_rule")
     cut = utc_timestamp(as_of)
     if cut < model.base.as_of:
         raise ContractError("future_channel_model")
@@ -207,17 +254,22 @@ def forecast_continuation(
         direct = channels._probability(
             model.base.places[site], t, channels._inputs(a, b)
         )
-        return _adjust(
-            model.counts, site, cut.month, channels._joint(a, b)[:, -1], direct
-        )
+        last = channels._joint(a, b)[:, -1]
+        if rule == "simple":
+            repeat = _simple_rates(model.counts)[place]
+            return _replace(model.counts[site], cut.month, last, repeat, direct)
+        return _adjust(model.counts, site, cut.month, last, direct)
 
+    descriptor = dict(format=_FORMAT, model_sha256=content_hash(model), place=place)
+    if rule != "peers":  # the default rule keeps the parameter digest of 0.7.0
+        descriptor["rule"] = rule
     return _forecast(
         episodes,
         actors=actors,
         as_of=cut,
         namespace=namespace,
         access_tier=access_tier,
-        descriptor=dict(format=_FORMAT, model_sha256=content_hash(model), place=place),
+        descriptor=descriptor,
         predict=predict,
         operation="forecast_continuation",
         width=_DAY,

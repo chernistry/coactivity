@@ -1,0 +1,1556 @@
+{
+ "protocol": {
+  "archive_sha256": "7b663279cb787dc85dc1b66c21e80086b22be135b1003c7f40644eae847c2cc7",
+  "sites_sha256": "b03798980cf9817d20247c00b0a55336a98715bab79bb7702900fbe859218427",
+  "seeds": [
+   2026122301,
+   2026122302,
+   2026122303,
+   2026122304,
+   2026122305
+  ],
+  "draws": 100000,
+  "block_years": 2,
+  "constants": {
+   "fast": [
+    80.0,
+    10.0,
+    30.0
+   ],
+   "slow": [
+    160.0,
+    20.0,
+    60.0
+   ]
+  },
+  "code_sha256": {
+   "benchmarks/onset_feedback/study.py": "cf37ac861c58502940226757edbac0153f536cd95e724878fbad43f7462d4501",
+   "benchmarks/onset_feedback/onset_data.py": "77776703c5258114f7d5f9db3da0dad0fe3f8a39cfc1bfc7831052a336bd5729",
+   "benchmarks/onset_feedback/upstream.py": "97babb2cee6c651214f03102ff5945d4db28af557e723c24fc835a42d0222baf",
+   "benchmarks/onset_feedback/feedback_batch.py": "ad8421a13f973c233ef9096c639866aa3a358a1213c968c7dac690d0d71c76f3",
+   "benchmarks/onset_feedback/onset_score.py": "7f46d292df3c8ab6dc21641f54e8351b59c0068d6f7815ac4a916efaa1d5bc11",
+   "coactivity/calibration/onset.py": "87f72ea453806f321ee5bb626c3e4d4b8b83028a40e229efc8d6919a631e0a3b",
+   "coactivity/calibration/conserved.py": "5eaba728b212eae0715b0856f387647e7debaa0a033b0621f2a3c532a338484d",
+   "coactivity/calibration/feedback.py": "70646316ccc53098f7f249797ddffc05f5540f981e9e61c08b20076e88a0675c",
+   "coactivity/channels.py": "a10ae40d923cd6752abfdb42354121874583e3605185034b718cc0dc1b59d90b",
+   "coactivity/continuation.py": "588f03dbdb311c9aff39e9269d5868709fdee3866699cb005605b97de99a3995",
+   "coactivity/forecast.py": "333a9c64484cc626245acd4314f279ca63bb7b3b6bdbb3a9726d4a1950926a95",
+   "coactivity/coverage.py": "f35d24a2ad8286aeaaaae011b3a09e309f985f9618489da94cef540fe64f57bd",
+   "coactivity/provenance.py": "9f609faa31f3710499643afb67f384c2abf8a0d5d90bb1be743916882e6f1705",
+   "coactivity/schema.py": "e623dee299d887298770a54762c2eb0e7b060caa13bb5f760aefc7591c4e9f3a"
+  },
+  "versions": {
+   "python": "3.12.15",
+   "coactivity": "0.7.0",
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "scipy": "1.18.1"
+  }
+ },
+ "decision": "ship slow",
+ "step1": "PASS",
+ "step2": "PASS",
+ "step2_claimed": true,
+ "onset_events": {
+  "us_east": 10087,
+  "us_west": 3198,
+  "nordic": 1164,
+  "europe": 3192
+ },
+ "sparse_panels": [],
+ "support": {
+  "us_east_onset": 45,
+  "us_east_all": 45,
+  "us_west_onset": 45,
+  "us_west_all": 45,
+  "nordic_onset": 45,
+  "nordic_all": 45,
+  "europe_onset": 45,
+  "europe_all": 45
+ },
+ "methods": [
+  "release",
+  "pooled",
+  "conserved",
+  "fast",
+  "slow"
+ ],
+ "points": {
+  "error": {
+   "onset": [
+    29.516027031111186,
+    16.576863013831886,
+    16.595557151172855,
+    9.175302898693008,
+    9.22430715728938
+   ],
+   "all": [
+    29.376884448941375,
+    16.14136063295746,
+    16.1412386824033,
+    9.035478988629784,
+    9.052731553724715
+   ]
+  },
+  "cumulative": {
+   "onset": [
+    9.282466879906375,
+    3.800809124208824,
+    3.6929248525086384,
+    0.8722867615423113,
+    0.9681471628683642
+   ],
+   "all": [
+    6.421364122219568,
+    3.2269479058188266,
+    3.226893848319575,
+    0.674437632978657,
+    0.7915280360228497
+   ]
+  },
+  "pooled": {
+   "loss": -3.9063496540934666e-05,
+   "square": -5.965575845423456e-06
+  },
+  "harm": {
+   "loss": [
+    7.3118692577371025,
+    0.0021542328510815167,
+    0.0,
+    0.2876137848198512,
+    0.15171477157078783
+   ],
+   "square": [
+    4.118694847397686,
+    0.0008882507868790412,
+    0.0,
+    0.15109998172282424,
+    0.07756650047827662
+   ]
+  },
+  "panels": {
+   "us_east": {
+    "onset": {
+     "years": 45,
+     "n": 217612,
+     "events": 10087,
+     "annual": [
+      52.85603915702284,
+      29.427329921188136,
+      29.46328706352764,
+      15.42565512448582,
+      15.063770642861533
+     ],
+     "log_loss": [
+      0.1686507130086325,
+      0.16662606055365028,
+      0.1666224711176402,
+      0.167101700313182,
+      0.16687526201908193
+     ],
+     "brier": [
+      0.042939385592879346,
+      0.04261730524203271,
+      0.042616926696845976,
+      0.04268132086529574,
+      0.042649983155496105
+     ],
+     "cumulative": [
+      16.853731292362927,
+      5.141638787735572,
+      4.760530375274154,
+      0.9579773797004044,
+      0.9319451069809719
+     ],
+     "running_events": [
+      174.64114869988248,
+      74.70198560904741,
+      69.53117798982124,
+      20.931184438053865,
+      21.718859153982752
+     ],
+     "running": [
+      8.025345509433418,
+      3.432806353006609,
+      3.195190430207031,
+      0.9618580059028852,
+      0.9980542963615404
+     ],
+     "worst_year_error": [
+      143.43653582374822,
+      96.90546230806153,
+      96.07340142556295,
+      50.740772507062104,
+      49.94923605832717
+     ]
+    },
+    "all": {
+     "years": 45,
+     "n": 229749,
+     "events": 12108,
+     "annual": [
+      49.57088230880081,
+      26.8852700966982,
+      26.884623468846122,
+      14.410766730292469,
+      13.924518235302099
+     ],
+     "log_loss": [
+      0.18353342568162045,
+      0.1809841953324194,
+      0.18098963815088687,
+      0.18144355100230405,
+      0.18122907481282893
+     ],
+     "brier": [
+      0.04799567661985333,
+      0.04753792761611193,
+      0.04753987865001752,
+      0.04760087105383514,
+      0.04757118882799338
+     ],
+     "cumulative": [
+      9.068032694447858,
+      2.7263491494306122,
+      2.726078711015106,
+      0.8755959969174242,
+      0.9002530571484788
+     ],
+     "running_events": [
+      103.52383078673483,
+      44.578870437352215,
+      44.57661585835309,
+      6.901069663369667,
+      6.4781551329731695
+     ],
+     "running": [
+      4.5059534877947165,
+      1.940329247890185,
+      1.9402311156241414,
+      0.30037430689011346,
+      0.28196663023443713
+     ],
+     "worst_year_error": [
+      149.01498693516052,
+      75.62622442461247,
+      75.62590074374889,
+      35.610942763072366,
+      34.86376971411915
+     ]
+    }
+   },
+   "us_west": {
+    "onset": {
+     "years": 45,
+     "n": 321665,
+     "events": 3198,
+     "annual": [
+      22.12937238878505,
+      12.177385358652742,
+      12.205948867285954,
+      7.0500655388832705,
+      7.144502325575933
+     ],
+     "log_loss": [
+      0.04860004413216694,
+      0.046977364712658266,
+      0.046977623069380144,
+      0.04695634218611327,
+      0.04695948773553017
+     ],
+     "brier": [
+      0.009722164594920476,
+      0.009637769651185277,
+      0.009637801409892482,
+      0.009638452390585975,
+      0.009637783006866622
+     ],
+     "cumulative": [
+      3.5250162745792903,
+      3.4574807975288047,
+      3.4899494373861897,
+      0.033588105368482335,
+      0.005381331117134294
+     ],
+     "running_events": [
+      61.16443601249579,
+      74.30570621979449,
+      74.96972314835536,
+      5.85795387206781,
+      6.12840972674185
+     ],
+     "running": [
+      1.9014949096885203,
+      2.3100339241072074,
+      2.3306770443895157,
+      0.18211349920158582,
+      0.1905214967976575
+     ],
+     "worst_year_error": [
+      47.77364134100727,
+      34.15910041048674,
+      34.007102816442,
+      33.28327338624065,
+      33.32712387526234
+     ]
+    },
+    "all": {
+     "years": 45,
+     "n": 325818,
+     "events": 3516,
+     "annual": [
+      23.551342271120802,
+      12.520987191798154,
+      12.521179629599219,
+      7.343112377991843,
+      7.409671033019347
+     ],
+     "log_loss": [
+      0.05158147204827593,
+      0.04972510830092461,
+      0.049725683887474156,
+      0.049704674258429594,
+      0.04970777971347869
+     ],
+     "brier": [
+      0.010512721455759868,
+      0.010405451333188834,
+      0.010405544447494015,
+      0.010406187130540288,
+      0.01040552627904011
+     ],
+     "cumulative": [
+      1.639531938818909,
+      3.9336900943445854,
+      3.9338574032587443,
+      0.4552322085482589,
+      0.49370492579268627
+     ],
+     "running_events": [
+      34.42303290494803,
+      85.26561205447886,
+      85.26839152666062,
+      9.331489471683135,
+      10.880021066496777
+     ],
+     "running": [
+      1.0565110860955513,
+      2.616970580338682,
+      2.617055887847222,
+      0.2864019014199073,
+      0.3339294043452718
+     ],
+     "worst_year_error": [
+      54.3494025061238,
+      32.56002920172134,
+      32.56224770028808,
+      30.013522246467183,
+      30.056363405848483
+     ]
+    }
+   },
+   "nordic": {
+    "onset": {
+     "years": 45,
+     "n": 285081,
+     "events": 1164,
+     "annual": [
+      16.048142012151697,
+      11.313721390886002,
+      11.31206372743923,
+      7.582825084772469,
+      7.743119406649722
+     ],
+     "log_loss": [
+      0.021071301981953044,
+      0.01963598796898408,
+      0.019635574450152283,
+      0.01954094841059256,
+      0.019543498602485117
+     ],
+     "brier": [
+      0.004127428054298864,
+      0.003964171076648329,
+      0.003964156543018772,
+      0.003960967180644913,
+      0.003961380177877586
+     ],
+     "cumulative": [
+      5.348349535346585,
+      5.915646525776555,
+      5.909604449646315,
+      1.4447039863049336,
+      1.86700032603393
+     ],
+     "running_events": [
+      46.95692286694662,
+      60.59703628618479,
+      60.55120507849437,
+      19.357523139624877,
+      24.825368467407078
+     ],
+     "running": [
+      1.6471431932309282,
+      2.1256076794379415,
+      2.124000023800056,
+      0.6790183540686638,
+      0.8708180645994323
+     ],
+     "worst_year_error": [
+      103.53514433446044,
+      47.164856561096435,
+      47.16301183864251,
+      42.84146440480892,
+      43.11241468530221
+     ]
+    },
+    "all": {
+     "years": 45,
+     "n": 286353,
+     "events": 1238,
+     "annual": [
+      16.522061722028454,
+      11.394782263959842,
+      11.394808480796513,
+      7.732162561214352,
+      7.855348239240384
+     ],
+     "log_loss": [
+      0.0220300636960307,
+      0.02057153907947355,
+      0.02057129684455212,
+      0.020477091140460573,
+      0.020479630004222867
+     ],
+     "brier": [
+      0.004362572032750081,
+      0.004196923666195676,
+      0.004196935428589415,
+      0.004193760233585688,
+      0.0041941713962558485
+     ],
+     "cumulative": [
+      5.395821693931669,
+      5.5187671985728,
+      5.518749724578612,
+      1.073682660535893,
+      1.4941031304673484
+     ],
+     "running_events": [
+      47.4701781880531,
+      56.53836499595256,
+      56.5380831100005,
+      15.349384331847528,
+      20.82735586914242
+     ],
+     "running": [
+      1.6577503357063867,
+      1.974428938965283,
+      1.974419094963227,
+      0.5360301562004772,
+      0.7273315058386823
+     ],
+     "worst_year_error": [
+      107.95473305812023,
+      45.843644681022546,
+      45.84367128870614,
+      41.55022234273881,
+      41.81941091789731
+     ]
+    }
+   },
+   "europe": {
+    "onset": {
+     "years": 45,
+     "n": 290690,
+     "events": 3192,
+     "annual": [
+      27.030554566485144,
+      13.389015384600672,
+      13.400928946438597,
+      6.642665846630477,
+      6.945836254070329
+     ],
+     "log_loss": [
+      0.04893846045787257,
+      0.047109006200062975,
+      0.04711059705148802,
+      0.047089326347971944,
+      0.04710301512968655
+     ],
+     "brier": [
+      0.010760157778314065,
+      0.010529899425448068,
+      0.010530023138231774,
+      0.010527632572883396,
+      0.01052854467147512
+     ],
+     "cumulative": [
+      11.402770417336695,
+      0.6884703857943648,
+      0.6116151477278936,
+      1.052877574795425,
+      1.0682618873414202
+     ],
+     "running_events": [
+      163.76348741169244,
+      7.044264011482687,
+      6.926849658830086,
+      9.625961810283561,
+      9.625427631932318
+     ],
+     "running": [
+      5.633612694337351,
+      0.24232907948270274,
+      0.2382899191176197,
+      0.33114182841802475,
+      0.33112345219760975
+     ],
+     "worst_year_error": [
+      86.68047613805984,
+      39.15772004696342,
+      39.1594526041304,
+      23.442994902061237,
+      25.11363941492021
+     ]
+    },
+    "all": {
+     "years": 45,
+     "n": 294435,
+     "events": 3522,
+     "annual": [
+      27.86325149381544,
+      13.764402979373653,
+      13.764343150371353,
+      6.655874285020467,
+      7.021388707337035
+     ],
+     "log_loss": [
+      0.052184505188789705,
+      0.05021113017630524,
+      0.050212799361306376,
+      0.05019179920573696,
+      0.05020531387606017
+     ],
+     "brier": [
+      0.011655104763743913,
+      0.011406140486016117,
+      0.011406335927282947,
+      0.011403975768194786,
+      0.011404876265552874
+     ],
+     "cumulative": [
+      9.58207016167984,
+      0.7289851809273078,
+      0.728889554425837,
+      0.29323966591305184,
+      0.2780510306828856
+     ],
+     "running_events": [
+      138.9411091893794,
+      18.065984333227583,
+      18.06525382177081,
+      9.359394332956688,
+      9.377170154729978
+     ],
+     "running": [
+      4.718906012851034,
+      0.6135814129851269,
+      0.6135566023662543,
+      0.3178764186647881,
+      0.3184801451841655
+     ],
+     "worst_year_error": [
+      80.64784272780584,
+      36.69343758415539,
+      36.69347277174378,
+      21.15945159104971,
+      22.810703275120023
+     ]
+    }
+   }
+  }
+ },
+ "upper_bounds": [
+  {
+   "a_fast": {
+    "onset_vs_conserved": -6.329945609252709,
+    "onset_vs_conserved_99": -5.983869697034227,
+    "onset_vs_release": -17.51034550808848,
+    "onset_vs_release_99": -16.66443697707761,
+    "all_vs_conserved": -6.061876280232471,
+    "all_vs_conserved_99": -5.723917103080699,
+    "all_vs_release": -17.72086727377249,
+    "all_vs_release_99": -16.959281019975638
+   },
+   "a_slow": {
+    "onset_vs_conserved": -6.275590224027907,
+    "onset_vs_conserved_99": -5.937320443000538,
+    "onset_vs_release": -17.392447129643,
+    "onset_vs_release_99": -16.52322343755068,
+    "all_vs_conserved": -6.077917169759188,
+    "all_vs_conserved_99": -5.763282658210338,
+    "all_vs_release": -17.683729411787915,
+    "all_vs_release_99": -16.92817614221967
+   },
+   "b_onset": -0.18901369980656,
+   "b_all": -0.25347491036664904,
+   "c_log_loss": -0.09620139277052689,
+   "c_brier": -0.03951234246112825,
+   "pooled_slow_minus_fast": {
+    "log_loss": [
+     -5.2933121661019634e-05,
+     -2.5069035791320157e-05
+    ],
+    "brier": [
+     -8.036444206958738e-06,
+     -3.894040478668111e-06
+    ]
+   }
+  },
+  {
+   "a_fast": {
+    "onset_vs_conserved": -6.329429831207797,
+    "onset_vs_conserved_99": -5.9892184564801685,
+    "onset_vs_release": -17.502191439904973,
+    "onset_vs_release_99": -16.668802391746546,
+    "all_vs_conserved": -6.060775925079783,
+    "all_vs_conserved_99": -5.730258444798233,
+    "all_vs_release": -17.716225168275344,
+    "all_vs_release_99": -16.937488533229093
+   },
+   "a_slow": {
+    "onset_vs_conserved": -6.281587617152597,
+    "onset_vs_conserved_99": -5.941781448969559,
+    "onset_vs_release": -17.384756892582185,
+    "onset_vs_release_99": -16.53074012923334,
+    "all_vs_conserved": -6.080462987389245,
+    "all_vs_conserved_99": -5.761644569347752,
+    "all_vs_release": -17.67412331390511,
+    "all_vs_release_99": -16.88942275609829
+   },
+   "b_onset": -0.18809699711036487,
+   "b_all": -0.2515481554754811,
+   "c_log_loss": -0.096085894902625,
+   "c_brier": -0.03940064307423886,
+   "pooled_slow_minus_fast": {
+    "log_loss": [
+     -5.300078848489782e-05,
+     -2.4964899459658776e-05
+    ],
+    "brier": [
+     -8.033920439719828e-06,
+     -3.871137765376717e-06
+    ]
+   }
+  },
+  {
+   "a_fast": {
+    "onset_vs_conserved": -6.316909897995106,
+    "onset_vs_conserved_99": -5.9735206265596315,
+    "onset_vs_release": -17.46880082949333,
+    "onset_vs_release_99": -16.61591533783134,
+    "all_vs_conserved": -6.051948462758694,
+    "all_vs_conserved_99": -5.7104939678937425,
+    "all_vs_release": -17.698212041390477,
+    "all_vs_release_99": -16.939152665278545
+   },
+   "a_slow": {
+    "onset_vs_conserved": -6.26318438531869,
+    "onset_vs_conserved_99": -5.924696085632357,
+    "onset_vs_release": -17.356149456983882,
+    "onset_vs_release_99": -16.482367213513864,
+    "all_vs_conserved": -6.06264840915792,
+    "all_vs_conserved_99": -5.74732952381626,
+    "all_vs_release": -17.663976881665153,
+    "all_vs_release_99": -16.89563182941098
+   },
+   "b_onset": -0.18881084993834768,
+   "b_all": -0.25246947344614507,
+   "c_log_loss": -0.09577088273263648,
+   "c_brier": -0.039456058401160544,
+   "pooled_slow_minus_fast": {
+    "log_loss": [
+     -5.311439327105014e-05,
+     -2.4878094010736368e-05
+    ],
+    "brier": [
+     -8.042407409278833e-06,
+     -3.884528632411721e-06
+    ]
+   }
+  },
+  {
+   "a_fast": {
+    "onset_vs_conserved": -6.323784044160403,
+    "onset_vs_conserved_99": -5.9901792470573865,
+    "onset_vs_release": -17.479873363948606,
+    "onset_vs_release_99": -16.60326024887637,
+    "all_vs_conserved": -6.056453880776434,
+    "all_vs_conserved_99": -5.7320299690611725,
+    "all_vs_release": -17.695027945297753,
+    "all_vs_release_99": -16.95919545263068
+   },
+   "a_slow": {
+    "onset_vs_conserved": -6.275426851287893,
+    "onset_vs_conserved_99": -5.946352899256637,
+    "onset_vs_release": -17.364302797180436,
+    "onset_vs_release_99": -16.473797369501263,
+    "all_vs_conserved": -6.076370843381731,
+    "all_vs_conserved_99": -5.768309517877114,
+    "all_vs_release": -17.66135735083036,
+    "all_vs_release_99": -16.917099174508078
+   },
+   "b_onset": -0.1877682009559414,
+   "b_all": -0.25162335488467724,
+   "c_log_loss": -0.0963771765814581,
+   "c_brier": -0.039613213623721034,
+   "pooled_slow_minus_fast": {
+    "log_loss": [
+     -5.320959112704887e-05,
+     -2.5003396010177715e-05
+    ],
+    "brier": [
+     -8.062971766445683e-06,
+     -3.8964325064575135e-06
+    ]
+   }
+  },
+  {
+   "a_fast": {
+    "onset_vs_conserved": -6.3102335220911305,
+    "onset_vs_conserved_99": -5.959319419217752,
+    "onset_vs_release": -17.49475645275872,
+    "onset_vs_release_99": -16.62685064715594,
+    "all_vs_conserved": -6.040946089168646,
+    "all_vs_conserved_99": -5.705473878001273,
+    "all_vs_release": -17.70324314478585,
+    "all_vs_release_99": -16.91975405816255
+   },
+   "a_slow": {
+    "onset_vs_conserved": -6.262076885628122,
+    "onset_vs_conserved_99": -5.9142820429022125,
+    "onset_vs_release": -17.380828484212632,
+    "onset_vs_release_99": -16.494838631872202,
+    "all_vs_conserved": -6.062038327005711,
+    "all_vs_conserved_99": -5.74156234121707,
+    "all_vs_release": -17.67628919883377,
+    "all_vs_release_99": -16.869832561307277
+   },
+   "b_onset": -0.18668173751060194,
+   "b_all": -0.2496765711534894,
+   "c_log_loss": -0.09608403412451062,
+   "c_brier": -0.0401501876837096,
+   "pooled_slow_minus_fast": {
+    "log_loss": [
+     -5.320162771273633e-05,
+     -2.4923183422066867e-05
+    ],
+    "brier": [
+     -8.040663781958434e-06,
+     -3.8868018906501195e-06
+    ]
+   }
+  }
+ ],
+ "checks": [
+  {
+   "step1": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true
+   },
+   "step2": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true,
+    "b_onset_within_5pct_of_fast": true,
+    "b_all_within_5pct_of_fast": true,
+    "c_log_loss_fast_harms": true,
+    "c_log_loss_point_lower": true,
+    "c_log_loss_interval": true,
+    "c_brier_fast_harms": true,
+    "c_brier_point_lower": true,
+    "c_brier_interval": true
+   }
+  },
+  {
+   "step1": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true
+   },
+   "step2": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true,
+    "b_onset_within_5pct_of_fast": true,
+    "b_all_within_5pct_of_fast": true,
+    "c_log_loss_fast_harms": true,
+    "c_log_loss_point_lower": true,
+    "c_log_loss_interval": true,
+    "c_brier_fast_harms": true,
+    "c_brier_point_lower": true,
+    "c_brier_interval": true
+   }
+  },
+  {
+   "step1": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true
+   },
+   "step2": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true,
+    "b_onset_within_5pct_of_fast": true,
+    "b_all_within_5pct_of_fast": true,
+    "c_log_loss_fast_harms": true,
+    "c_log_loss_point_lower": true,
+    "c_log_loss_interval": true,
+    "c_brier_fast_harms": true,
+    "c_brier_point_lower": true,
+    "c_brier_interval": true
+   }
+  },
+  {
+   "step1": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true
+   },
+   "step2": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true,
+    "b_onset_within_5pct_of_fast": true,
+    "b_all_within_5pct_of_fast": true,
+    "c_log_loss_fast_harms": true,
+    "c_log_loss_point_lower": true,
+    "c_log_loss_interval": true,
+    "c_brier_fast_harms": true,
+    "c_brier_point_lower": true,
+    "c_brier_interval": true
+   }
+  },
+  {
+   "step1": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true
+   },
+   "step2": {
+    "a_onset_vs_conserved_2pct": true,
+    "a_onset_vs_conserved_interval": true,
+    "a_onset_vs_release_2pct": true,
+    "a_onset_vs_release_interval": true,
+    "a_all_vs_conserved_2pct": true,
+    "a_all_vs_conserved_interval": true,
+    "a_all_vs_release_2pct": true,
+    "a_all_vs_release_interval": true,
+    "d_us_east_onset_annual": true,
+    "d_us_east_onset_log_loss": true,
+    "d_us_east_onset_brier": true,
+    "d_us_east_all_annual": true,
+    "d_us_east_all_log_loss": true,
+    "d_us_east_all_brier": true,
+    "d_us_west_onset_annual": true,
+    "d_us_west_onset_log_loss": true,
+    "d_us_west_onset_brier": true,
+    "d_us_west_all_annual": true,
+    "d_us_west_all_log_loss": true,
+    "d_us_west_all_brier": true,
+    "d_nordic_onset_annual": true,
+    "d_nordic_onset_log_loss": true,
+    "d_nordic_onset_brier": true,
+    "d_nordic_all_annual": true,
+    "d_nordic_all_log_loss": true,
+    "d_nordic_all_brier": true,
+    "d_europe_onset_annual": true,
+    "d_europe_onset_log_loss": true,
+    "d_europe_onset_brier": true,
+    "d_europe_all_annual": true,
+    "d_europe_all_log_loss": true,
+    "d_europe_all_brier": true,
+    "e_onset_vs_conserved": true,
+    "e_onset_vs_release": true,
+    "e_all_vs_conserved": true,
+    "e_all_vs_release": true,
+    "b_onset_within_5pct_of_fast": true,
+    "b_all_within_5pct_of_fast": true,
+    "c_log_loss_fast_harms": true,
+    "c_log_loss_point_lower": true,
+    "c_log_loss_interval": true,
+    "c_brier_fast_harms": true,
+    "c_brier_point_lower": true,
+    "c_brier_interval": true
+   }
+  }
+ ],
+ "failed": {
+  "step1": [],
+  "step2": []
+ },
+ "reported": {
+  "annual_error": {
+   "onset": {
+    "release": {
+     "interval": [
+      26.318445958688624,
+      32.81059674413403
+     ],
+     "minus_conserved": [
+      10.31999508168382,
+      15.5539434048644
+     ]
+    },
+    "pooled": {
+     "interval": [
+      15.036895840215061,
+      18.211620947740613
+     ],
+     "minus_conserved": [
+      -0.0978036087656153,
+      0.0584758532250605
+     ]
+    },
+    "conserved": {
+     "interval": [
+      15.073844612925669,
+      18.2108514219854
+     ],
+     "minus_conserved": [
+      0.0,
+      0.0
+     ]
+    },
+    "fast": {
+     "interval": [
+      8.139237623151459,
+      10.268753214085951
+     ],
+     "minus_conserved": [
+      -8.519469271996934,
+      -6.329945609252709
+     ]
+    },
+    "slow": {
+     "interval": [
+      8.223183702065864,
+      10.265259026279926
+     ],
+     "minus_conserved": [
+      -8.479956415191065,
+      -6.275590224027907
+     ]
+    }
+   },
+   "all": {
+    "release": {
+     "interval": [
+      26.557202767589818,
+      32.37745666190285
+     ],
+     "minus_conserved": [
+      10.848477915904594,
+      15.659335334657586
+     ]
+    },
+    "pooled": {
+     "interval": [
+      14.710014992894834,
+      17.635084887205917
+     ],
+     "minus_conserved": [
+      -0.00010966781788752655,
+      0.0003966291121439091
+     ]
+    },
+    "conserved": {
+     "interval": [
+      14.710054292973291,
+      17.635051326241612
+     ],
+     "minus_conserved": [
+      0.0,
+      0.0
+     ]
+    },
+    "fast": {
+     "interval": [
+      7.985705668630031,
+      10.104758016327775
+     ],
+     "minus_conserved": [
+      -8.149377763047427,
+      -6.061876280232471
+     ]
+    },
+    "slow": {
+     "interval": [
+      7.9946091046296806,
+      10.120411995155397
+     ],
+     "minus_conserved": [
+      -8.108265152866442,
+      -6.077917169759188
+     ]
+    }
+   }
+  },
+  "panel_change": {
+   "us_east_onset_log_loss_fast_vs_conserved_pct": {
+    "point": 0.2876137848198539,
+    "interval": [
+     0.1645036192496363,
+     0.4029858695727351
+    ]
+   },
+   "us_east_onset_log_loss_slow_vs_conserved_pct": {
+    "point": 0.15171477157079494,
+    "interval": [
+     0.05612345509029559,
+     0.24161562655375388
+    ]
+   },
+   "us_east_onset_brier_fast_vs_conserved_pct": {
+    "point": 0.15109998172282246,
+    "interval": [
+     0.06748849527159373,
+     0.22716187207571453
+    ]
+   },
+   "us_east_onset_brier_slow_vs_conserved_pct": {
+    "point": 0.0775665004782553,
+    "interval": [
+     0.01388694879482122,
+     0.13615507558824289
+    ]
+   },
+   "us_east_all_log_loss_fast_vs_conserved_pct": {
+    "point": 0.2507949383482355,
+    "interval": [
+     0.14352724328113908,
+     0.35126932545153366
+    ]
+   },
+   "us_east_all_log_loss_slow_vs_conserved_pct": {
+    "point": 0.13229302206927684,
+    "interval": [
+     0.04893326166719947,
+     0.21073118116373904
+    ]
+   },
+   "us_east_all_brier_fast_vs_conserved_pct": {
+    "point": 0.12829734856212838,
+    "interval": [
+     0.05738523599874146,
+     0.19274533995144116
+    ]
+   },
+   "us_east_all_brier_slow_vs_conserved_pct": {
+    "point": 0.06586087063109858,
+    "interval": [
+     0.01181230758075858,
+     0.11561900027638683
+    ]
+   },
+   "us_west_onset_log_loss_fast_vs_conserved_pct": {
+    "point": -0.04530004260845999,
+    "interval": [
+     -0.18266977049625682,
+     0.07897458517970851
+    ]
+   },
+   "us_west_onset_log_loss_slow_vs_conserved_pct": {
+    "point": -0.03860419634936818,
+    "interval": [
+     -0.14692448595753943,
+     0.05947255563163832
+    ]
+   },
+   "us_west_onset_brier_fast_vs_conserved_pct": {
+    "point": 0.006754452242859088,
+    "interval": [
+     -0.04509976004982846,
+     0.05637613943148711
+    ]
+   },
+   "us_west_onset_brier_slow_vs_conserved_pct": {
+    "point": -0.00019094630691540715,
+    "interval": [
+     -0.03995656337666076,
+     0.03657568750380591
+    ]
+   },
+   "us_west_all_log_loss_fast_vs_conserved_pct": {
+    "point": -0.04225106102533971,
+    "interval": [
+     -0.17039418734275835,
+     0.07361676327602694
+    ]
+   },
+   "us_west_all_log_loss_slow_vs_conserved_pct": {
+    "point": -0.036005887894830835,
+    "interval": [
+     -0.13703253256020703,
+     0.055512597614210665
+    ]
+   },
+   "us_west_all_brier_fast_vs_conserved_pct": {
+    "point": 0.006176351939245706,
+    "interval": [
+     -0.041200956977033854,
+     0.0515444797582098
+    ]
+   },
+   "us_west_all_brier_slow_vs_conserved_pct": {
+    "point": -0.00017460358749588067,
+    "interval": [
+     -0.036524032997750644,
+     0.033442512479109336
+    ]
+   },
+   "nordic_onset_log_loss_fast_vs_conserved_pct": {
+    "point": -0.4819112361593767,
+    "interval": [
+     -0.8623163189130106,
+     -0.10564201257875806
+    ]
+   },
+   "nordic_onset_log_loss_slow_vs_conserved_pct": {
+    "point": -0.4689236258450791,
+    "interval": [
+     -0.8084619489189132,
+     -0.1459212717164807
+    ]
+   },
+   "nordic_onset_brier_fast_vs_conserved_pct": {
+    "point": -0.08045500573068409,
+    "interval": [
+     -0.20699071936384067,
+     0.04407907827319146
+    ]
+   },
+   "nordic_onset_brier_slow_vs_conserved_pct": {
+    "point": -0.07003671805230738,
+    "interval": [
+     -0.18428948023628794,
+     0.039071028950579616
+    ]
+   },
+   "nordic_all_log_loss_fast_vs_conserved_pct": {
+    "point": -0.45794732730472276,
+    "interval": [
+     -0.8189590938438914,
+     -0.10060581426010472
+    ]
+   },
+   "nordic_all_log_loss_slow_vs_conserved_pct": {
+    "point": -0.44560554943102204,
+    "interval": [
+     -0.7684080672318283,
+     -0.1389450180211542
+    ]
+   },
+   "nordic_all_brier_fast_vs_conserved_pct": {
+    "point": -0.07565508351876815,
+    "interval": [
+     -0.19450094194192635,
+     0.0416177982838489
+    ]
+   },
+   "nordic_all_brier_slow_vs_conserved_pct": {
+    "point": -0.06585834784920053,
+    "interval": [
+     -0.1734336801747613,
+     0.03673243634344901
+    ]
+   },
+   "europe_onset_log_loss_fast_vs_conserved_pct": {
+    "point": -0.045150570884985086,
+    "interval": [
+     -0.22693776743125976,
+     0.12387897015480429
+    ]
+   },
+   "europe_onset_log_loss_slow_vs_conserved_pct": {
+    "point": -0.01609387754773195,
+    "interval": [
+     -0.15710584663106872,
+     0.11232053002025894
+    ]
+   },
+   "europe_onset_brier_fast_vs_conserved_pct": {
+    "point": -0.02270237507549666,
+    "interval": [
+     -0.11677159091455336,
+     0.06272408861554497
+    ]
+   },
+   "europe_onset_brier_slow_vs_conserved_pct": {
+    "point": -0.014040489154169222,
+    "interval": [
+     -0.09196326041050223,
+     0.05523997874169014
+    ]
+   },
+   "europe_all_log_loss_fast_vs_conserved_pct": {
+    "point": -0.04182231589661001,
+    "interval": [
+     -0.21050522215102424,
+     0.1145811193421747
+    ]
+   },
+   "europe_all_log_loss_slow_vs_conserved_pct": {
+    "point": -0.014907524259584193,
+    "interval": [
+     -0.14577324294858807,
+     0.10393257646864539
+    ]
+   },
+   "europe_all_brier_fast_vs_conserved_pct": {
+    "point": -0.020691649826972025,
+    "interval": [
+     -0.10651915485277552,
+     0.057075773917640835
+    ]
+   },
+   "europe_all_brier_slow_vs_conserved_pct": {
+    "point": -0.012796937942013642,
+    "interval": [
+     -0.08395488595446393,
+     0.05024908393371992
+    ]
+   }
+  },
+  "block_sensitivity_upper": {
+   "1": {
+    "onset_fast_minus_conserved": -6.3023542968855955,
+    "onset_fast_minus_release": -17.663782240261813,
+    "onset_slow_minus_conserved": -6.274119918566719,
+    "onset_slow_minus_release": -17.557559920455706,
+    "all_fast_minus_conserved": -6.009416276974376,
+    "all_fast_minus_release": -17.819270419581407,
+    "all_slow_minus_conserved": -6.0275302722218465,
+    "all_slow_minus_release": -17.76653382694533,
+    "b_onset": -0.20448236399512937,
+    "b_all": -0.24795321938866596,
+    "harm_log_loss_slow_minus_fast": -0.09589356861569032,
+    "harm_brier_slow_minus_fast": -0.04376445216203618
+   },
+   "5": {
+    "onset_fast_minus_conserved": -6.424359301386723,
+    "onset_fast_minus_release": -17.779802256889713,
+    "onset_slow_minus_conserved": -6.347627652834307,
+    "onset_slow_minus_release": -17.63244674461339,
+    "all_fast_minus_conserved": -6.220501569962815,
+    "all_fast_minus_release": -18.1093830573889,
+    "all_slow_minus_conserved": -6.200842976127484,
+    "all_slow_minus_release": -18.067502106789238,
+    "b_onset": -0.19675371359350635,
+    "b_all": -0.26260287691135403,
+    "harm_log_loss_slow_minus_fast": -0.1002410706443669,
+    "harm_brier_slow_minus_fast": -0.033636133618559785
+   }
+  }
+ }
+}

@@ -13,10 +13,32 @@ weather and streamflow measurements.
 
 [Method search](method-search.md) · [Decision rules](validation-07.md)
 
+[Repeat forecasts outside the United States](fresh-rivers.md) is the second
+test of the continuation forecast, on 396 river pairs in 20 countries. On
+days in months without a joint event the year before, log loss with the
+default rule was 10.2% lower than with `all_signals`. A simpler rule without
+conditions on other places lowered it by 13.8% and was added because of this
+result. Neither rule was shown to beat the default online `mixture` on the
+days it changes. A third rule failed one of its four checks and is not
+shipped.
+
+[Correcting daily forecasts](onset-feedback.md) tests a feedback step on 74
+weather stations in four regions. Its constants were proposed on six other
+weather panels, but these stations decided between two sets of them. The
+annual gap between expected and observed event starts fell by 44% against the
+same forecasts without that step. In the eastern United States log loss and
+Brier score of starts got worse, log loss by 0.15%. The upstream forecaster is
+part of the benchmark and is not shipped.
+
 [Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
 selected rule lowered cold-month log loss on 25 new river pairs by 13.8%
-and changed no weather predictions. The 99% interval includes zero when
-resampling entire river regions. [Community recovery](community-selection.md)
+against `all_signals`, the only baseline compared. Three pairs have one gauge
+downstream of the other. The years 2020–25 overlap development, and the 99%
+interval includes zero when resampling entire river regions. About 73% of the
+gain comes from 2023 (about 5% without it, with a 95% interval that includes
+zero) and 47% from one pair. No weather prediction changed, so harm on
+weather was not tested.
+[Community recovery](community-selection.md)
 screened 20 alternatives. Consensus improved mean adjusted Rand index
 by 0.046 on 800 new synthetic graphs but split random graphs too.
 
@@ -142,3 +164,11 @@ models such as [EventFM](https://arxiv.org/abs/2612.08454) and
 [dynamic graph models](https://arxiv.org/abs/2611.03246) are related research.
 Their targets differ from a binary joint outcome in a fixed window. We have
 not evaluated them here.
+
+## Data of third parties
+
+Site lists in this folder hold station numbers, names and areas from public
+catalogues. These details keep the terms of their sources and are not offered
+under Apache-2.0. Belgian and Czech gauge names are left out, because their
+terms exclude commercial use. The river study lists the
+[terms by source](fresh-rivers.md#data-licences).

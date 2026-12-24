@@ -10,6 +10,7 @@ import numpy as np
 from coactivity.continuation import _adjust
 from history_sites import PRIOR
 from history_study import write
+from safeguard import report_weather
 from short_study import decision, file_hash, protocol, public, simulations
 from verify_history import selected_files
 
@@ -129,10 +130,9 @@ def main():
         regions,
         selected,
     )
-    write(
-        args.out / "public.json",
-        dict(protocol=spec, weather=w, rivers=r, checks=decision(r, w)),
-    )
+    checks = decision(r, w)
+    write(args.out / "public.json", dict(protocol=spec, weather=w, rivers=r, checks=checks))
+    report_weather(checks, w)
 
 
 if __name__ == "__main__":

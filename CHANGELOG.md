@@ -1,11 +1,77 @@
 # Changelog
 
+## 0.8.0
+
+- `forecast_continuation` takes `rule="simple"`, and `coactivity forecast
+  --method continuation` takes `--rule simple`. This rule uses the repeat
+  rate of the place, pulled toward the average of the group, and sets no
+  condition on other places or on how often events happen. Choose it only for
+  rare events that are known to persist. If the model holds no day after a
+  joint event, every forecast that this rule corrects is 0.5
+  ([guide](docs/pair-forecast.md#the-simple-rule)). The default rule is
+  unchanged, and so is the parameter digest in its receipts.
+- The continuation forecast was tested on 396 river pairs in 20 countries
+  whose rivers had no part in its design ([study](research/fresh-rivers.md)).
+  On days in months without a joint event the year before, log loss with the
+  default rule was 10.2% lower than with the direct two-signal model
+  `all_signals`. With `rule="simple"`, which was added because of this result,
+  it was 13.8% lower. Neither rule was shown to beat the default online
+  `mixture` on the days it changes. A third rule failed one of its four checks
+  and is not included.
+- `coactivity.calibration.OnsetFeedback` corrects the daily probabilities of
+  another forecaster from its past errors ([guide](docs/daily-feedback.md)).
+  It needs a panel of comparable series. With few events it corrects little.
+  On 74 weather stations the annual count error of event starts was 44% lower
+  than with the first two of its three steps alone. The constants of the
+  correction were proposed on six other weather panels, but these stations
+  decided between two sets of them. The third step changes only forecasts of
+  starts. In one of the four regions log loss and Brier score of starts were
+  worse, log loss by 0.15%. The correction was tested behind one forecaster,
+  which the package does not ship ([study](research/onset-feedback.md)).
+- `coactivity.partitions.guarded_partition` finds groups in one small weighted
+  graph and `repeated_partition` in four to ten graphs of the same nodes. Both
+  return `None` when the evidence is weak. They abstain on most measured
+  panels in the [study](research/small-communities.md), where
+  `consensus_partition` stays the better choice, although it always returns a
+  partition, with or without real groups. The repository holds a summary of
+  these trials, but not their code or raw results, so the figures cannot be
+  repeated from it. `guarded_partition` can split a graph that only links
+  nearby points and has no groups. Sensors along a road or over an area give
+  such graphs, so check any partition of them against another source.
+  `repeated_partition` expects independent, equally exposed graphs, not
+  cumulative windows, and was tested with eight.
+- `consensus_partition` uses weights as shares of the largest one, to twelve
+  significant digits, so multiplying all weights by a constant no longer
+  changes the groups, apart from rounding at the twelfth digit. Some graphs
+  get other groups than in 0.7.0, mostly when weights are tied, integer or
+  multiples of a common step. The stored 0.7.0 comparison replays with the
+  same scores.
+- The GHCN-Daily parser is in a module without training dependencies, so
+  the forecast replays run with the package dependencies.
+- Site selection downloads USGS daily values from `api.waterdata.usgs.gov`.
+  Set `COACTIVITY_USGS_API=legacy` for the older service.
+- New site selections can exclude gauges that lie downstream of each other or
+  of an earlier panel (`--skip-nested`).
+- Every report in the `research/*-results` folders has a
+  [record](research/replays.json) of the exact sources that reproduce it. The
+  tests compare it with the current files. The reports of the rare-event
+  study and of the experiments before it have none.
+- Study runners report a weather safeguard with no changed prediction as
+  not tested.
+- Documentation states what the 0.7.0 forecast comparison does and does not
+  show.
+
 ## 0.7.0
 
 - Use [continuation forecasts](research/forecast-screen.md) for rare,
-  persistent events with comparable peers. Against the direct model,
-  log loss fell 13.8% on cold months at 25 new river pairs. Weather
-  estimates stayed identical. Five pairs worsened.
+  persistent events with comparable peers. Against the direct model
+  (`all_signals`, the only baseline compared), log loss fell 13.8% on cold
+  months at 25 new river pairs, three of them with one gauge downstream of
+  the other. The scored years overlap development, and the 99% interval
+  includes zero when river regions are resampled. About 73% of the gain
+  comes from 2023 (about 5% without it, with a 95% interval that includes
+  zero) and 47% from one pair. Five pairs worsened. No weather prediction
+  changed, so harm on weather was not tested.
 - Use [consensus_partition](research/community-selection.md) with the
   community extra to combine five partitions and refit. Mean adjusted
   Rand index rose from 0.663 to 0.709 on 800 synthetic graphs at about

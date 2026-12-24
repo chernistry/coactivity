@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 import networkx as nx
+import numpy as np
 import pytest
 
 from coactivity.communities import _connected, _penalty, consensus_partition
@@ -111,12 +112,17 @@ def test_exact_adjusted_rand_and_paired_family_resampling(study):
 def test_frozen_development_receipt_and_blind_graph(study):
     receipt = ROOT / "research/community-selection-results/development.json"
     development = json.loads(receipt.read_text(encoding="utf-8"))
+    # test_replays.py ties this stored receipt to the current sources
+    development = dict(development, source_sha256=study.code_hashes())
     study.check_selection(development)
     assert len(set(study.METHODS)) == 20
     with pytest.raises(ValueError, match="selection"):
         study.check_selection(dict(development, winner="baseline"))
     with pytest.raises(ValueError, match="source"):
         study.check_selection(dict(development, source_sha256={}))
+    unknown = dict.fromkeys(development["source_sha256"], "0" * 64)
+    with pytest.raises(ValueError, match="source"):
+        study.check_selection(dict(development, source_sha256=unknown))
     graph, truth = study.sample("disconnected", study.DEVELOPMENT, 0)
     assert len(list(nx.isolates(graph))) >= 8
     assert not graph.graph and all(not data for _, data in graph.nodes(data=True))
@@ -125,3 +131,19 @@ def test_frozen_development_receipt_and_blind_graph(study):
     assert study.Comparison(graph).evaluate(study.SELECTED) == consensus_partition(
         graph
     )
+
+
+@pytest.mark.parametrize("factor", [10, 0.1, 1 / 60, 1 / 3600, 3.3])
+@pytest.mark.parametrize("counts", [1, 5])
+def test_tied_weights_do_not_depend_on_their_unit(counts, factor):
+    """Exact and rounded changes of unit. 0.7.0 fails for both, division by the largest weight for the second."""
+    pytest.importorskip("community.community_louvain")
+    for seed in range(40):
+        graph = nx.gnp_random_graph(30, 0.15, seed=seed)
+        draw = np.random.default_rng(seed)
+        for u, v in graph.edges:
+            graph[u][v]["weight"] = int(draw.integers(1, counts + 1))
+        scaled = graph.copy()
+        for u, v in scaled.edges:
+            scaled[u][v]["weight"] *= factor
+        assert consensus_partition(scaled) == consensus_partition(graph), seed

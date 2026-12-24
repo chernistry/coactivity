@@ -5,15 +5,18 @@ import json
 
 import numpy as np
 import pytest
+from scipy.optimize import minimize
 
 from coactivity.channels import forecast_channels
 from coactivity.continuation import (
     ContinuationModel,
     Transitions,
     _adjust,
+    _simple_rates,
     fit_continuation,
     forecast_continuation,
 )
+from coactivity.provenance import content_hash
 from coactivity.schema import ContractError
 
 CUT = datetime(2021, 1, 1, tzinfo=timezone.utc)
@@ -96,11 +99,70 @@ def test_other_places_only_and_thresholds():
         np.testing.assert_array_equal(_adjust(counts, 0, 1, last, p), p)
 
 
+def repeats(name, n, k):
+    """A place with n days after an event, k of them with another event."""
+    return Transitions(name, [31] * 12, [min(31, max(0, k - 31 * m)) for m in range(12)], n, k)
+
+
+def test_simple_rates_maximize_the_stated_posterior():
+    rng = np.random.default_rng(2)
+    n = np.array([0, 1, 5, 12, 40, 300])
+    k = rng.binomial(n, [0.5, 0.9, 0.2, 0.8, 0.6, 0.3])
+    rows = [repeats(f"p{i}", int(a), int(b)) for i, (a, b) in enumerate(zip(n, k))]
+
+    def loss(w):
+        level, shift = w[0], w[1:]
+        half = (np.logaddexp(0, level) + np.logaddexp(0, -level)) / 2  # one day, half of it a repeat
+        return (n * np.logaddexp(0, level + shift) - k * (level + shift)).sum() + half + (shift**2).sum() / 2
+
+    w = minimize(loss, np.zeros(7), method="BFGS", options=dict(gtol=1e-9)).x
+    got = _simple_rates(rows)
+    np.testing.assert_allclose(list(got.values()), 1 / (1 + np.exp(-w[0] - w[1:])), rtol=1e-5)
+    assert got == _simple_rates(rows[::-1])
+    assert _simple_rates([repeats("x", 0, 0)]) == {"x": 0.5}
+    for hits in (0, 366):  # a year without repeats and a year of nothing else
+        rate = _simple_rates([repeats(f"p{i}", 366, hits) for i in range(300)])["p0"]
+        assert 0 < rate < 1 and rate == pytest.approx(hits / 366, abs=1e-4)
+    # Rounding in the sums of a large group stays above a fixed step size of 1e-10.
+    assert min(_simple_rates([repeats(f"p{i}", 366, 366) for i in range(3000)]).values()) > 0.999
+
+
+def test_simple_rule_needs_no_peers_and_keeps_other_days(model):
+    rates = _simple_rates(model.counts)
+    assert rates["dry"] < rates["a"] == pytest.approx(rates["b"])
+    result = forecast_continuation(**payload(), model=model, place="dry", rule="simple")
+    assert result.probability == rates["dry"]
+    reordered = json.loads(json.dumps(model.to_dict()))
+    reordered["counts"].reverse()
+    reordered["base"]["places"].reverse()
+    loaded = ContinuationModel(**reordered)
+    assert forecast_continuation(**payload(), model=loaded, place="dry", rule="simple").probability == rates["dry"]
+    alone = fit_continuation({"a": history(range(20))}, as_of=CUT)
+    march = payload(as_of=CUT + 70 * DAY)
+    for doc, acts in ((march, True), (payload(), False)):  # March had no event last year, January had
+        direct = forecast_channels(**doc, model=alone.base).probability
+        assert forecast_continuation(**doc, model=alone).probability == direct
+        got = forecast_continuation(**doc, model=alone, rule="simple").probability
+        assert got == (_simple_rates(alone.counts)["a"] if acts else direct) and (got != direct) == acts
+
+
+def test_receipts_name_the_rule_and_keep_those_of_the_default(model):
+    default = forecast_continuation(**payload(), model=model, place="dry")
+    assert default.to_dict() == forecast_continuation(**payload(), model=model, place="dry", rule="peers").to_dict()
+    old = dict(format="pair-continuation-v1", model_sha256=content_hash(model), place="dry")
+    assert default.model_sha256 == content_hash(old)
+    simple = forecast_continuation(**payload(), model=model, place="dry", rule="simple")
+    assert simple.model_sha256 == content_hash(dict(old, rule="simple"))
+    with pytest.raises(ContractError, match="unknown_continuation_rule"):
+        forecast_continuation(**payload(), model=model, place="dry", rule="own")
+
+
+@pytest.mark.parametrize("rule", ["peers", "simple"])
 @pytest.mark.parametrize("last", [None, 0])
-def test_unknown_or_negative_predecessor_keeps_direct_forecast(model, last):
+def test_unknown_or_negative_predecessor_keeps_direct_forecast(model, last, rule):
     doc = payload(last)
     reference = forecast_channels(**doc, model=model.base, place="dry")
-    candidate = forecast_continuation(**doc, model=model, place="dry")
+    candidate = forecast_continuation(**doc, model=model, place="dry", rule=rule)
     assert candidate.probability == reference.probability
     assert candidate.model_sha256 != reference.model_sha256
 
@@ -169,7 +231,14 @@ def test_continuation_cli(tmp_path, capsys, model):
     assert main(args) == 0
     got = json.loads(capsys.readouterr().out)
     assert got == forecast_continuation(**doc, model=model, place="dry").to_dict()
-    for bad in (args[:4], args[:-2], args[:3] + ["all_signals"] + args[4:]):
+    assert main([*args, "--rule", "simple"]) == 0
+    got = json.loads(capsys.readouterr().out)
+    assert got == forecast_continuation(**doc, model=model, place="dry", rule="simple").to_dict()
+    direct = tmp_path / "direct.json"
+    direct.write_text(json.dumps(model.base.to_dict()))
+    signals = [*args[:3], "all_signals", "--model", str(direct), "--place", "dry"]
+    assert main(signals) == 0 and capsys.readouterr().out
+    for bad in (args[:4], args[:-2], args[:3] + ["all_signals"] + args[4:], [*signals, "--rule", "simple"], [*args, "--rule", "own"]):
         assert main(bad) == 2
         assert json.loads(capsys.readouterr().err)["error"]
     saved.write_text(json.dumps(model.base.to_dict()))
