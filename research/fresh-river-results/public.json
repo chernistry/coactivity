@@ -565,7 +565,7 @@
   }
  },
  "protocol": {
-  "sites_sha256": "0ecc2050fabdebc08d8100b4af9f0d9146ad085e4bd5b318d103a7b4f6328d1f",
+  "sites_sha256": "ccf39c91f46402e2724faac77028e0c129ab67a61f0d553bce27dda8a0ce70b1",
   "seeds": [
    20261223,
    1,
@@ -576,15 +576,15 @@
   "draws": 200000,
   "leave_one_out_draws": 100000,
   "code_sha256": {
-   "river_study.py": "ef7afb0cbd0ceeec085542202cdcbdedee9e4ab441c5ab544e5fac15b3c662a1",
+   "river_study.py": "7be1a1e31e85092aae03ceef43ac5f78f8fdee83d823df18324c190e83caf615",
    "river_methods.py": "1166333a005f1e821facbbe64dad3690a1815dc96d8fd988b66f58b648ea0752",
    "river_intervals.py": "66941779eb3d33290ae8e50e6ae691ab13f25e83cd9727628ef84eb2cbc2c9f1",
-   "river_data.py": "721905d1f190be5948ebef2bd1b6c7636636a34c82ea9b09ab5dd4aa82d110af",
-   "remote_zip.py": "7379c65065a762595d6249b14a0df83d75a02a4bbb06f48ba51e7f90975225c1"
+   "river_data.py": "90aef859b4f1d7a0c9802a742cd2d23549e9d706f1d7012788c283004d953ce4",
+   "remote_zip.py": "54f0016a889a67b87098758f29c5f4c6054d1fb5272667c83d6012c6fd985fe1"
   },
   "versions": {
    "python": "3.12.15",
-   "coactivity": "0.7.0",
+   "coactivity": "0.8.0",
    "numpy": "2.5.5",
    "scipy": "1.18.1"
   }

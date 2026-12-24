@@ -546,6 +546,8 @@ def test_site_lists_agree_with_their_rules():
         assert max(Counter(p["region"] for p in part["pairs"]).values()) <= 9
         for p in part["pairs"]:
             assert 0 < p["km"] <= 150 and all(130 <= area <= 12_950 for area in p["area_km2"])
+            # the terms of these two countries exclude commercial use of gauge names
+            assert p["names"] is None if country in ("belgium", "czechia") else len(p["names"]) == 2 and all(p["names"])
     assert len(regions) == 10 and min(map(len, regions.values())) >= 5
     assert all(50 <= p["km"] <= 150 for part in heat.values() for p in part["pairs"])
     stations = Counter(s for part in heat.values() for p in part["pairs"] for s in p["pair"])

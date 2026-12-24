@@ -29,6 +29,12 @@ def test_report_and_sources_are_those_of_the_replay(name):
     assert record["source_sha256"] == replays.sources(replays.ROOT / record["script"])
 
 
+@pytest.mark.parametrize("study", ["onset", "fresh-river"])
+def test_the_stored_report_names_the_stored_station_list(study):
+    report = json.loads((replays.RESEARCH / f"{study}-results/public.json").read_text(encoding="utf-8"))
+    assert report["protocol"]["sites_sha256"] == replays.sha(replays.RESEARCH / f"{study}-sites.json")
+
+
 def test_the_stored_holdout_names_the_stored_development_result():
     folder = replays.RESEARCH / "community-selection-results"
     holdout = json.loads((folder / "holdout.json").read_text(encoding="utf-8"))

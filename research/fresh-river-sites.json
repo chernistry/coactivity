@@ -129,7 +129,7 @@
   },
   "grdc/attributes_other_grdc.csv": {
    "url": "https://zenodo.org/api/records/15349031/files/GRDC_Caravan_extension_csv.zip/content#GRDC_Caravan_extension_csv/attributes/grdc/attributes_other_grdc.csv",
-   "licence": "CC BY 4.0",
+   "licence": "CC BY 4.0; national terms in LicensesCaravan.xlsx",
    "bytes": 485988,
    "sha256": "b2f85918bec071210171dd3d1b80c88fc5a253bf3cf2d23ce74eef63e1f10643"
   },
@@ -141,19 +141,19 @@
   },
   "grdc/grdc_basin_shapes.shp": {
    "url": "https://zenodo.org/api/records/15349031/files/GRDC_Caravan_extension_csv.zip/content#GRDC_Caravan_extension_csv/shapefiles/grdc/grdc_basin_shapes.shp",
-   "licence": "CC BY 4.0",
+   "licence": "CC BY 4.0; national terms in LicensesCaravan.xlsx",
    "bytes": 112443700,
    "sha256": "0f7fd6c5f0987a1fb41637aedc6f3fd7afaed013312304f9970d50cbd99c9f4f"
   },
   "grdc/grdc_basin_shapes.dbf": {
    "url": "https://zenodo.org/api/records/15349031/files/GRDC_Caravan_extension_csv.zip/content#GRDC_Caravan_extension_csv/shapefiles/grdc/grdc_basin_shapes.dbf",
-   "licence": "CC BY 4.0",
+   "licence": "CC BY 4.0; national terms in LicensesCaravan.xlsx",
    "bytes": 433902,
    "sha256": "e9e20c9b7692ef457478fe87413a8f4f2c212395b5928853869b21e3dbb99d98"
   },
   "grdc/grdc_basin_shapes.prj": {
    "url": "https://zenodo.org/api/records/15349031/files/GRDC_Caravan_extension_csv.zip/content#GRDC_Caravan_extension_csv/shapefiles/grdc/grdc_basin_shapes.prj",
-   "licence": "CC BY 4.0",
+   "licence": "CC BY 4.0; national terms in LicensesCaravan.xlsx",
    "bytes": 145,
    "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
   },
@@ -183,7 +183,7 @@
   },
   "grdc/archive": {
    "url": "https://zenodo.org/api/records/15349031/files/GRDC_Caravan_extension_csv.zip/content",
-   "licence": "CC BY 4.0",
+   "licence": "CC BY 4.0; national terms in LicensesCaravan.xlsx",
    "bytes": 8842746230,
    "md5_published": "2689c2bff8807f53c3de127827a3cd16",
    "note": "read in parts; never downloaded whole"
@@ -628,11 +628,11 @@
    "last_year": 2012,
    "source": "grdc",
    "pairs": [
-    {"pair": ["GRDC_6221620", "GRDC_6221551"], "region": "6211", "km": 25.3, "names": ["SEMOIS, MEMBRE", "LESSE, DAVERDISSE"], "area_km2": [1226.6, 299.5], "basis": ["6211", "6211"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6220300", "GRDC_6220500"], "region": "6201", "km": 24.3, "names": ["DEMER, AARSCHOT", "DYLE, SINT-JORIS-WEERT"], "area_km2": [2204.2, 638.9], "basis": ["6201", "6201"], "rejected_neighbours": {"connected_or_same_system": 2}},
-    {"pair": ["GRDC_6221680", "GRDC_6221510"], "region": "6211", "km": 44.9, "names": ["AMBLEVE, MARTINRIVE", "LOMME, JEMELLE"], "area_km2": [1057.0, 274.8], "basis": ["6211", "6211"], "rejected_neighbours": {"connected_or_same_system": 1}},
-    {"pair": ["GRDC_6221131", "GRDC_6221600"], "region": "6211", "km": 25.0, "names": ["EAU D'HEURE, WALCOUR", "EAU NOIRE, COUVIN"], "area_km2": [187.5, 180.8], "basis": ["6211", "6211"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6220161", "GRDC_6221670"], "region": "6201", "km": 86.2, "names": ["DENDER, ATH (DENDRE ORIENTALE)", "HERMETON, HASTIERES"], "area_km2": [227.8, 176.1], "basis": ["6201", "6211"], "rejected_neighbours": {"partner_nested_with_selected": 1, "partner_at_a_selected_position": 1}}
+    {"pair": ["GRDC_6221620", "GRDC_6221551"], "region": "6211", "km": 25.3, "names": null, "area_km2": [1226.6, 299.5], "basis": ["6211", "6211"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6220300", "GRDC_6220500"], "region": "6201", "km": 24.3, "names": null, "area_km2": [2204.2, 638.9], "basis": ["6201", "6201"], "rejected_neighbours": {"connected_or_same_system": 2}},
+    {"pair": ["GRDC_6221680", "GRDC_6221510"], "region": "6211", "km": 44.9, "names": null, "area_km2": [1057.0, 274.8], "basis": ["6211", "6211"], "rejected_neighbours": {"connected_or_same_system": 1}},
+    {"pair": ["GRDC_6221131", "GRDC_6221600"], "region": "6211", "km": 25.0, "names": null, "area_km2": [187.5, 180.8], "basis": ["6211", "6211"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6220161", "GRDC_6221670"], "region": "6201", "km": 86.2, "names": null, "area_km2": [227.8, 176.1], "basis": ["6201", "6211"], "rejected_neighbours": {"partner_nested_with_selected": 1, "partner_at_a_selected_position": 1}}
    ]
   },
   "canada": {
@@ -712,13 +712,13 @@
    "last_year": 2022,
    "source": "grdc",
    "pairs": [
-    {"pair": ["GRDC_6140140", "GRDC_6140101"], "region": "6401", "km": 63.4, "names": ["KAMENICE, BOHUNOVSKO-JESENNY", "METUJE, HRONOV"], "area_km2": [180.7, 247.2], "basis": ["6401", "6401"], "rejected_neighbours": {"connected_or_same_system": 1}},
-    {"pair": ["GRDC_6142250", "GRDC_6142170"], "region": "6421", "km": 39.0, "names": ["JIHLAVA, DVORCE", "OSLAVA, NESMER"], "area_km2": [298.9, 488.9], "basis": ["6421", "6421"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6157100", "GRDC_6142300"], "region": "6571", "km": 59.9, "names": ["ODER RIVER, BOHUMIN", "BECVA, TEPLICE"], "area_km2": [4660.8, 1260.6], "basis": ["6571", "6421"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6140600", "GRDC_6140120"], "region": "6401", "km": 34.5, "names": ["LOUCNA, DASICE", "DOUBRAVA, ZLEBY"], "area_km2": [621.1, 388.4], "basis": ["6401", "6401"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6140150", "GRDC_6140250"], "region": "6401", "km": 86.0, "names": ["VOLYNKA, NEMETICE", "BEROUNKA, BEROUN"], "area_km2": [384.5, 8295.6], "basis": ["6401", "6401"], "rejected_neighbours": {"connected_or_same_system": 1}},
-    {"pair": ["GRDC_6140700", "GRDC_6142101"], "region": "6401", "km": 26.6, "names": ["DIVOKA ORLICE, NEKOR", "MORAVA, RASKOV"], "area_km2": [183.3, 351.7], "basis": ["6401", "6421"], "rejected_neighbours": {}},
-    {"pair": ["GRDC_6142260", "GRDC_6142190"], "region": "6421", "km": 41.3, "names": ["SVITAVA, LETOVICE", "MORAVSKA SAZAVA, LUPENE"], "area_km2": [426.6, 472.2], "basis": ["6421", "6421"], "rejected_neighbours": {"connected_or_same_system": 1, "partner_nested_with_selected": 1}}
+    {"pair": ["GRDC_6140140", "GRDC_6140101"], "region": "6401", "km": 63.4, "names": null, "area_km2": [180.7, 247.2], "basis": ["6401", "6401"], "rejected_neighbours": {"connected_or_same_system": 1}},
+    {"pair": ["GRDC_6142250", "GRDC_6142170"], "region": "6421", "km": 39.0, "names": null, "area_km2": [298.9, 488.9], "basis": ["6421", "6421"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6157100", "GRDC_6142300"], "region": "6571", "km": 59.9, "names": null, "area_km2": [4660.8, 1260.6], "basis": ["6571", "6421"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6140600", "GRDC_6140120"], "region": "6401", "km": 34.5, "names": null, "area_km2": [621.1, 388.4], "basis": ["6401", "6401"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6140150", "GRDC_6140250"], "region": "6401", "km": 86.0, "names": null, "area_km2": [384.5, 8295.6], "basis": ["6401", "6401"], "rejected_neighbours": {"connected_or_same_system": 1}},
+    {"pair": ["GRDC_6140700", "GRDC_6142101"], "region": "6401", "km": 26.6, "names": null, "area_km2": [183.3, 351.7], "basis": ["6401", "6421"], "rejected_neighbours": {}},
+    {"pair": ["GRDC_6142260", "GRDC_6142190"], "region": "6421", "km": 41.3, "names": null, "area_km2": [426.6, 472.2], "basis": ["6421", "6421"], "rejected_neighbours": {"connected_or_same_system": 1, "partner_nested_with_selected": 1}}
    ]
   },
   "estonia": {

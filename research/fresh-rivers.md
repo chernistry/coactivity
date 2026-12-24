@@ -31,7 +31,8 @@ alone: area 130 to 12,950 km², partners at most 150 km apart, no gauge used twi
 | Southern Europe (Spain) | the same | 12 | 9 | 6 | 2000-2017 |
 | Other (New Zealand, Ireland) | the same | 25 | 16 | 10 | 2000 to 2020-2022 |
 
-All files were retrieved on 23 December 2026. The [terms of each source](#data-licences) are listed at the end.
+All files were retrieved on 23 December 2026. The [terms of each source](#data-licences), with the national terms behind
+GRDC-Caravan, are listed at the end.
 
 A pair is used if both gauges have a value on the same day on at least 90% of days, in 1990-1999 and again in the
 scored years, and if the threshold is above zero and not tied. Of the 651 pairs 252 lacked data and three in South
@@ -195,9 +196,9 @@ names that `DATA/downloads.json` uses.
 
 These scripts are a copy of the locked code, rearranged to run from this repository. Forecasts, rules and intervals are
 unchanged; the block `splits` was added, and the downloader now sends no more requests to a server that refuses one or is
-still busy at the last try. The stored report [public.json](fresh-river-results/public.json) comes from this copy. Its
-verdicts are those of the single scored run, and no number that both contain differs by more than a relative 1e-15. It
-names version 0.7.0 because it was made before the version number was raised.
+still busy at the last try. The scored run read the same pairs from a list that also held the Belgian and Czech gauge
+names; the study does not use names. The stored report [public.json](fresh-river-results/public.json) comes from this copy.
+Its verdicts are those of the single scored run, and no number that both contain differs by more than a relative 1e-13.
 
 ## Data licences
 No daily value is stored here. The site file holds catalogue details such as station numbers, names and areas, and the
@@ -212,14 +213,18 @@ reports hold aggregates. The catalogue details keep the terms of their sources a
   [Menne and others (2012)](https://doi.org/10.1175/JTECH-D-11-00103.1). NOAA asks to cite both and names no other
   condition of use. Only station numbers are listed here.
 
-Changes: stations were selected and paired, and only their catalogue details were copied. For flows and gauge names the
-licence sheet of GRDC-Caravan gives national terms:
+Changes: stations were selected and paired, and only their catalogue details were copied. GRDC-Caravan as a whole is
+under CC BY 4.0, but its licence files give national terms for flows, catchment outlines, gauge positions and gauge
+names. The terms of Belgium and Czechia exclude commercial use, so the site file has no gauge names for these two
+countries. It holds no flows, outlines or positions of any gauge. Its areas are those of the catalogues, and its
+distances were computed from gauge positions. The terms by country, which also hold for the flows that the scripts
+download:
 
 | Country | Provider | Terms |
 |---|---|---|
 | Austria | Federal Ministry of Agriculture, Regions and Tourism | CC BY 4.0 |
 | Belgium | Flanders Environment Agency, Flanders Hydraulics Research, L'hydrométrie en Wallonie | free to use, non-commercial |
-| Canada | Water Survey of Canada | free to use; data source: Environment and Climate Change Canada |
+| Canada | Water Survey of Canada | free to use; data source: Environment and Climate Change Canada ([licence](https://eccc-msc.github.io/open-data/en/licence/)) |
 | Czechia | Czech Hydrometeorological Institute | [CC BY-NC-ND 3.0 CZ](https://creativecommons.org/licenses/by-nc-nd/3.0/cz/) |
 | Estonia | Estonian Weather Service | open data; data source: Keskkonnaportaal.ee |
 | Finland | Finnish Environment Institute | CC BY 4.0 |
@@ -228,7 +233,7 @@ licence sheet of GRDC-Caravan gives national terms:
 | Ireland | Office of Public Works | CC BY 4.0 |
 | Namibia | Ministry of Agriculture, Water and Forestry | free to use |
 | New Zealand | National Institute of Water and Atmospheric Research | CC BY 4.0 |
-| Norway | Water Resources and Energy Directorate | CC BY 3.0 NO |
+| Norway | Water Resources and Energy Directorate | [CC BY 3.0 NO](https://creativecommons.org/licenses/by/3.0/no/) |
 | South Africa | Department of Water and Sanitation | free to use |
 | Spain | Centro de Estudios Hidrográficos | free to use |
 | Sweden | Meteorological and Hydrological Institute | CC BY 4.0 SE |

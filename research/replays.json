@@ -151,7 +151,7 @@
   }
  },
  "fresh-river-results/public.json": {
-  "report_sha256": "f7fdde4e5c00897e6dbfaf4dcfac6465f70a7db7c4ffa94ae3e4be82de95ec77",
+  "report_sha256": "0de91712905641aef764063cdd7a95434c85cf08f716b07fc60cf491f4440d51",
   "script": "benchmarks/fresh_rivers/river_study.py",
   "python": "3.12.15",
   "source_sha256": {
