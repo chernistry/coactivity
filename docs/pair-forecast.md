@@ -307,6 +307,20 @@ python "$B/external.py" --weights replay --noaa climate --bolt bolt --out replay
 python "$B/local_fit.py" --noaa climate --bolt bolt --out replay/local.json
 ```
 
+The [recorded results](../research/metrics.json) and the scores quoted in
+the [research notes](../research/README.md) were made with `transformers`
+4.57.6. The requirements now name 5.27.1, because the older version has known
+vulnerabilities. We repeated the commands of this section and the next one with
+both versions on the same machine (Python 3.12.15, macOS on arm64). With 4.57.6
+every recorded value was reproduced exactly. With 5.27.1 the scores of all
+methods that do not use Chronos-Bolt were the same. Brier scores with the frozen
+encoder changed by less than 0.0000001 and those with the tuned encoder by less
+than 0.00005. Calibration errors of the tuned encoder changed by less than
+0.001. No recorded interval end changed its sign. So the last digits of the
+tuned scores can differ from the recorded ones. To match them exactly, install
+`transformers==4.57.6` in a separate environment and load only the checkpoint
+named above.
+
 For the last two commands place the public daily files
 [USW00094728](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00094728.dly)
 and [USW00024233](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00024233.dly)
