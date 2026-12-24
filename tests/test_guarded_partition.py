@@ -18,6 +18,22 @@ def groups(labels):
     }
 
 
+def blocks(sizes):
+    """Consecutive nodes in groups of these sizes."""
+    return groups(dict(enumerate(np.repeat(np.arange(len(sizes)), sizes).tolist())))
+
+
+def planted(rng, sizes, within, between, gap=0.0, noise=0.0):
+    """A graph with these groups. Rates are for edges, `gap` and `noise` for the logarithm of their strength."""
+    place = np.repeat(np.arange(len(sizes)), sizes)
+    same = place[:, None] == place
+    seen = np.triu(rng.random(same.shape) < np.where(same, within, between), 1)
+    strength = np.exp(rng.normal(gap * same, noise))
+    g = nx.empty_graph(len(place))
+    g.add_weighted_edges_from((a, b, float(strength[a, b])) for a, b in np.argwhere(seen).tolist())
+    return g
+
+
 def test_exact_disconnected_and_isolates():
     g = weighted(nx.disjoint_union_all([nx.complete_graph(n) for n in [6, 12, 20]]))
     g.add_node("isolated")
@@ -159,6 +175,36 @@ def test_check_closure_after_moves():
     labels = guarded_partition(graph)
     assert labels is not None
     assert _blocks._diagnostic(graph, labels).excess <= 2.5
+
+
+@pytest.mark.parametrize(
+    "seed,sizes,within,between,gap,noise",
+    [
+        (11, (7, 8, 10), 0.5, 0.36, 1.9, 0.4),
+        (57, (9, 12, 14, 14), 0.4, 0.28, 2.5, 0.5),
+        (95, (6, 16), 0.42, 0.24, 2.1, 0.5),
+        (472, (5, 18), 0.5, 0.08, 0.0, 0.0),
+    ],
+)
+def test_refinement_corrects_the_first_fit(seed, sizes, within, between, gap, noise):
+    g = planted(np.random.default_rng(seed), sizes, within, between, gap, noise)
+    assert groups(_blocks._checked_partition(g)[0].partition) != blocks(sizes)
+    assert groups(guarded_partition(g)) == blocks(sizes)
+
+
+@pytest.mark.parametrize(
+    "seed,sizes,layers,within,between",
+    [
+        (15, (6, 12, 18), 6, 0.2, 0.07),
+        (89, (7, 7, 14, 17), 7, 0.3, 0.11),
+        (100, (5, 7, 7, 10, 19), 5, 0.28, 0.08),
+        (258, (6, 11, 13, 19), 7, 0.17, 0.07),
+    ],
+)
+def test_repeated_graphs_with_groups_of_unequal_size(seed, sizes, layers, within, between):
+    rng = np.random.default_rng(seed)
+    graphs = [planted(rng, sizes, within, between) for _ in range(layers)]
+    assert groups(repeated_partition(graphs)) == blocks(sizes)
 
 
 def test_duplicate_references():

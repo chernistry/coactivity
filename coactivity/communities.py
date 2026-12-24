@@ -129,8 +129,8 @@ def consensus_partition(graph: nx.Graph) -> dict[Hashable, int]:
     versions fixed: the same graph built in another order can give other
     groups. Weights are used as shares of the largest one, to twelve
     significant digits, so multiplying all of them by a constant keeps the
-    result. In 0.7.0 tied or integer weights could give other groups in
-    another unit.
+    result, apart from rounding at the twelfth digit. In 0.7.0 tied or
+    integer weights could give other groups in another unit.
 
     Group numbers have no meaning across graphs. Even random graphs can yield
     groups. These labels carry no confidence or causal claim.

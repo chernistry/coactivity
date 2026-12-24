@@ -17,8 +17,10 @@ def guarded_partition(graph: nx.Graph) -> dict[Hashable, int] | None:
     A graph that only links nearby points can be split without real groups.
 
     Use on small graphs. Dense spectral steps require quadratic memory
-    and cubic time. Keep insertion order and solver versions fixed.
-    Group numbers are local, without causal or confidence guarantees.
+    and cubic time. Keep insertion order, the unit of the weights and
+    solver versions fixed: with tied weights another unit can give other
+    groups. Group numbers are local, without causal or confidence
+    guarantees.
     """
     from ._blocks import partition
 

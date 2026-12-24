@@ -3,7 +3,8 @@
 The continuation rule of 0.7.0 also helps on rivers that played no part in its design. On 396 river pairs in 20
 countries it lowered log loss by 10.2% against the direct two-signal model. This counts **cold** days only: days in a
 month that had no joint event the year before. A simpler rule without peer conditions lowered it by 13.8%. It is now
-available as `forecast_continuation(..., rule="simple")` and is the better choice for events that persist. Neither
+available as `forecast_continuation(..., rule="simple")` and had a lower log loss than the 0.7.0 rule over all pairs
+together. On days on which the conditions of the 0.7.0 rule held, the 0.7.0 rule was slightly more accurate. Neither
 rule was shown to beat the default mixture on the days it changes. A third candidate, `spell`, failed one of its four
 checks and is not shipped.
 
@@ -30,10 +31,7 @@ alone: area 130 to 12,950 km², partners at most 150 km apart, no gauge used twi
 | Southern Europe (Spain) | the same | 12 | 9 | 6 | 2000-2017 |
 | Other (New Zealand, Ireland) | the same | 25 | 16 | 10 | 2000 to 2020-2022 |
 
-The data for England contain public sector information licensed under the
-[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The data for
-France come from Hub'Eau under the [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0). All
-files were retrieved on 23 December 2026.
+All files were retrieved on 23 December 2026. The [terms of each source](#data-licences) are listed at the end.
 
 A pair is used if both gauges have a value on the same day on at least 90% of days, in 1990-1999 and again in the
 scored years, and if the threshold is above zero and not tied. Of the 651 pairs 252 lacked data and three in South
@@ -85,7 +83,7 @@ recommended over the released rule.
 
 A failed rule alone is not evidence of worse accuracy. On simulated panels with the effect seen earlier the chance to
 pass S1 to S4 together was 50 to 66%, and 11 to 17% with the effect seen outside 2023. Both figures are optimistic.
-Rule i almost never passed. For S4 and ii, however, the interval lies above zero: simple was the more accurate forecast.
+Rule i almost never passed. For S4 and ii, however, the interval lies above zero: simple had the lower log loss.
 
 ### All cold days
 There were 2,801,558 cold days with 28,236 joint events.
@@ -132,7 +130,7 @@ no rule uses it. The last five columns are log loss.
 | spell idle | 3,626 | 52% | 1.648 | 1.648 | 0.867 | 1.648 | 0.696 |
 
 Where its conditions hold, the released rule was slightly more accurate than simple. On the other 6,194 days it keeps
-the direct forecast, which expected 20% on average while 55% continued. The conditions fail mostly in countries with
+the direct forecast, which expected 20% on average while 55% continued. The conditions fail more often in countries with
 few pairs or few events. In Australia and Canada they held in every year, and there the released rule was slightly
 better than simple. `spell` was the most accurate rule where it acts and lost through its own condition.
 
@@ -154,9 +152,10 @@ Simple gives every day of a spell the same chance. For long spells that is too l
 These are the days that `spell` changes, with the average forecast of each rule.
 
 ### Weather
-No rule did detectable harm on the 11 heat pairs. Simple lowered log loss on their cold days by 12.8%, with a 95%
-interval of the change of [-0.0118, -0.0012], and changed 883 days. One pair in the United States holds 72% of this gain
-and the year 2022 holds 61%, so it is weak evidence. The released rule changed 296 days, all in Europe, without a clear
+No rule did detectable harm on the 11 heat pairs: no 95% interval of the change, in log loss or Brier score, lay
+entirely above zero. Simple lowered log loss on their cold days by 12.8%, with a 95% interval of the change of
+[-0.0118, -0.0012], and changed 883 days. One pair in the United States holds 72% of this gain and the year 2022 holds
+61%, so it is weak evidence. The released rule changed 296 days, all in Europe, and `spell` 575, both without a clear
 effect.
 
 Rain was not part of this test. On the four earlier weather panels, where an event is a day with at least 25 °C and
@@ -195,10 +194,42 @@ numbers. [fresh-river-files.json](fresh-river-files.json) holds the SHA-256 of e
 names that `DATA/downloads.json` uses.
 
 These scripts are a copy of the locked code, rearranged to run from this repository. Forecasts, rules and intervals are
-unchanged; the block `splits` was added. The stored report [public.json](fresh-river-results/public.json) comes from
-this copy. Its verdicts are those of the single scored run, and no number that both contain differs by more than 1e-15.
-It names version 0.7.0 because it was made before the version number was raised.
+unchanged; the block `splits` was added, and the downloader now sends no more requests to a server that refuses one or is
+still busy at the last try. The stored report [public.json](fresh-river-results/public.json) comes from this copy. Its
+verdicts are those of the single scored run, and no number that both contain differs by more than a relative 1e-15. It
+names version 0.7.0 because it was made before the version number was raised.
 
-GRDC-Caravan is published under CC BY 4.0. Its licence sheet names other terms for some national providers, among them
-Belgium and Czechia. No daily value is stored here. The site file holds catalogue details such as station numbers, names
-and areas, and the reports hold aggregates.
+## Data licences
+No daily value is stored here. The site file holds catalogue details such as station numbers, names and areas, and the
+reports hold aggregates. The catalogue details keep the terms of their sources and are not offered under Apache-2.0.
+
+- England: contains public sector information of the Environment Agency licensed under the
+  [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- France: Hub'Eau, [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
+- Australia, Brazil and the countries below: CAMELS-AUS v2 (Fowler, Zhang and Hou), CAMELS-BR 1.2 (Chagas and others) and
+  GRDC-Caravan 0.6 (Färber and others), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Weather stations: [GHCN-Daily](https://doi.org/10.7289/V5D21VHZ) of NOAA, described by
+  [Menne and others (2012)](https://doi.org/10.1175/JTECH-D-11-00103.1). NOAA asks to cite both and names no other
+  condition of use. Only station numbers are listed here.
+
+Changes: stations were selected and paired, and only their catalogue details were copied. For flows and gauge names the
+licence sheet of GRDC-Caravan gives national terms:
+
+| Country | Provider | Terms |
+|---|---|---|
+| Austria | Federal Ministry of Agriculture, Regions and Tourism | CC BY 4.0 |
+| Belgium | Flanders Environment Agency, Flanders Hydraulics Research, L'hydrométrie en Wallonie | free to use, non-commercial |
+| Canada | Water Survey of Canada | free to use; data source: Environment and Climate Change Canada |
+| Czechia | Czech Hydrometeorological Institute | [CC BY-NC-ND 3.0 CZ](https://creativecommons.org/licenses/by-nc-nd/3.0/cz/) |
+| Estonia | Estonian Weather Service | open data; data source: Keskkonnaportaal.ee |
+| Finland | Finnish Environment Institute | CC BY 4.0 |
+| Germany | Federal Institute of Hydrology | open data |
+| Iceland | Icelandic Meteorological Office | free to use |
+| Ireland | Office of Public Works | CC BY 4.0 |
+| Namibia | Ministry of Agriculture, Water and Forestry | free to use |
+| New Zealand | National Institute of Water and Atmospheric Research | CC BY 4.0 |
+| Norway | Water Resources and Energy Directorate | CC BY 3.0 NO |
+| South Africa | Department of Water and Sanitation | free to use |
+| Spain | Centro de Estudios Hidrográficos | free to use |
+| Sweden | Meteorological and Hydrological Institute | CC BY 4.0 SE |
+| Switzerland | Federal Office for the Environment | free to use |

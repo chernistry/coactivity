@@ -3,9 +3,9 @@
     python benchmarks/fresh_rivers/river_data.py DATA
 
 Writes raw files and downloads.json with their hashes. A second run asks again only
-for missing files. Expect about 5 GB. Licences: EA Hydrology OGL v3; Hub'Eau Licence
-Ouverte 2.0; CAMELS-AUS v2, CAMELS-BR and GRDC-Caravan 0.6 CC BY 4.0 (some national
-providers in GRDC-Caravan name other terms); NOAA GHCN-Daily, public, cite.
+for missing files. A server that refuses a request or is still busy at the last try
+gets no more in this run. Expect about 5 GB. The terms of each source are listed in
+research/fresh-rivers.md.
 """
 
 import argparse
@@ -15,10 +15,10 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import threading
 import time
 import urllib.error
-import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 import remote_zip
+from remote_zip import get
 
 HERE = Path(__file__).resolve().parent
 SITE_FILE = HERE.parents[1] / "research/fresh-river-sites.json"
@@ -45,23 +46,12 @@ BULK = {
         ZEN.format(15025488, "03_CAMELS_BR_streamflow_selected_catchments.zip"),
 }
 GHCN = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/{}.dly"
-AT_ONCE = dict(uk=2, fr=4, grdc=3, ghcn=4, au=1, br=1)  # requests in flight per source
+# requests in flight per source; the Environment Agency asks for one
+AT_ONCE = dict(uk=1, fr=4, grdc=3, ghcn=4, au=1, br=1)
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def get(url):
-    for attempt in range(4):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
-            with urllib.request.urlopen(req, timeout=300) as reply:
-                return reply.read()
-        except Exception as exc:
-            if attempt == 3 or getattr(exc, "code", None) == 404:
-                raise
-            time.sleep(5 * (attempt + 1))
 
 
 def jobs():
@@ -106,6 +96,7 @@ def download(root):
     log = root / "downloads.json"
     done = json.loads(log.read_text()) if log.exists() else {}
     lock = threading.Lock()
+    remote_zip.NOT_BEFORE.clear()
 
     def store(name, url):
         path = root / name
@@ -116,6 +107,8 @@ def download(root):
             body = fetch(name, url)
             path.write_bytes(body)
             entry = dict(url=url, sha256=hashlib.sha256(body).hexdigest(), bytes=len(body), fetched=time.strftime("%F"))
+        except remote_zip.NotSent:
+            return
         except Exception as exc:
             # 404 means that the source has no such file; every other error stops the scoring
             entry = dict(url=url, error=repr(exc), status=getattr(exc, "code", None))
@@ -125,10 +118,17 @@ def download(root):
         time.sleep(0.2)
 
     pools = {source: ThreadPoolExecutor(n) for source, n in AT_ONCE.items()}
-    for job in [pools[name.split("/")[0]].submit(store, name, url) for name, url in jobs().items()]:
-        job.result()
+    try:
+        for job in [pools[name.split("/")[0]].submit(store, name, url) for name, url in jobs().items()]:
+            job.result()
+    finally:  # after Ctrl-C only the requests in progress go on
+        for pool in pools.values():
+            pool.shutdown(wait=False, cancel_futures=True)
     errors = {k: v["error"] for k, v in done.items() if "error" in v}
     print("files", len(done), "errors", len(errors), json.dumps(errors, indent=1))
+    closed = sorted(server for server, until in remote_zip.NOT_BEFORE.items() if until == math.inf)
+    if closed:
+        print("no more requests were sent to:", *closed)
 
 
 def blank():
@@ -253,7 +253,7 @@ def check_downloads(data, planned):
     for name in planned:
         entry = log.get(name)
         if entry is None:
-            raise ValueError(f"never requested: {name}")
+            raise ValueError(f"not downloaded: {name}")
         if entry.get("status") == 404 and name not in BULK and not name.startswith("grdc/"):
             absent.add(name)
         elif "error" in entry:

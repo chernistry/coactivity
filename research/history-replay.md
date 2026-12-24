@@ -117,7 +117,8 @@ python "$B/channel_sites.py" --first research/history-sites.json --catalogs "$DA
 The manifests preserve public station and gauge identifiers, selection
 decisions and content digests. They cannot recover older versions of
 third-party archives. Source measurements and local caches are excluded
-from the distribution.
+from the distribution, apart from a few public-domain USGS values in
+[usgs-comparison.json](usgs-comparison.json) and `tests/data`.
 
 ## Reproduce the one-year experiment
 

@@ -162,3 +162,11 @@ models such as [EventFM](https://arxiv.org/abs/2612.08454) and
 [dynamic graph models](https://arxiv.org/abs/2611.03246) are related research.
 Their targets differ from a binary joint outcome in a fixed window. We have
 not evaluated them here.
+
+## Data of third parties
+
+Site lists in this folder hold station numbers, names and areas from public
+catalogues. These details keep the terms of their sources and are not offered
+under Apache-2.0. Belgian gauge names are free for non-commercial use only,
+and Czech gauge names are under CC BY-NC-ND 3.0 CZ. The river study lists the
+[terms by source](fresh-rivers.md#data-licences).

@@ -262,10 +262,10 @@ recent coverage still causes abstention.
 `rule="simple"` sets no condition on other places and works with a single
 place. It takes the repeat rate of the place and pulls it toward the average of
 all places in the model. That average starts at one half, with the weight of
-one day. If the model holds no day after a joint event, the rule returns 0.5
-whatever the direct forecast says. So check first that some place in
-`fitted.counts` has `opportunities` above 0. The saved model is the same for
-both rules.
+one day. If the model holds no day after a joint event, every forecast that
+this rule corrects is 0.5, whatever the direct forecast says. So check first
+that some place in `fitted.counts` has `opportunities` above 0. The saved
+model is the same for both rules.
 
 ```python
 result = forecast_continuation(**daily, model=fitted, place="quiet", rule="simple")
@@ -276,12 +276,13 @@ print(round(result.probability, 3))  # 0.926
 coactivity forecast --method continuation --rule simple --model continuation.json --place quiet daily.json
 ```
 
-On the river pairs in 20 countries it was more accurate than `peers`, mostly
-where groups were small and the conditions above failed. Choose it for events
-that are known to persist. Keep `peers` if you do not know that. On four
-earlier weather panels, where an event is a day with at least 25 °C and 25 mm
-of rain, the simple rule made the Brier score 0.6% worse, and `peers` changed
-no forecast.
+On the river pairs in 20 countries it was more accurate than `peers` over all
+pairs together. The gain came from days on which the conditions above failed.
+They fail more often in groups with few places or few events. Where they held,
+`peers` was slightly more accurate. Choose the simple rule for events that are
+known to persist. Keep `peers` if you do not know that. On four earlier weather
+panels, where an event is a day with at least 25 °C and 25 mm of rain, the
+simple rule made the Brier score 0.6% worse, and `peers` changed no forecast.
 
 ## Reproduce the experiments
 

@@ -20,22 +20,26 @@ covers one case: the day after a joint event in a month that had none the
 year before. It was tested on 396 river pairs in 20 countries whose rivers
 had no part in its design. Over all days of such months log loss was 10.2%
 lower than with the direct two-signal model. A simpler rule, `rule="simple"`,
-lowered it by 13.8%. Both still expect fewer events than occur, and neither
-was shown to beat the default mixture on the days it changes. For heat only
-11 station pairs had enough data. No harm was found there.
+lowered it by 13.8%. Choose it only for events that are known to persist.
+Both rules still expect fewer events than occur, and neither was shown to
+beat the default mixture on the days it changes. For heat only 11 station
+pairs had enough data. No harm was found there.
 
 An opt-in [daily correction](https://github.com/chernistry/coactivity/blob/main/docs/daily-feedback.md)
-learns from the past errors of another forecaster. On 74 weather stations
-that took no part in its design the annual count error of event starts was 44%
-lower than with the first two of its three steps alone. The third step changes
-only forecasts of starts. In one of the four regions log loss and Brier score
-of starts got worse, log loss by 0.15%
+learns from the past errors of another forecaster on a panel of comparable
+series. On 74 weather stations that took no part in its design the annual
+count error of event starts was 44% lower than with the first two of its three
+steps alone. The third step changes only forecasts of starts. In one of the
+four regions log loss and Brier score of starts got worse, log loss by 0.15%
 ([study](https://github.com/chernistry/coactivity/blob/main/research/onset-feedback.md)).
+The correction was tested behind one forecaster, which the package does not
+ship. Test it with yours.
 
 Two new functions for small graphs, `guarded_partition` and
 `repeated_partition`, return no partition when the evidence is weak. On six
 panels from two real specimen datasets `guarded_partition` returned none
 ([note](https://github.com/chernistry/coactivity/blob/main/research/small-communities.md)).
+It can still split a graph that only links nearby points and has no groups.
 For measured data the consensus method below stays the better choice.
 
 **New in 0.7.0.** The first test of the continuation forecast used 25 river
@@ -218,3 +222,7 @@ The community tests require `python-louvain`.
 ## License
 
 [Apache License 2.0](https://github.com/chernistry/coactivity/blob/main/LICENSE)
+
+Station names and other catalogue details in `research/` come from third
+parties and keep the
+[terms of their sources](https://github.com/chernistry/coactivity/blob/main/research/fresh-rivers.md#data-licences).

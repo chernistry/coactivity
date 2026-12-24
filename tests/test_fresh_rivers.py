@@ -1,6 +1,9 @@
 """Small synthetic checks of the river study in benchmarks/fresh_rivers. No network, no measured value."""
 
+import calendar
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from datetime import date
 import gzip
 import hashlib
@@ -9,7 +12,11 @@ import json
 from pathlib import Path
 import re
 import sys
+import threading
+import time
+from types import SimpleNamespace
 import urllib.error
+import urllib.request
 import zipfile
 
 import numpy as np
@@ -26,6 +33,7 @@ import river_study as study  # noqa: E402
 
 QUIET = {m: dict(verdict="no harm detected", harms=False) for m in ("spell", "g4e5", "simple")}
 JANUARY_2000 = (date(2000, 1, 1) - data.FIRST).days
+NEW_YEAR_2026 = calendar.timegm((2026, 1, 1, 0, 0, 0))
 
 
 @pytest.fixture(autouse=True)
@@ -318,7 +326,7 @@ def test_only_a_station_file_that_the_source_lacks_may_be_absent(tmp_path):
 
     assert check({"ghcn/x.dly": good, "ghcn/y.dly": lost}, ["ghcn/x.dly", "ghcn/y.dly"]) == {"ghcn/y.dly"}
     for log, planned, message in (
-        ({"ghcn/x.dly": good}, ["ghcn/x.dly", "ghcn/y.dly"], "never requested"),
+        ({"ghcn/x.dly": good}, ["ghcn/x.dly", "ghcn/y.dly"], "not downloaded"),
         ({"ghcn/x.dly": dict(error="HTTPError 500", status=500)}, ["ghcn/x.dly"], "download failed"),
         ({"ghcn/x.dly": dict(sha256="0")}, ["ghcn/x.dly"], "differs"),
         ({"au/03_streamflow.zip": lost}, ["au/03_streamflow.zip"], "download failed"),
@@ -344,6 +352,180 @@ def test_a_later_page_that_is_missing_is_an_error(monkeypatch):
     monkeypatch.setattr(data, "get", pages("second"))
     with pytest.raises(RuntimeError):
         data.fetch("fr/x.json", "first")
+
+
+def server(monkeypatch, *replies):
+    """Give these replies (status, Retry-After, body) in turn, then repeat the last one.
+
+    Returns a list that receives (address, second) of each request. Waiting only moves the clock.
+    """
+    asked, now = [], [0]
+
+    def urlopen(request, timeout):
+        asked.append((request.full_url, now[0]))
+        status, after, body = replies[min(len(asked), len(replies)) - 1]
+        if status < 400:
+            return nullcontext(SimpleNamespace(status=status, read=lambda: body))
+        raise urllib.error.HTTPError(request.full_url, status, "", {"Retry-After": after} if after else {}, None)
+
+    def sleep(seconds):
+        now[0] += seconds
+
+    clock = SimpleNamespace(sleep=sleep, monotonic=lambda: now[0], time=lambda: NEW_YEAR_2026 + now[0])
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(remote_zip, "time", clock)
+    monkeypatch.setattr(remote_zip, "NOT_BEFORE", {})
+    return asked
+
+
+@pytest.mark.parametrize("status, after, seconds, closed", [
+    (403, None, [0], True),
+    (404, None, [0], False),
+    (408, None, [0, 10, 30, 60, 100], False),
+    (500, None, [0, 10, 30, 60, 100], False),
+    (503, None, [0, 10, 30, 60, 100], True),
+    (429, "60", [0, 60, 120, 180, 240], True),
+    (429, "Thu, 01 Jan 2026 00:01:00 GMT", [0, 60, 80, 110, 150], True),
+    (429, "3600", [0], True),
+    (429, "Thu, 01 Jan 2026 01:00:00 GMT", [0], True),
+    (429, "Fri, 01 Jan 99999 00:00:00 GMT", [0, 10, 30, 60, 100], True),
+    (429, "soon", [0, 10, 30, 60, 100], True),
+    (429, "a Feb , a", [0, 10, 30, 60, 100], True),  # an IndexError in email.utils of Python 3.9
+])
+def test_requests_wait_for_a_busy_server_and_end_after_a_refusal(monkeypatch, status, after, seconds, closed):
+    asked = server(monkeypatch, (status, after, b""))
+    with pytest.raises(urllib.error.HTTPError):
+        data.get("https://example.org/a")
+    assert [second for _, second in asked] == seconds
+    with pytest.raises(remote_zip.NotSent if closed else urllib.error.HTTPError):
+        data.get("https://example.org/b")
+    assert (len(asked) == len(seconds)) is closed
+    with pytest.raises(urllib.error.HTTPError):
+        data.get("https://example.com/a")  # another server
+
+
+def test_a_server_that_is_busy_at_the_last_try_gets_no_more(monkeypatch):
+    asked = server(monkeypatch, *[(500, None, b"")] * (remote_zip.ATTEMPTS - 1), (503, None, b""))
+    with pytest.raises(urllib.error.HTTPError):
+        data.get("https://example.org/a")
+    with pytest.raises(remote_zip.NotSent):
+        data.get("https://example.org/b")
+    assert len(asked) == remote_zip.ATTEMPTS
+
+
+def test_a_wait_holds_for_every_request_to_the_server(monkeypatch):
+    asked = server(monkeypatch, (429, "60", b""), (200, None, b"body"))
+    assert data.get("https://example.org/a") == b"body"
+    remote_zip.NOT_BEFORE["example.org"] = 90  # set by another thread
+    assert data.get("https://example.com/a") == data.get("https://example.org/b") == b"body"
+    assert [second for _, second in asked] == [0, 60, 60, 90]
+
+
+def test_a_refusal_during_a_wait_ends_it(monkeypatch):
+    asked = server(monkeypatch, (429, "60", b""), (200, None, b"body"))
+
+    def sleep(seconds):
+        assert seconds < float("inf")
+        remote_zip.NOT_BEFORE["example.org"] = float("inf")  # set by another thread
+
+    monkeypatch.setattr(remote_zip.time, "sleep", sleep)
+    with pytest.raises(remote_zip.NotSent):
+        data.get("https://example.org/a")
+    assert len(asked) == 1
+
+
+@pytest.mark.parametrize("status, message", [(200, "partial"), (206, "short")])
+def test_only_the_requested_range_is_accepted(monkeypatch, status, message):
+    asked = server(monkeypatch, (status, None, b"another part"))
+    with pytest.raises(OSError, match=message):
+        remote_zip.fetch(0, 30)
+    assert len(asked) == remote_zip.ATTEMPTS
+    server(monkeypatch, (status, None, b"another part"), (206, None, b"x" * 30))
+    assert remote_zip.fetch(0, 30) == b"x" * 30
+
+
+def test_no_more_requests_to_a_server_that_refuses(monkeypatch, tmp_path):
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    asked = server(monkeypatch, (403, None, b""))
+    data.download(tmp_path)
+    sent, at_once = Counter(address.split("/")[2] for address, _ in asked), data.AT_ONCE
+    assert at_once["uk"] == 1
+    assert sent["environment.data.gov.uk"] == 1 and 1 <= sent["hubeau.eaufrance.fr"] <= at_once["fr"]
+    assert 1 <= sent["zenodo.org"] <= at_once["grdc"] + at_once["au"] + at_once["br"]
+    assert 1 <= sent["www.ncei.noaa.gov"] <= at_once["ghcn"] and len(sent) == 4
+    with pytest.raises(ValueError, match="download failed|not downloaded"):
+        data.check_downloads(tmp_path, data.jobs())
+    data.download(tmp_path)
+    assert len(asked) > sum(sent.values())  # a later run asks again
+    asked = server(monkeypatch, (404, None, b""))
+    data.download(tmp_path)
+    assert len(asked) == len(data.jobs())
+
+
+def test_a_refusal_ends_the_downloads_that_other_threads_have_begun(monkeypatch, tmp_path, capsys):
+    asked, together, end = [], threading.Barrier(data.AT_ONCE["fr"], timeout=20), time.monotonic() + 20
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        turn = together.wait()
+        while turn and not remote_zip.NOT_BEFORE:  # the others get their replies after the refusal
+            assert time.monotonic() < end
+            time.sleep(0.001)
+        if turn < 2:
+            raise urllib.error.HTTPError(request.full_url, (403, 503)[turn], "", {}, None)
+        page = json.dumps(dict(data=[], next=request.full_url + "?page=2")).encode()
+        return nullcontext(SimpleNamespace(status=206, read=lambda: page))
+
+    files = {f"fr/{k}.json": f"https://example.org/{k}" for k in range(9)}
+    monkeypatch.setattr(data, "jobs", lambda: files)
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    data.download(tmp_path)
+    assert len(asked) == data.AT_ONCE["fr"] and not list(tmp_path.glob("fr/*"))
+    assert "no more requests were sent to: example.org" in capsys.readouterr().out
+    log = json.loads((tmp_path / "downloads.json").read_text())
+    assert [entry["status"] for entry in log.values()] == [403]  # a file that was not asked for is not logged
+
+
+def test_a_second_run_asks_only_for_missing_files(monkeypatch, tmp_path):
+    asked = []
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(data, "jobs", lambda: {f"au/{k}": f"https://example.org/{k}" for k in "abc"})
+    monkeypatch.setattr(data, "get", lambda url: asked.append(url[-1]) or b"x")
+    data.download(tmp_path)
+    assert asked == ["a", "b", "c"]
+    (tmp_path / "au/b").unlink()
+    log = json.loads((tmp_path / "downloads.json").read_text())
+    del log["au/c"]["sha256"]  # as after a failed try that left a part of the file
+    (tmp_path / "downloads.json").write_text(json.dumps(log))
+    asked.clear()
+    data.download(tmp_path)
+    assert asked == ["b", "c"]
+
+
+def test_an_interrupted_download_asks_for_no_more_files(monkeypatch, tmp_path):
+    asked, pools, ended = [], [], threading.Event()
+
+    def get(url):
+        asked.append(url)
+        if len(asked) == 1:
+            raise KeyboardInterrupt  # reaches the main thread as the result of this job
+        assert ended.wait(20)
+        return b"x"
+
+    def pool(size):
+        pools.append(ThreadPoolExecutor(size))
+        return pools[-1]
+
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(data, "jobs", lambda: {f"au/{k}": f"https://example.org/{k}" for k in range(9)})
+    monkeypatch.setattr(data, "get", get)
+    monkeypatch.setattr(data, "ThreadPoolExecutor", pool)
+    with pytest.raises(KeyboardInterrupt):
+        data.download(tmp_path)
+    ended.set()
+    for each in pools:
+        each.shutdown()  # waits for the request in progress
+    assert len(asked) <= 2
 
 
 def test_the_file_hashes_name_every_download():

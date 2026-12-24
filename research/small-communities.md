@@ -1,6 +1,6 @@
 # Small communities
 
-These opt-in Python APIs are under evaluation. They change no default, command or saved model. `consensus_partition` did change in 0.8.0: with tied or integer weights it can return other groups than in 0.7.0 ([changelog](../CHANGELOG.md)). All group numbers have meaning only within a single returned mapping. The methods cannot establish a shared cause, identity or intent.
+These opt-in Python APIs are under evaluation. They change no default, command or saved model. `consensus_partition` did change in 0.8.0: it can return other groups than in 0.7.0, mostly when weights are tied, integer or multiples of a common step ([changelog](../CHANGELOG.md)). All group numbers have meaning only within a single returned mapping. The methods cannot establish a shared cause, identity or intent.
 
 ## Small weighted graphs
 
@@ -15,7 +15,7 @@ assert labels is not None
 assert len(set(labels.values())) == 2
 ```
 
-Use a small, simple, undirected graph with explicit positive finite edge strengths. An absent split is represented by None. The model can discard a weaker mode of edge strengths. It fits spectral proposals, tests the fit against dispersion and triangle closure, and tries local changes to the groups. The implementation retains the accepted starting partition if a refinement fails the triangle check. Each resulting group must be connected on retained support. A disconnected reference class therefore cannot be recovered exactly. Keep insertion order and library versions fixed for reproducibility. Dense spectral calculations take quadratic memory and cubic time.
+Use a small, simple, undirected graph with explicit positive finite edge strengths. An absent split is represented by None. The model can discard a weaker mode of edge strengths. It fits spectral proposals, tests the fit against dispersion and triangle closure, and tries local changes to the groups. The implementation retains the accepted starting partition if a refinement fails the triangle check. Each resulting group must be connected on retained support. A disconnected reference class therefore cannot be recovered exactly. Keep insertion order, the unit of the weights and library versions fixed for reproducibility: with tied weights another unit can give other groups. Dense spectral calculations take quadratic memory and cubic time.
 
 For four to ten distinct graphs on the same ordered sensors use `from coactivity.partitions import repeated_partition`, then `labels = repeated_partition(graphs)`. This estimator requires independent, equally exposed observations with fixed membership. Missing edges count as observed zeros. Never simulate additional evidence by copying graphs. The method tests for shifts and excess dispersion and can return None. Only eight layers were studied.
 

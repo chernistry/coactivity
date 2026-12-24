@@ -1,38 +1,92 @@
-"""Read single members of a large remote zip with HTTP Range requests (GRDC-Caravan 0.6).
+"""Requests to public servers, and single members of a large remote zip read by HTTP Range (GRDC-Caravan 0.6).
 
 The central directory gives, per member: header offset, compressed size, size, method, CRC-32.
 A member is fetched by its own range and checked against that CRC.
 """
 
+import calendar
+import email.utils
+import http.client
+import io
+import math
 import struct
+import threading
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 import zlib
-import io
 
 RECORD = "https://zenodo.org/api/records/15349031"
 URL = RECORD + "/files/GRDC_Caravan_extension_csv.zip/content"
 SIZE = 8842746230
 MD5 = "2689c2bff8807f53c3de127827a3cd16"   # published by Zenodo; not checkable from a partial read
 ROOT = "GRDC_Caravan_extension_csv/"
+REFUSED, BUSY = (401, 403), (429, 503)  # answers of the server to all requests
+FAILED = (408, 500, 502, 504)  # this one request went wrong at the server
+ATTEMPTS, LONGEST_WAIT = 5, 300  # tries per request, seconds between two of them
+NOT_BEFORE, LOCK = {}, threading.Lock()  # server: time.monotonic() of the next request, endless after a refusal
+
+
+class NotSent(Exception):
+    """The server turned an earlier request down, so this one was not sent."""
+
+
+def asked_wait(exc):
+    """Seconds until the time in Retry-After, a number of seconds or a date in GMT. 0 without one."""
+    value = (exc.headers or {}).get("Retry-After", "").strip()
+    if value.isdecimal():
+        return float(value)
+    try:
+        return calendar.timegm(email.utils.parsedate(value)) - time.time()
+    except (IndexError, TypeError, ValueError, OverflowError):  # not a date, or one outside the calendar
+        return 0
+
+
+def wait_for(server):
+    while (left := NOT_BEFORE.get(server, -math.inf) - time.monotonic()) > 0:
+        if left == math.inf:
+            raise NotSent(server)
+        time.sleep(left)
+
+
+def get(url, span=None):
+    """The whole reply, or the bytes from span[0] up to span[1].
+
+    A broken reply is asked for again. A busy server gets no request from any thread before the time it
+    names in Retry-After. One that refuses, is busy at the last of the ATTEMPTS or names more than
+    LONGEST_WAIT gets no more at all.
+    """
+    server = urllib.parse.urlsplit(url).netloc
+    headers = {"User-Agent": "python-urllib"}
+    if span:
+        headers["Range"] = f"bytes={span[0]}-{span[1] - 1}"
+    for attempt in range(ATTEMPTS):
+        wait_for(server)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=300) as reply:
+                if span and reply.status != 206:
+                    raise OSError(f"status {reply.status} instead of a partial reply")
+                body = reply.read()
+            if span and len(body) != span[1] - span[0]:
+                raise OSError("short reply")
+            return body
+        except (OSError, http.client.HTTPException) as exc:
+            code = getattr(exc, "code", None)
+            wait = max(10 * (attempt + 1), asked_wait(exc) if code in BUSY else 0)
+            last = attempt == ATTEMPTS - 1 or wait > LONGEST_WAIT or code not in (None, *BUSY, *FAILED)
+            if code in (*REFUSED, *BUSY):
+                until = math.inf if last else time.monotonic() + wait
+                with LOCK:
+                    NOT_BEFORE[server] = max(until, NOT_BEFORE.get(server, until))
+            if last:
+                raise
+            if code not in BUSY:
+                time.sleep(wait)
 
 
 def fetch(a, b, url=URL):
-    for attempt in range(5):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "python-urllib", "Range": f"bytes={a}-{b - 1}"})
-            with urllib.request.urlopen(req, timeout=300) as reply:
-                if reply.status != 206:
-                    raise OSError(f"status {reply.status} instead of a partial reply")
-                body = reply.read()
-            if len(body) != b - a:
-                raise OSError("short reply")
-            return body
-        except Exception:
-            if attempt == 4:
-                raise
-            time.sleep(10 * (attempt + 1))
+    return get(url, (a, b))
 
 
 class _Tail(io.RawIOBase):

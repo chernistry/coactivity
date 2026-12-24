@@ -8,8 +8,9 @@ replace it? The second question counts only if the first passes. Both passed, so
 ## Data and stations
 [ClimateShift-75 v1](https://www.kaggle.com/datasets/aqsaumar/climateshift-75-global-climate-change), built from
 [NOAA GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily),
-licence CC BY 4.0. The study checks the SHA-256 of the archive. An event is a day with at least 10 mm of rain and a
-maximum of at least 20 °C. A start is an event day whose previous day had no event.
+licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stations were selected, and only their catalogue
+details and aggregates are stored here. The study checks the SHA-256 of the archive. An event is a day with at least
+10 mm of rain and a maximum of at least 20 °C. A start is an event day whose previous day had no event.
 
 | Panel | Stations | Where | All days scored | Days a start could occur | Starts |
 |---|---:|---|---:|---:|---:|
@@ -32,7 +33,8 @@ combined with the continuation forecast of release 0.7.0 by two logistic models 
 model is part of the benchmark. The package does not ship it. Scored years are 1981-2025. A station takes part in a
 year if the year before has 270 complete days. Compared: **0.7.0** (the continuation forecast of that release alone),
 **pooled** (upstream, then one odds multiplier for the whole panel), **previous** (pooled, then probability moved
-between starts and repeats), **fast** and **slow** (previous, then the onset correction).
+between starts and repeats), **fast** and **slow** (previous, then the onset correction). The stored report and the
+scripts call 0.7.0 `release` and previous `conserved`.
 
 ## Rules
 They were written and locked before any weather value of these stations was read. The annual error is the gap between
