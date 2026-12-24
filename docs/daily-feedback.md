@@ -51,14 +51,15 @@ known at that time. The class cannot check this either.
    third. The multiple is the sum of a persistent term and a recent term with
    a memory of 60 days. Both learn from the errors on all days and on starts.
 
-Stage 3 leaves forecasts of exactly 0 or 1 as they are, and all forecasts for
+Step 3 leaves forecasts of exactly 0 or 1 as they are, and all forecasts for
 series that are in an event or whose state is unknown.
 
 ## Evidence
 
-Stage 3 was tested on 74 weather stations in four regions, 1981–2025, that
-took no part in its design. The annual gap between expected and observed
-starts fell to 9.2 per 10,000 station-days, from 16.6 with stages 1 and 2 and
+Step 3 was tested on 74 weather stations in four regions, 1981–2025. Its
+constants were proposed on six other weather panels, but these stations
+decided between two sets of them. The annual gap between expected and observed
+starts fell to 9.2 per 10,000 station-days, from 16.6 with steps 1 and 2 and
 29.5 with the 0.7.0 continuation forecast alone. Single probabilities did not
 improve everywhere: in the eastern United States the log loss of starts rose
 by 0.15%. [Data, rules and all results](../research/onset-feedback.md)
@@ -66,8 +67,7 @@ by 0.15%. [Data, rules and all results](../research/onset-feedback.md)
 ## Limits
 
 * The correction was tested behind one upstream forecaster. Test it with yours.
-* It needs a panel. With few series or few events the correction stays small
-  and slow.
+* It needs a panel. With few events the correction stays small and slow.
 * It corrects the level of the forecasts. It does not find out which series
   will have the event.
 * Series with different causes of error should not share a panel.

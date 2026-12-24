@@ -81,7 +81,8 @@ Percent change of the score on starts against previous, with 95% intervals. Nega
 
 ## Limits
 - The test is retrospective. All outcomes existed when it ran, and weather records can be revised.
-- The constants were chosen on six earlier panels. These four only test that choice, and are now development data.
+- The constants were chosen on six earlier panels. These four tested that choice and decided between fast and slow, so
+  they are now development data.
 - Intervals describe variation across years within these stations and this fitted model. They say nothing about other
   stations or a refitted model. Resampling does not rerun the feedback. Another upstream forecaster needs its own test.
 - Rule c is easy for any correction that moves less. Only rules a and b test accuracy.

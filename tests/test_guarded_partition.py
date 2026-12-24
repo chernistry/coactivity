@@ -184,12 +184,43 @@ def test_check_closure_after_moves():
         (57, (9, 12, 14, 14), 0.4, 0.28, 2.5, 0.5),
         (95, (6, 16), 0.42, 0.24, 2.1, 0.5),
         (472, (5, 18), 0.5, 0.08, 0.0, 0.0),
+        # These need the step that moves two linked nodes together. Without it small groups stay merged.
+        (20, (4, 5, 6, 6, 6, 20), 0.89, 0.35, 1.7, 0.5),
+        (27, (3, 4, 4, 5, 8, 26), 0.72, 0.16, 2.3, 0.5),
+        (281, (3, 4, 6, 18, 26), 0.79, 0.22, 1.0, 0.2),
     ],
 )
 def test_refinement_corrects_the_first_fit(seed, sizes, within, between, gap, noise):
     g = planted(np.random.default_rng(seed), sizes, within, between, gap, noise)
     assert groups(_blocks._checked_partition(g)[0].partition) != blocks(sizes)
     assert groups(guarded_partition(g)) == blocks(sizes)
+
+
+@pytest.mark.parametrize(
+    "seed,sizes,within,between,gap,noise",
+    [
+        (5, (5, 20, 26), 0.69, 0.27, 0.0, 0.0),  # the links support the groups well
+        (1044, (7, 10), 0.4, 0.04, 1.9, 0.5),  # the sizes are similar
+    ],
+)
+def test_refinement_keeps_a_correct_first_fit(seed, sizes, within, between, gap, noise):
+    g = planted(np.random.default_rng(seed), sizes, within, between, gap, noise)
+    assert groups(_blocks._checked_partition(g)[0].partition) == blocks(sizes)
+    assert groups(guarded_partition(g)) == blocks(sizes)
+
+
+@pytest.mark.parametrize(
+    "seed,sizes,within,between,gap,noise",
+    [
+        (6, (6, 10, 13, 15, 20, 26), 0.24, 0.11, 1.8, 0.5),
+        (194, (6, 23), 0.46, 0.18, 0.0, 0.0),
+    ],
+)
+def test_refined_groups_are_connected(seed, sizes, within, between, gap, noise):
+    g = planted(np.random.default_rng(seed), sizes, within, between, gap, noise)
+    support = _blocks._support(g)[0]
+    for group in groups(guarded_partition(g)):
+        assert nx.is_connected(support.subgraph(group))
 
 
 @pytest.mark.parametrize(

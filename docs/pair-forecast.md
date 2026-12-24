@@ -276,13 +276,16 @@ print(round(result.probability, 3))  # 0.926
 coactivity forecast --method continuation --rule simple --model continuation.json --place quiet daily.json
 ```
 
-On the river pairs in 20 countries it was more accurate than `peers` over all
-pairs together. The gain came from days on which the conditions above failed.
-They fail more often in groups with few places or few events. Where they held,
-`peers` was slightly more accurate. Choose the simple rule for events that are
-known to persist. Keep `peers` if you do not know that. On four earlier weather
-panels, where an event is a day with at least 25 °C and 25 mm of rain, the
-simple rule made the Brier score 0.6% worse, and `peers` changed no forecast.
+This rule was added because of the
+[test on river pairs in 20 countries](../research/fresh-rivers.md), where it
+was more accurate than `peers` over all pairs together. The gain came from
+days on which the conditions above failed. They fail more often in groups with
+few places or few events. Where they held, `peers` was slightly more accurate.
+Choose the simple rule only for rare events that are known to persist. It does
+not check how often events happen. In all other cases keep `peers`. On four
+earlier weather panels, where an event is a day with at least 25 °C and 25 mm
+of rain, the simple rule made the Brier score 0.6% worse, and `peers` changed
+no forecast.
 
 ## Reproduce the experiments
 

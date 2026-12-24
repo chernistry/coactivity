@@ -15,18 +15,20 @@ weather and streamflow measurements.
 
 [Repeat forecasts outside the United States](fresh-rivers.md) is the second
 test of the continuation forecast, on 396 river pairs in 20 countries. On
-days in months without a joint event the year before, log loss was 10.2%
-lower than with `all_signals`. A simpler rule without conditions on other
-places lowered it by 13.8%. Neither was shown to beat the default mixture on
-the days it changes. A third rule failed one of its four checks and is not
+days in months without a joint event the year before, log loss with the
+default rule was 10.2% lower than with `all_signals`. A simpler rule without
+conditions on other places lowered it by 13.8% and was added because of this
+result. Neither rule was shown to beat the default online `mixture` on the
+days it changes. A third rule failed one of its four checks and is not
 shipped.
 
 [Correcting daily forecasts](onset-feedback.md) tests a feedback step on 74
-weather stations in four regions that took no part in its design. The annual
-gap between expected and observed event starts fell by 44% against the same
-forecasts without that step. In the eastern United States log loss and Brier
-score of starts got worse, log loss by 0.15%. The upstream forecaster is part
-of the benchmark and is not shipped.
+weather stations in four regions. Its constants were proposed on six other
+weather panels, but these stations decided between two sets of them. The
+annual gap between expected and observed event starts fell by 44% against the
+same forecasts without that step. In the eastern United States log loss and
+Brier score of starts got worse, log loss by 0.15%. The upstream forecaster is
+part of the benchmark and is not shipped.
 
 [Repeat forecasts](forecast-screen.md) screened 30 alternatives. The
 selected rule lowered cold-month log loss on 25 new river pairs by 13.8%

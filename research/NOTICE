@@ -1,0 +1,11 @@
+coactivity research data
+
+Station names, station numbers and other catalogue details in this folder come
+from third parties. They are not covered by the Apache License and keep the
+terms of their sources, some of which exclude commercial use. The terms are in
+fresh-rivers.md under "Data licences" and in onset-feedback.md. Gauge numbers
+of the U.S. Geological Survey in the other site lists are U.S. public-domain
+data.
+
+The repository and the source distribution contain this folder. The wheel does
+not.

@@ -5,34 +5,41 @@
 - `forecast_continuation` takes `rule="simple"`, and `coactivity forecast
   --method continuation` takes `--rule simple`. This rule uses the repeat
   rate of the place, pulled toward the average of the group, and sets no
-  condition on other places. Choose it only for events that are known to
-  persist. The default rule is unchanged, and so is the parameter digest in
-  its receipts ([guide](docs/pair-forecast.md#the-simple-rule)).
+  condition on other places or on how often events happen. Choose it only for
+  rare events that are known to persist. If the model holds no day after a
+  joint event, every forecast that this rule corrects is 0.5
+  ([guide](docs/pair-forecast.md#the-simple-rule)). The default rule is
+  unchanged, and so is the parameter digest in its receipts.
 - The continuation forecast was tested on 396 river pairs in 20 countries
   whose rivers had no part in its design ([study](research/fresh-rivers.md)).
-  On days in months without a joint event the year before, log loss was 10.2%
-  lower than with the direct two-signal model `all_signals`, and 13.8% lower
-  with `rule="simple"`. Neither was shown to beat the default online
-  `mixture` on the days it changes. A third rule failed one of its four
-  checks and is not included.
+  On days in months without a joint event the year before, log loss with the
+  default rule was 10.2% lower than with the direct two-signal model
+  `all_signals`. With `rule="simple"`, which was added because of this result,
+  it was 13.8% lower. Neither rule was shown to beat the default online
+  `mixture` on the days it changes. A third rule failed one of its four checks
+  and is not included.
 - `coactivity.calibration.OnsetFeedback` corrects the daily probabilities of
   another forecaster from its past errors ([guide](docs/daily-feedback.md)).
-  It needs a panel of comparable series. With few series or few events it
-  corrects little. On 74 weather stations that took no part in its design the
-  annual count error of event starts was 44% lower than with the first two of
-  its three steps alone. The third step changes only forecasts of starts. In
-  one of the four regions log loss and Brier score of starts were worse, log
-  loss by 0.15%. The correction was tested behind one forecaster, which the
-  package does not ship ([study](research/onset-feedback.md)).
+  It needs a panel of comparable series. With few events it corrects little.
+  On 74 weather stations the annual count error of event starts was 44% lower
+  than with the first two of its three steps alone. The constants of the
+  correction were proposed on six other weather panels, but these stations
+  decided between two sets of them. The third step changes only forecasts of
+  starts. In one of the four regions log loss and Brier score of starts were
+  worse, log loss by 0.15%. The correction was tested behind one forecaster,
+  which the package does not ship ([study](research/onset-feedback.md)).
 - `coactivity.partitions.guarded_partition` finds groups in one small weighted
   graph and `repeated_partition` in four to ten graphs of the same nodes. Both
   return `None` when the evidence is weak. They abstain on most measured
   panels in the [study](research/small-communities.md), where
-  `consensus_partition` stays the better choice. `guarded_partition` can
-  split a graph that only links nearby points and has no groups. Sensors
-  along a road or over an area give such graphs, so check any partition of
-  them against another source. `repeated_partition` expects independent,
-  equally exposed graphs, not cumulative windows, and was tested with eight.
+  `consensus_partition` stays the better choice, although it always returns a
+  partition, with or without real groups. The repository holds a summary of
+  these trials, but not their code or raw results, so the figures cannot be
+  repeated from it. `guarded_partition` can split a graph that only links
+  nearby points and has no groups. Sensors along a road or over an area give
+  such graphs, so check any partition of them against another source.
+  `repeated_partition` expects independent, equally exposed graphs, not
+  cumulative windows, and was tested with eight.
 - `consensus_partition` uses weights as shares of the largest one, to twelve
   significant digits, so multiplying all weights by a constant no longer
   changes the groups, apart from rounding at the twelfth digit. Some graphs

@@ -165,9 +165,9 @@ and made them worse. On the earlier United States river panels, one large group 
 three of four and simple on one. These panels are development data ([values](fresh-river-results/earlier-panels.json)).
 
 ## What follows
-- `rule="simple"` is new and recommended for events that persist, above all in small groups. `"peers"` stays the
-  default, so results of 0.7.0 do not change. It also stays the safer choice when it is unknown whether events persist,
-  because it checks that first.
+- `rule="simple"` is new and recommended for rare events that are known to persist, above all in small groups. `"peers"`
+  stays the default, so results of 0.7.0 do not change. It also stays the safer choice in all other cases, because it
+  first checks that events are rare in the group and persist at other places.
 - The claim for the released rule is limited to a gain over the direct model on cold days of river floods.
 - `spell` is not shipped. A version without its condition is a new idea and needs other data. So does a forecast that
   uses the mixture on the changed days.
