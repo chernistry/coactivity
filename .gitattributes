@@ -1,0 +1,4 @@
+# Tests compare digests of file bytes, so text files keep LF line endings in every checkout.
+* text=auto eol=lf
+# This stored result has had CRLF line endings since 0.2.0.
+benchmarks/results/v0.2.0/calibration-panels.csv -text
