@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-product="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Coactivity — recurring patterns in event data</title>
+<meta name="description" content="Compare event timelines, explore temporal graphs and test rare-event forecasts. Try Coactivity's offline Python workflow with a replayable synthetic example.">
+<link rel="canonical" href="https://chernistry.github.io/coactivity/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coactivity — recurring patterns in event data">
+<meta property="og:description" content="From event rows to explained results. An offline Python library with explicit assumptions and replayable evidence.">
+<meta property="og:url" content="https://chernistry.github.io/coactivity/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Coactivity","description":"Recurring patterns in event data, temporal networks and reproducible statistical tests","codeRepository":"https://github.com/chernistry/coactivity","url":"https://chernistry.github.io/coactivity/","programmingLanguage":"Python","runtimePlatform":"Python 3.9 or newer","version":"{{VERSION}}","license":"https://www.apache.org/licenses/LICENSE-2.0","dateModified":"{{CONTENT_DATE}}","author":{"@type":"Person","name":"Alex Chernysh","url":"https://github.com/chernistry"}}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+<header class="masthead">
+<a class="wordmark" href="./" aria-label="Coactivity home">Coactivity</a>
+<nav aria-label="Main navigation"><a href="#use-cases">What it does</a><a href="#try">Run the example</a><a href="https://github.com/chernistry/coactivity">Source</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero" aria-labelledby="promise">
+<div class="hero-copy">
+<p class="eyebrow">Python library for event data</p>
+<h1 id="promise">Find the patterns.<br>Keep the evidence.</h1>
+<p class="lead">Compare timelines, trace recurring sequences and explore relationships in event data.</p>
+<p>For engineers and researchers working with service events, sensor observations or other timestamped records. Coactivity makes the assumptions and missing observations part of the result.</p>
+<div class="actions"><a class="button" href="#try">Run the offline example</a><a class="text-action" href="https://github.com/chernistry/coactivity/blob/main/docs/event-walkthrough.md">Read the walkthrough</a></div>
+<p class="release-line"><a href="https://pypi.org/project/coactivity/{{VERSION}}/">Version {{VERSION}}</a><span>Python 3.9+</span><span>Apache-2.0</span><span>Experimental</span></p>
+</div>
+<aside class="proof" aria-labelledby="proof-title">
+<p class="eyebrow">From the bundled synthetic example</p>
+<h2 id="proof-title">Same order.<br>Limited evidence.</h2>
+<table><caption>Three fictional service incidents</caption>
+<thead><tr><th scope="col">Incident</th><th scope="col">First</th><th scope="col">Then</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>Dispatch</td><td>Queue</td></tr><tr><th scope="row">2</th><td>Dispatch</td><td>Queue</td></tr><tr><th scope="row">3</th><td>Dispatch</td><td>Queue</td></tr></tbody></table>
+<p class="result">3 of 3 <span>same-order incidents</span></p>
+<p>That looks consistent. Under independent fair orders, either unanimous direction occurs in 2 of 8 possibilities: <strong>p = 0.25</strong>.</p>
+<p class="muted">The result shows a pattern. It does not establish a cause or intent.</p>
+<a href="https://github.com/chernistry/coactivity/blob/main/docs/event-walkthrough.md">Inspect the source rows and explanation</a>
+</aside>
+</section>
+<section id="use-cases" class="section" aria-labelledby="uses-title">
+<div class="section-heading"><p class="eyebrow">Choose a question</p><h2 id="uses-title">Three ways to use Coactivity</h2></div>
+<div class="use-cases">
+<article><p class="index" aria-hidden="true">01</p><h3>Review repeated event sequences</h3><p>Bring CSV or JSONL events into a local report. Follow a graph edge back to the accepted records, inspect recording gaps and replay the analysis.</p><a href="https://github.com/chernistry/coactivity/blob/main/docs/event-walkthrough.md">Explore event analysis</a></article>
+<article><p class="index" aria-hidden="true">02</p><h3>Compare activity over time</h3><p>Test overlap and lag in time series. Carry support, p-values, adjusted q-values and observation diagnostics into a graph.</p><a href="https://github.com/chernistry/coactivity/blob/main/docs/synthetic-walkthrough.md">Try the time-series walkthrough</a></article>
+<article><p class="index" aria-hidden="true">03</p><h3>Explore rare joint-event forecasts</h3><p>Compare forecasts for events that happen together. Start with the default online mixture; optional methods have narrow evidence and documented failure cases.</p><a href="https://github.com/chernistry/coactivity/blob/main/docs/pair-forecast.md">Read the forecasting guide</a></article>
+</div>
+</section>
+<section id="try" class="section try" aria-labelledby="try-title">
+<div><p class="eyebrow">First useful result</p><h2 id="try-title">Run an example you can inspect</h2>
+<p>In a fresh Python environment, install the release and run the fictional service example. Installation downloads dependencies; analysis and replay then work offline.</p>
+<pre aria-label="Install and run Coactivity" tabindex="0"><code>python -m pip install coactivity=={{VERSION}}
+coactivity demo --output service-review
+coactivity replay service-review/manifest.json</code></pre>
+<p><strong>Open <code>service-review/report.html</code>.</strong> You will get a local HTML report, evidence files, a graph and a replay manifest. Use a new output directory for each run.</p>
+<p>The base package needs no Rust toolchain, model download or API key. Optional extensions have separate requirements.</p></div>
+<div class="next-steps"><h3>After the example</h3>
+<ol><li><a href="https://github.com/chernistry/coactivity/blob/main/docs/event-migration.md">Choose the event or binned time-series API.</a></li><li><a href="https://github.com/chernistry/coactivity/blob/main/docs/coverage.md">Check what your observations actually cover.</a></li><li><a href="https://github.com/chernistry/coactivity/blob/main/docs/method.md">Read the assumptions before interpreting a test.</a></li></ol>
+<p><a href="https://github.com/chernistry/coactivity/releases/tag/v{{VERSION}}">Release files and checksums</a><br><a href="https://github.com/chernistry/coactivity#try-the-offline-event-workflow">Linux container instructions</a></p></div>
+</section>
+<section id="limits" class="section limits" aria-labelledby="limits-title">
+<div><p class="eyebrow">Before using a result</p><h2 id="limits-title">Patterns need context</h2></div>
+<div><p>Shared schedules, ordinary workflows and missing observations can change a result. A small p-value or a graph edge does not identify a cause, prove coordination or establish intent.</p>
+<p><strong>Forecasting is experimental.</strong> Improvements on one dataset do not establish a general advantage. Optional methods can underpredict events or perform worse on other data. Check the relevant study and compare with simple baselines.</p>
+<p>Your local report contains accepted source records. Keep inputs and outputs within their original access boundary. Third-party research catalogues have their own licences; the package's Apache licence does not replace those terms.</p>
+<div class="resource-links"><a href="https://github.com/chernistry/coactivity/blob/main/docs/validation.md">Validation</a><a href="https://github.com/chernistry/coactivity/blob/main/research/README.md">Research and limitations</a><a href="https://github.com/chernistry/coactivity/blob/main/research/NOTICE">Research data terms</a><a href="https://github.com/chernistry/coactivity/blob/main/CHANGELOG.md">Changelog</a></div></div>
+</section>
+</main>
+<footer><div class="footer-top"><p>Coactivity by <a href="https://github.com/chernistry">Alex Chernysh</a></p><nav aria-label="Project links"><a href="https://github.com/chernistry/coactivity">Source</a><a href="https://github.com/chernistry/coactivity/issues">Report an issue or contribute</a><a href="https://github.com/chernistry/coactivity/blob/main/LICENSE">License</a><a href="https://sipyourdrink.ltd/">Sip Your Drink</a></nav></div>
+<p class="muted">Page updated <time datetime="{{CONTENT_DATE}}">{{DISPLAY_DATE}}</time>. This page adds no analytics or tracking scripts. Hosting follows the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+</footer>
+</div>
+</body>
+</html>
